@@ -24,12 +24,12 @@ public class MainScreen extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         FXMLLoader fxml = new FXMLLoader();
-        fxml.setLocation(getLocation( " client / example . fxml " ));
+        fxml.setLocation(getLocation("client/scenes/mainScene.fxml"));
         Scene scene = new Scene(fxml.load());
         stage.setScene (scene);
         stage.show();
     }
-    private static URL getLocation (String path ) {
-        return MainScreen.class.getClassLoader().getResource ( path );
+    private static URL getLocation (String path) {
+        return MainScreen.class.getClassLoader().getResource(path);
     }
 }
