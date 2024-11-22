@@ -21,6 +21,10 @@ import com.google.inject.Module;
 import com.google.inject.Scopes;
 public class MyModule implements Module {
 
+    /**
+     * turns the main screan controller into a singleton
+     * @param binder
+     */
     @Override
     public void configure(Binder binder) {
         binder.bind(MainScreenCrtl.class).in(Scopes.SINGLETON);

@@ -21,10 +21,19 @@ public class MainScreen extends Application {
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
 
+    /**
+     * a normal main method
+     * @param args arguments
+     */
     public static void main(String[] args) {
         launch(args);
     }
 
+    /**
+     * start the prosses of setting up the scene
+     * @param stage
+     * @throws IOException if the file does not exist
+     */
     @Override
     public void start(Stage stage) throws IOException {
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);

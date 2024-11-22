@@ -33,10 +33,21 @@ public class MyFXML {
 
     private Injector injector;
 
+    /**
+     * this is a setter
+     * @param injector value to set for injector
+     */
     public MyFXML(Injector injector) {
         this.injector = injector;
     }
 
+    /**
+     * idk what this does, the teacher wrote it
+     * @param c idk
+     * @param parts idk
+     * @return idk
+     * @param <T> idk
+     */
     public <T> Pair<T, Parent> load(Class<T> c, String... parts) {
         try {
             var loader = new FXMLLoader(getLocation(parts),

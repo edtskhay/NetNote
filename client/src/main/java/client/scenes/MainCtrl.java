@@ -22,26 +22,34 @@ import javafx.util.Pair;
 
 
 public class MainCtrl {
+    private Stage primaryStage;
+    private MainScreenCrtl mainScreenCtrl;
+    private Scene mainScreen;
 
-        private Stage primaryStage;
 
-        private MainScreenCrtl mainScreenCtrl;
-        private Scene mainScreen;
+    /**
+     * this starts the display
+     *
+     * @param primaryStage something we get from fxml by magic
+     * @param mainScreen   screen showing the notes
+     */
+    public void initialize(Stage primaryStage, Pair<MainScreenCrtl, Parent> mainScreen) {
+        this.primaryStage = primaryStage;
+        this.mainScreenCtrl = mainScreen.getKey();
+        this.mainScreen = new Scene(mainScreen.getValue());
 
-        public void initialize(Stage primaryStage, Pair<MainScreenCrtl, Parent> MainScreen) {
+        showNote();
+        primaryStage.show();
+    }
 
-                this.primaryStage = primaryStage;
-                this.mainScreenCtrl = MainScreen.getKey();
-                this.mainScreen = new Scene(MainScreen.getValue());
-
-                showNote();
-                primaryStage.show();
-        }
-
-        public void showNote() {
-                primaryStage.setTitle("Note");
-                primaryStage.setScene(mainScreen);
-        }
+    /**
+     *
+     * set the scene to the note
+     */
+    public void showNote() {
+        primaryStage.setTitle("Note");
+        primaryStage.setScene(mainScreen);
+    }
 }
 
 

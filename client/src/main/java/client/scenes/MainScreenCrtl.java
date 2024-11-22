@@ -1,6 +1,5 @@
 package client.scenes;
 
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 import server.Note;
@@ -15,12 +14,19 @@ public class MainScreenCrtl {
     @FXML
     private TextField title;
 
-    public void load(ActionEvent actionEvent) {
+    /**
+     * this functions load text from the note into the screen
+     *
+     */
+    public void load() {
         noteText.setText(note.getNoteText());
         title.setText(note.getNoteTitle());
     }
 
-    public void save(ActionEvent actionEvent) {
+    /**
+     * this function saves a note user wrote
+     */
+    public void save() {
         note.setNoteTitle(title.getText());
         note.setNoteText(noteText.getText());
     }
