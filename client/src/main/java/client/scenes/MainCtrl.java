@@ -26,24 +26,21 @@ public class MainCtrl {
         private Stage primaryStage;
 
         private MainScreenCrtl mainScreenCtrl;
-        private Scene overview;
-
-        private Scene add;
-
+        private Scene mainScreen;
 
         public void initialize(Stage primaryStage, Pair<MainScreenCrtl, Parent> MainScreen) {
+
                 this.primaryStage = primaryStage;
                 this.mainScreenCtrl = MainScreen.getKey();
-                this.overview = new Scene(MainScreen.getValue());
+                this.mainScreen = new Scene(MainScreen.getValue());
 
-
-                showOverview();
+                showNote();
                 primaryStage.show();
         }
 
-        public void showOverview() {
-                primaryStage.setTitle("Quotes: Overview");
-                primaryStage.setScene(overview);
+        public void showNote() {
+                primaryStage.setTitle("Note");
+                primaryStage.setScene(mainScreen);
         }
 }
 
