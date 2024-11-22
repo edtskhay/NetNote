@@ -2,11 +2,11 @@ package client.scenes;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
-import server.Note;
+import commons.Note;
 
 public class MainScreenCrtl {
     @FXML
-    private Note note=new Note((long)1,"try to change it","write something");;
+    private Note note=new Note((long)1,"try to change it","write something");
 
     @FXML
     private TextField noteText;
