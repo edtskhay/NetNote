@@ -1,10 +1,5 @@
-package server;
+package commons;
 
-
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 
 public class Note {
 
@@ -13,12 +8,22 @@ public class Note {
     private String noteTitle;
     private String noteText;
 
+    /**
+     * Constructor for Note class
+     * @param id
+     * @param noteTitle
+     * @param noteText
+     */
     public Note(Long id, String noteTitle, String noteText) {
         this.id = id;
         this.noteTitle = noteTitle;
         this.noteText = noteText;
     }
 
+    /**
+     * Getter for Id
+     * @return
+     */
     public Long getId() {
         return id;
     }

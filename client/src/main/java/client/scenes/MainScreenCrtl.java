@@ -2,7 +2,7 @@ package client.scenes;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
-//import server.Note;
+//import commons.Note;
 
 public class MainScreenCrtl {
     //@FXML
