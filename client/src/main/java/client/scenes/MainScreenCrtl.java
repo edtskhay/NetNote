@@ -2,11 +2,11 @@ package client.scenes;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
-//import server.Note;
+import commons.Note;
 
 public class MainScreenCrtl {
-    //@FXML
-    //private Note note=new Note((long)1,"try to change it","write something");;
+    @FXML
+    private Note note=new Note((long)1,"try to change it","write something");
 
     @FXML
     private TextField noteText;
@@ -19,15 +19,15 @@ public class MainScreenCrtl {
      *
      */
     public void load() {
-//        noteText.setText(note.getNoteText());
-//        title.setText(note.getNoteTitle());
+        noteText.setText(note.getNoteText());
+        title.setText(note.getNoteTitle());
     }
 
     /**
      * this function saves a note user wrote
      */
     public void save() {
-//        note.setNoteTitle(title.getText());
-//        note.setNoteText(noteText.getText());
+        note.setNoteTitle(title.getText());
+        note.setNoteText(noteText.getText());
     }
 }
