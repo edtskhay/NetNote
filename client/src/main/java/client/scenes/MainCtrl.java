@@ -15,21 +15,42 @@
  */
 package client.scenes;
 
-import javafx.fxml.FXML;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.util.Pair;
 
+
 public class MainCtrl {
-        @FXML
-        private Note note;
+    private Stage primaryStage;
+    private MainScreenCrtl mainScreenCtrl;
+    private Scene mainScreen;
 
-        @FXML
-        private void handleSubmit() {
 
-        }
+    /**
+     * this starts the display
+     *
+     * @param primaryStage something we get from fxml by magic
+     * @param mainScreen   screen showing the notes
+     */
+    public void initialize(Stage primaryStage, Pair<MainScreenCrtl, Parent> mainScreen) {
+        this.primaryStage = primaryStage;
+        this.mainScreenCtrl = mainScreen.getKey();
+        this.mainScreen = new Scene(mainScreen.getValue());
+
+        showNote();
+        primaryStage.show();
+    }
+
+    /**
+     *
+     * set the scene to the note
+     */
+    public void showNote() {
+        primaryStage.setTitle("Note");
+        primaryStage.setScene(mainScreen);
+    }
 }
+
 
 
