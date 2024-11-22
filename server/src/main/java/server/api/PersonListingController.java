@@ -28,7 +28,7 @@ import commons.Person;
 
 @RestController
 @RequestMapping("/api/people")
-public class PersonListingController {
+public class ersonListingController {
 
 	private List<Person> people = new LinkedList<>();
 
