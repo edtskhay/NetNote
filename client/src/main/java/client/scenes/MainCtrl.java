@@ -15,21 +15,37 @@
  */
 package client.scenes;
 
-import javafx.fxml.FXML;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.util.Pair;
 
+
 public class MainCtrl {
-        @FXML
-        private Note note;
 
-        @FXML
-        private void handleSubmit() {
+        private Stage primaryStage;
 
+        private MainScreenCrtl mainScreenCtrl;
+        private Scene overview;
+
+        private Scene add;
+
+
+        public void initialize(Stage primaryStage, Pair<MainScreenCrtl, Parent> MainScreen) {
+                this.primaryStage = primaryStage;
+                this.mainScreenCtrl = MainScreen.getKey();
+                this.overview = new Scene(MainScreen.getValue());
+
+
+                showOverview();
+                primaryStage.show();
+        }
+
+        public void showOverview() {
+                primaryStage.setTitle("Quotes: Overview");
+                primaryStage.setScene(overview);
         }
 }
+
 
 

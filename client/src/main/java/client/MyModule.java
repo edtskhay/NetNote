@@ -15,7 +15,7 @@
  */
 package client;
 
-import client.scenes.mainScreenCrtl;
+import client.scenes.MainScreenCrtl;
 import com.google.inject.Binder;
 import com.google.inject.Module;
 import com.google.inject.Scopes;
@@ -23,6 +23,6 @@ public class MyModule implements Module {
 
     @Override
     public void configure(Binder binder) {
-        binder.bind(mainScreenCrtl.class).in(Scopes.SINGLETON);
+        binder.bind(MainScreenCrtl.class).in(Scopes.SINGLETON);
     }
 }

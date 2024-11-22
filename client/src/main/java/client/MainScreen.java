@@ -1,10 +1,15 @@
 package client;
 
+import client.scenes.MainCtrl;
+import client.scenes.MainScreenCrtl;
+import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import javafx.util.Pair;
 
 import java.io.IOException;
 import java.net.URL;
@@ -23,13 +28,27 @@ public class MainScreen extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        FXMLLoader fxml = new FXMLLoader();
-        fxml.setLocation(getLocation("client/scenes/mainScene.fxml"));
-        Scene scene = new Scene(fxml.load());
-        stage.setScene (scene);
+
+
+        ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
+
+        Pair<MainScreenCrtl, Parent> screen = FXML.load(MainScreenCrtl.class, "client", "scenes", "mainScene.fxml");
+        MainCtrl mainCtrl = INJECTOR.getInstance(MainCtrl.class);
+        mainCtrl.initialize(stage, screen);
+
+        /*
+        FXMLLoader loader = new FXMLLoader();
+
+        loader.setLocation(MainScreen.class.getClassLoader().getResource("client/scenes/mainScene.fxml"));
+
+        Parent root = loader.load();
+
+        Scene scene = new Scene(root);
+
+        stage.setTitle("FXML Example");
+        stage.setScene(scene);
         stage.show();
-    }
-    private static URL getLocation (String path) {
-        return MainScreen.class.getClassLoader().getResource(path);
+        */
+
     }
 }
