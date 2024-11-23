@@ -25,9 +25,9 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 
+import commons.Note;
 import org.glassfish.jersey.client.ClientConfig;
 
-import commons.Quote;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
@@ -47,18 +47,18 @@ public class ServerUtils {
 		}
 	}
 
-	public List<Quote> getQuotes() {
+	public List<Note> getQuotes() {
 		return ClientBuilder.newClient(new ClientConfig()) //
 				.target(SERVER).path("api/quotes") //
 				.request(APPLICATION_JSON) //
-				.get(new GenericType<List<Quote>>() {});
+				.get(new GenericType<List<Note>>() {});
 	}
 
-	public Quote addQuote(Quote quote) {
+	public Note addNote(Note note) {
 		return ClientBuilder.newClient(new ClientConfig()) //
 				.target(SERVER).path("api/quotes") //
 				.request(APPLICATION_JSON) //
-				.post(Entity.entity(quote, APPLICATION_JSON), Quote.class);
+				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
 	}
 
 	public boolean isServerAvailable() {
