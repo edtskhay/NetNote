@@ -1,35 +1,38 @@
 package commons;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 
+@Entity
 public class Note {
 
-    private Long id;
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long noteId;
     private String noteTitle;
     private String noteText;
 
-    /**
-     * Constructor for Note class
-     * @param id
-     * @param noteTitle
-     * @param noteText
-     */
+    public Note() {}
+
     public Note(Long id, String noteTitle, String noteText) {
-        this.id = id;
+        this.noteId = id;
         this.noteTitle = noteTitle;
         this.noteText = noteText;
     }
 
-    /**
-     * Getter for Id
-     * @return
-     */
-    public Long getId() {
-        return id;
+    public String toString(){
+        return "Note " + this.noteId + " " + this.noteTitle + " " + this.noteText;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public String getNoteText() {
+        return noteText;
+    }
+
+    public void setNoteText(String noteText) {
+        this.noteText = noteText;
     }
 
     public String getNoteTitle() {
@@ -40,11 +43,11 @@ public class Note {
         this.noteTitle = noteTitle;
     }
 
-    public String getNoteText() {
-        return noteText;
+    public Long getNoteId() {
+        return noteId;
     }
 
-    public void setNoteText(String noteText) {
-        this.noteText = noteText;
+    public void setNoteId(Long noteId) {
+        this.noteId = noteId;
     }
 }
