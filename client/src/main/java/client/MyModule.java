@@ -15,18 +15,20 @@
  */
 package client;
 
-import client.scenes.MainScreenCrtl;
+import client.scenes.MainOverviewCtrl;
+import client.scenes.OverviewCtrl;
 import com.google.inject.Binder;
 import com.google.inject.Module;
 import com.google.inject.Scopes;
 public class MyModule implements Module {
 
     /**
-     * turns the main screan controller into a singleton
-     * @param binder
+     * Configures MyModule for dependency injection.
+     * @param binder binder
      */
     @Override
     public void configure(Binder binder) {
-        binder.bind(MainScreenCrtl.class).in(Scopes.SINGLETON);
+        binder.bind(MainOverviewCtrl.class).in(Scopes.SINGLETON);
+        binder.bind(OverviewCtrl.class).in(Scopes.SINGLETON);
     }
 }

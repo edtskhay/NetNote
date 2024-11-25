@@ -34,7 +34,7 @@ public class MyFXML {
     private Injector injector;
 
     /**
-     * this is a setter
+     * Setter for injector.
      * @param injector value to set for injector
      */
     public MyFXML(Injector injector) {
@@ -42,11 +42,11 @@ public class MyFXML {
     }
 
     /**
-     * idk what this does, the teacher wrote it
-     * @param c idk
-     * @param parts idk
-     * @return idk
-     * @param <T> idk
+     * Load method from project template.
+     * @param c c
+     * @param parts parts
+     * @return <T> Pair<T, Parent>
+     * @param <T> <T>
      */
     public <T> Pair<T, Parent> load(Class<T> c, String... parts) {
         try {
@@ -60,6 +60,11 @@ public class MyFXML {
         }
     }
 
+    /**
+     * Returns the URL of parts.
+     * @param parts parts
+     * @return URL
+     */
     private URL getLocation(String... parts) {
         var path = Path.of("", parts).toString();
         return MyFXML.class.getClassLoader().getResource(path);
@@ -67,6 +72,11 @@ public class MyFXML {
 
     private class MyFactory implements BuilderFactory, Callback<Class<?>, Object> {
 
+        /**
+         * Getter method in from project template.
+         * @param type type
+         * @return Builder
+         */
         @Override
         @SuppressWarnings("rawtypes")
         public Builder<?> getBuilder(Class<?> type) {
@@ -78,6 +88,11 @@ public class MyFXML {
             };
         }
 
+        /**
+         * Method from project template.
+         * @param type type
+         * @return Object
+         */
         @Override
         public Object call(Class<?> type) {
             return injector.getInstance(type);
