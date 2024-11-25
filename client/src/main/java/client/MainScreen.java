@@ -30,16 +30,19 @@ public class MainScreen extends Application {
     }
 
     /**
-     * start the prosses of setting up the scene
-     * @param stage
+     * start the process of setting up the scene
+     * @param stage primary stage
      * @throws IOException if the file does not exist
      */
     @Override
     public void start(Stage stage) throws IOException {
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
-        Pair<MainScreenCrtl, Parent> screen = FXML.load(MainScreenCrtl.class,
-                "client", "scenes", "mainScene.fxml");
-        MainCtrl mainCtrl = INJECTOR.getInstance(MainCtrl.class);
-        mainCtrl.initialize(stage, screen);
+//        Pair<MainScreenCrtl, Parent> screen = FXML.load(MainScreenCrtl.class,
+//                "client", "scenes", "mainScene.fxml");
+//        MainCtrl mainCtrl = INJECTOR.getInstance(MainCtrl.class);
+//        mainCtrl.initialize(stage, screen);
+        var overview = FXML.load(OverviewCtrl.class, "client", "scenes", "overview.fxml");
+        var main = INJECTOR.getInstance(MainOverviewCtrl.class);
+        main.initialize(stage, overview);
     }
 }
