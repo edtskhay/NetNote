@@ -1,7 +1,7 @@
 package client;
 
-import client.scenes.MainCtrl;
-import client.scenes.MainScreenCrtl;
+import client.scenes.MainOverviewCtrl;
+import client.scenes.OverviewCtrl;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import javafx.application.Application;
@@ -30,19 +30,21 @@ public class MainScreen extends Application {
     }
 
     /**
-     * start the process of setting up the scene
+     * Starts the process of setting up the Primary stage.
      * @param stage primary stage
-     * @throws IOException if the file does not exist
+     * @throws IOException if the FXML file(s) does not exist.
      */
     @Override
     public void start(Stage stage) throws IOException {
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
-//        Pair<MainScreenCrtl, Parent> screen = FXML.load(MainScreenCrtl.class,
-//                "client", "scenes", "mainScene.fxml");
-//        MainCtrl mainCtrl = INJECTOR.getInstance(MainCtrl.class);
-//        mainCtrl.initialize(stage, screen);
-        var overview = FXML.load(OverviewCtrl.class, "client", "scenes", "overview.fxml");
-        var main = INJECTOR.getInstance(MainOverviewCtrl.class);
+        if (!serverUtils.isServerAvailable()) {
+            var msg = "Server needs to be started before the client, but it does not seem to be available. Shutting down.";
+            System.err.println(msg);
+            return;
+        }
+
+        Pair<OverviewCtrl, Parent> overview = FXML.load(OverviewCtrl.class, "client", "scenes", "overview.fxml");
+        MainOverviewCtrl main = INJECTOR.getInstance(MainOverviewCtrl.class);
         main.initialize(stage, overview);
     }
 }

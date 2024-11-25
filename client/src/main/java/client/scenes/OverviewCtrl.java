@@ -1,4 +1,4 @@
-package client;
+package client.scenes;
 
 import jakarta.inject.Inject;
 import javafx.concurrent.Worker;
@@ -6,6 +6,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 
@@ -32,30 +33,45 @@ public class OverviewCtrl {
 
     private MainOverviewCtrl main;
 
+    /**
+     * Constructor for OverviewCtrl:
+     * Injects dependency w/ Primary stage
+     * @param main primary stage
+     */
     @Inject
     public OverviewCtrl(MainOverviewCtrl main) {
         this.main = main;
     }
 
+    /**
+     * Updates the HTML displayed in the WebView control.
+     * (This was copied from the sample WebView project given to us on Brightspace, so
+     * I have no idea how this actually works. -Alessia)
+     */
     public void updateHtml() {
-        var e = webView.getEngine();
+        WebEngine e = webView.getEngine();
 
         // you can embed CSS formatting directly in the HTML or point to a local file
         // e.setUserStyleSheetLocation("file:///path/to/your/formats.css");
 
-        var curText = textArea.getText();
+        String curText = textArea.getText();
         e.loadContent(curText);
 
         // wait for the page loading to complete
         e.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == Worker.State.SUCCEEDED) {
-                var window = (JSObject) e.executeScript("window");
+                JSObject window = (JSObject) e.executeScript("window");
                 // make `this` available in JS with the name `ctrl`
                 window.setMember("ctrl", this);
             }
         });
     }
 
+    /**
+     * When 'Set Text' button is clicked:
+     * Updates the TextArea field with a test input.
+     * (For testing purposes; this can be edited/removed later.)
+     */
     public void updateClicked() {
         textArea.setText("<h1>Test input ...</h1>\n" //
                 + "<p>Clicking the 'Set Text' button sets the note text to this html text for now.</p>\n" +
