@@ -40,11 +40,14 @@ public class MainScreen extends Application {
         if (!serverUtils.isServerAvailable()) {
             var msg = "Server needs to be started before the client, but it does not seem to be available. Shutting down.";
             System.err.println(msg);
-            return;
+
+            System.exit(1); //Added a system exit in order to actually have the application shut down.
         }
 
         Pair<OverviewCtrl, Parent> overview = FXML.load(OverviewCtrl.class, "client", "scenes", "overview.fxml");
         MainOverviewCtrl main = INJECTOR.getInstance(MainOverviewCtrl.class);
         main.initialize(stage, overview);
     }
+
+
 }

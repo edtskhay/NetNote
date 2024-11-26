@@ -37,8 +37,8 @@ public class ServerUtils {
 
 	private static final String SERVER = "http://localhost:8080/";
 
-	public void getQuotesTheHardWay() throws IOException, URISyntaxException {
-		var url = new URI("http://localhost:8080/api/quotes").toURL();
+	public void getNotesHardWay() throws IOException, URISyntaxException {
+		var url = new URI("http://localhost:8080/api/notes").toURL();
 		var is = url.openConnection().getInputStream();
 		var br = new BufferedReader(new InputStreamReader(is));
 		String line;

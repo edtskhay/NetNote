@@ -1,5 +1,9 @@
 package client.scenes;
 
+import client.MyFXML;
+import client.MyModule;
+import client.utils.ServerUtils;
+import com.google.inject.Injector;
 import jakarta.inject.Inject;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
@@ -9,6 +13,15 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
+
+import static com.google.inject.Guice.createInjector;
 
 public class OverviewCtrl {
 
@@ -32,6 +45,9 @@ public class OverviewCtrl {
     private WebView webView;
 
     private MainOverviewCtrl main;
+
+    private static final Injector INJECTOR = createInjector(new MyModule());
+    private static final MyFXML FXML = new MyFXML(INJECTOR);
 
     /**
      * Constructor for OverviewCtrl:
@@ -80,4 +96,17 @@ public class OverviewCtrl {
         textArea.fireEvent(new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.A, false, false, false, false));
         main.updatedNote();
     }
+
+    /**
+     * When add button is clicked,
+     * create a new note, with default "Untitled" title.
+     * We'll figure out how to rename later.
+     */
+    public void getNotes() throws URISyntaxException, IOException {
+        ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
+        serverUtils.getNotesHardWay();
+    }
+
+
+
 }
