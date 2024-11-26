@@ -36,9 +36,8 @@ public class NoteController {
         noteService.addNote(note);
     }
 
-
-
-
-
-
+    @DeleteMapping("/{id}")
+    public void deleteById(@PathVariable("id") Long id) {
+        noteService.deleteById(id);
+    }
 }
