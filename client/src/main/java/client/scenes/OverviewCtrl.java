@@ -2,6 +2,7 @@ package client.scenes;
 
 import client.MyFXML;
 import client.MyModule;
+import client.utils.MarkdownUtils;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import commons.Note;
@@ -15,6 +16,9 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
+import org.commonmark.node.*;
+import org.commonmark.parser.Parser;
+import org.commonmark.renderer.html.HtmlRenderer;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -64,18 +68,17 @@ public class OverviewCtrl {
     }
 
     /**
-     * Updates the HTML displayed in the WebView control.
-     * (This was copied from the sample WebView project given to us on Brightspace, so
-     * I have no idea how this actually works. -Alessia)
+     * Updates the Markdown displayed in the WebView control.
      */
     public void updateHtml() {
         WebEngine e = webView.getEngine();
 
-        // you can embed CSS formatting directly in the HTML or point to a local file
+        // TODO you can embed CSS formatting directly in the HTML or point to a local file
         // e.setUserStyleSheetLocation("file:///path/to/your/formats.css");
 
-        String curText = textArea.getText();
-        e.loadContent(curText);
+        //String currentText = textArea.getText();
+        String resultingHtml = MarkdownUtils.renderHtml(textArea.getText());
+        e.loadContent(resultingHtml);
 
         // wait for the page loading to complete
         e.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
