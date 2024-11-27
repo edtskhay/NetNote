@@ -123,6 +123,7 @@ public class OverviewCtrl {
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
         note.setNoteText(textArea.getText());
         note.setNoteTitle(title.getText());
-        serverUtils.addNote(note);
+        note=serverUtils.addNote(note);
+        int r;
     }
 }
