@@ -54,6 +54,11 @@ public class ServerUtils {
 				.get(new GenericType<List<Note>>() {});
 	}
 
+	/**
+	 * this method reccives a note and post it to the server
+	 * @param note the note to save
+	 * @return the note being saved
+	 */
 	public Note addNote(Note note) {
 		return ClientBuilder.newClient(new ClientConfig()) //
 				.target(SERVER).path("api/notes") //

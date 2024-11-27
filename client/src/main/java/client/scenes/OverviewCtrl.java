@@ -110,10 +110,15 @@ public class OverviewCtrl {
     }
 
 
-    public void save(ActionEvent actionEvent) {
+    /**
+     * posts the note that is worked on now to the server
+     *
+     */
+    public void save() {
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
         serverUtils.addNote(
                 new Note((long)1,title.getText(),textArea.getText())
+                //TODO generte diffrent id
         );
     }
 }
