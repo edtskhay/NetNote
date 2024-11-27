@@ -107,8 +107,6 @@ public class OverviewCtrl {
      * We'll figure out how to rename later.
      */
     public void getNotes() throws URISyntaxException, IOException {
-//        ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
-//        serverUtils.getNotesHardWay();
         note = new Note("","");
         textArea.setText("");
         title.setText("");
