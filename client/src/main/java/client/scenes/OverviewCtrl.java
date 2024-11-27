@@ -106,7 +106,7 @@ public class OverviewCtrl {
      * create a new note, with default "Untitled" title.
      * We'll figure out how to rename later.
      */
-    public void getNotes() throws URISyntaxException, IOException {
+    public void addNote() throws URISyntaxException, IOException {
         note = new Note("","");
         textArea.setText("");
         title.setText("");
