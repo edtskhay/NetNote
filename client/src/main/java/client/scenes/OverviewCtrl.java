@@ -46,6 +46,8 @@ public class OverviewCtrl {
     @FXML
     private WebView webView;
 
+    private Note note;
+
     private MainOverviewCtrl main;
 
     private static final Injector INJECTOR = createInjector(new MyModule());
@@ -104,9 +106,10 @@ public class OverviewCtrl {
      * create a new note, with default "Untitled" title.
      * We'll figure out how to rename later.
      */
-    public void getNotes() throws URISyntaxException, IOException {
-        ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
-        serverUtils.getNotesHardWay();
+    public void addNote() throws URISyntaxException, IOException {
+        note = new Note("","");
+        textArea.setText("");
+        title.setText("");
     }
 
 
@@ -115,10 +118,13 @@ public class OverviewCtrl {
      *
      */
     public void save() {
+        if (note==null) return;
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
-        serverUtils.addNote(
-                new Note((long)1,title.getText(),textArea.getText())
-                //TODO generte diffrent id
-        );
+        note.setNoteText(textArea.getText());
+        note.setNoteTitle(title.getText());
+        if (note.getNoteTitle().strip().equals("")) {
+         note.setNoteTitle("Untitled");
+        }
+        note=serverUtils.addNote(note);
     }
 }

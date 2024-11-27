@@ -31,9 +31,10 @@ public class NoteController {
     }
 
     @PostMapping
-    public void addNote(@RequestBody Note note) {
+    public Note addNote(@RequestBody Note note) {
         System.out.println(note.toString());
         noteService.addNote(note);
+        return note;
     }
 
     @DeleteMapping("/{id}")

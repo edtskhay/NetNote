@@ -22,6 +22,10 @@ public class Note {
         this.noteTitle = noteTitle;
         this.noteText = noteText;
     }
+    public Note(String noteTitle, String noteText) {
+        this.noteTitle = noteTitle;
+        this.noteText = noteText;
+    }
 
     public String toString(){
         return "Note " + this.noteId + " " + this.noteTitle + " " + this.noteText;
