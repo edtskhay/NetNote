@@ -120,6 +120,7 @@ public class OverviewCtrl {
      *
      */
     public void save() {
+        if (note==null) return;
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
         note.setNoteText(textArea.getText());
         note.setNoteTitle(title.getText());
