@@ -117,8 +117,7 @@ public class OverviewCtrl {
     public void save() {
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
         serverUtils.addNote(
-                new Note((long)1,title.getText(),textArea.getText())
-                //TODO generte diffrent id
+                new Note(title.getText(),textArea.getText())
         );
     }
 }
