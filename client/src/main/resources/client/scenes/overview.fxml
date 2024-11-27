@@ -59,6 +59,7 @@
                      </font>
                   </TextArea>
                   <Button fx:id="updateNote" layoutX="282.0" layoutY="7.0" mnemonicParsing="false" onAction="#updateClicked" text="Set Text" />
+                  <Button layoutX="215.0" layoutY="7.0" mnemonicParsing="false" onAction="#save" text="Save" />
                </children>
             </Pane>
             <ScrollPane prefWidth="355.0">
