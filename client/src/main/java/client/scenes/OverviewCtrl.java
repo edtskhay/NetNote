@@ -124,6 +124,5 @@ public class OverviewCtrl {
         note.setNoteText(textArea.getText());
         note.setNoteTitle(title.getText());
         note=serverUtils.addNote(note);
-        int r;
     }
 }
