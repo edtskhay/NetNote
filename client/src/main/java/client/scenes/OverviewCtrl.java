@@ -4,8 +4,10 @@ import client.MyFXML;
 import client.MyModule;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
+import commons.Note;
 import jakarta.inject.Inject;
 import javafx.concurrent.Worker;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
@@ -36,7 +38,7 @@ public class OverviewCtrl {
     @FXML
     private Button reloadBtn;
     @FXML
-    private Label noteTitle;
+    private TextArea title;
     @FXML
     private TextArea textArea;
     @FXML
@@ -108,5 +110,15 @@ public class OverviewCtrl {
     }
 
 
-
+    /**
+     * posts the note that is worked on now to the server
+     *
+     */
+    public void save() {
+        ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
+        serverUtils.addNote(
+                new Note((long)1,title.getText(),textArea.getText())
+                //TODO generte diffrent id
+        );
+    }
 }
