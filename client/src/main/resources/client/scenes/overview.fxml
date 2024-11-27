@@ -25,7 +25,7 @@
                </children></Pane>
             <Pane prefHeight="40.0" prefWidth="163.0">
                <children>
-                  <Button fx:id="addBtn" layoutX="14.0" layoutY="7.0" mnemonicParsing="false" onAction="#getNotes" prefHeight="25.0" prefWidth="40.0" text="+" />
+                  <Button fx:id="addBtn" layoutX="14.0" layoutY="7.0" mnemonicParsing="false" onAction="#addNote" prefHeight="25.0" prefWidth="40.0" text="+" />
                   <Button fx:id="removeBtn" layoutX="62.0" layoutY="7.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="40.0" text="-" />
                   <Button fx:id="reloadBtn" layoutX="109.0" layoutY="7.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="40.0" text="R" />
                </children>
