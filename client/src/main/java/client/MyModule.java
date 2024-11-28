@@ -15,7 +15,7 @@
  */
 package client;
 
-import client.scenes.MainOverviewCtrl;
+import client.scenes.MainCtrl;
 import client.scenes.OverviewCtrl;
 import com.google.inject.Binder;
 import com.google.inject.Module;
@@ -28,7 +28,7 @@ public class MyModule implements Module {
      */
     @Override
     public void configure(Binder binder) {
-        binder.bind(MainOverviewCtrl.class).in(Scopes.SINGLETON);
+        binder.bind(MainCtrl.class).in(Scopes.SINGLETON);
         binder.bind(OverviewCtrl.class).in(Scopes.SINGLETON);
     }
 }

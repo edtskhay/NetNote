@@ -1,6 +1,6 @@
 package client;
 
-import client.scenes.MainOverviewCtrl;
+import client.scenes.MainCtrl;
 import client.scenes.OverviewCtrl;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
@@ -45,7 +45,7 @@ public class MainScreen extends Application {
         }
 
         Pair<OverviewCtrl, Parent> overview = FXML.load(OverviewCtrl.class, "client", "scenes", "overview.fxml");
-        MainOverviewCtrl main = INJECTOR.getInstance(MainOverviewCtrl.class);
+        MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
         main.initialize(stage, overview);
     }
 
