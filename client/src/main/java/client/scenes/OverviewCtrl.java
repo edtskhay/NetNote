@@ -18,11 +18,6 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
-import server.api.NoteController;
-import server.service.NoteService;
-
-import java.io.IOException;
-import java.net.URISyntaxException;
 import java.util.List;
 
 import static com.google.inject.Guice.createInjector;
@@ -87,7 +82,8 @@ public class OverviewCtrl {
         notesList.getSelectionModel().selectedItemProperty().addListener(
                 new ChangeListener<Note>() {
                     @Override
-                    public void changed(ObservableValue<? extends Note> observableValue, Note n, Note note) {
+                    public void changed(ObservableValue<? extends Note> observableValue,
+                                        Note n, Note note) {
                         title.setText(note.getNoteTitle());
                         noteContent.setText(note.getNoteText());
                         updateHtml();
@@ -125,10 +121,12 @@ public class OverviewCtrl {
      */
     public void updateClicked() {
         noteContent.setText("<h1>Test input ...</h1>\n" //
-                + "<p>Clicking the 'Set Text' button sets the note text to this html text for now.</p>\n" +
+                + "<p>Clicking the 'Set Text' button sets the note"
+                +" text to this html text for now.</p>\n" +
                 "<p>Try it out yourself by entering some more html text below:</p>\n" +
                 "<p>(It should automatically update the WebView on the right... hopefully)</p>");
-        noteContent.fireEvent(new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.A, false, false, false, false));
+        noteContent.fireEvent(
+                new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.A, false, false, false, false));
         main.updatedNote();
     }
 
@@ -153,7 +151,7 @@ public class OverviewCtrl {
         note.setNoteText(noteContent.getText());
         note.setNoteTitle(title.getText());
         if (note.getNoteTitle().strip().equals("")) {
-         note.setNoteTitle("Untitled");
+            note.setNoteTitle("Untitled");
         }
         note=serverUtils.addNote(note);
         updateHtml();
