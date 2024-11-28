@@ -18,6 +18,8 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
+import server.api.NoteController;
+import server.service.NoteService;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -135,7 +137,7 @@ public class OverviewCtrl {
      * create a new note, with default "Untitled" title.
      * We'll figure out how to rename later.
      */
-    public void addNote() throws URISyntaxException, IOException {
+    public void addNote(){
         note = new Note("","");
         noteContent.setText("");
         title.setText("");
@@ -144,7 +146,6 @@ public class OverviewCtrl {
 
     /**
      * posts the note that is worked on now to the server
-     *
      */
     public void save() {
         if (note==null) return;
@@ -155,5 +156,14 @@ public class OverviewCtrl {
          note.setNoteTitle("Untitled");
         }
         note=serverUtils.addNote(note);
+    }
+
+    /**
+     * delete currently selected note
+     */
+    public void delete(){
+        NoteController noteController = INJECTOR.getInstance(NoteController.class);
+        noteController.deleteById(note.getNoteId());
+        addNote();
     }
 }
