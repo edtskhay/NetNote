@@ -25,6 +25,7 @@ public class MainCtrl {
         loadNotes();
         overviewCtrl.showNoteListener();
         primaryStage.show();
+        overviewCtrl.addNote();
     }
 
     /**
