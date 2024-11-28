@@ -167,3 +167,6 @@ org.h2.jdbc.JdbcSQLNonTransientConnectionException: Database is already closed (
 	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1363)
 	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1352)
 	at server.Main.main(Main.java:27)
+2024-11-28 18:28:42.286762+01:00 jdbc[14]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "[*]DBCC CHECKIDENT ('NOTE', RESEED, 0)"; expected "DELETE, DROP"; SQL statement:
+DBCC CHECKIDENT ('NOTE', RESEED, 0) [42001-224]

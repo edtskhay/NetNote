@@ -37,7 +37,7 @@
       <Pane prefHeight="80.0" prefWidth="700.0" style="-fx-border-color: gray;" BorderPane.alignment="CENTER">
          <children>
             <TextField fx:id="searchBar" layoutX="15.0" layoutY="40.0" prefHeight="25.0" prefWidth="770.0" promptText="Search..." />
-            <Label fx:id="windowLabel" layoutX="375.0" layoutY="8.0" text="Jotter">
+            <Label layoutX="375.0" layoutY="8.0" text="Jotter">
                <font>
                   <Font name="Book Antiqua Bold" size="20.0" />
                </font>
@@ -50,20 +50,16 @@
          <children>
             <Pane prefHeight="40.0" prefWidth="335.0" style="-fx-border-color: gray;">
                <children>
-                  <TextArea fx:id="title" maxHeight="30.0" maxWidth="200.0" text="Title">
-                     <font>
-                        <Font name="Book Antiqua" size="16.0" />
-                     </font>
-                  </TextArea>
                   <Button fx:id="updateNote" layoutX="282.0" layoutY="7.0" mnemonicParsing="false" onAction="#updateClicked" text="Set Text" />
                   <Button layoutX="215.0" layoutY="7.0" mnemonicParsing="false" onAction="#save" text="Save" />
+                  <TextField fx:id="title" layoutX="14.0" layoutY="7.0" prefHeight="25.0" prefWidth="191.0" />
                </children>
             </Pane>
             <ScrollPane prefWidth="355.0">
                <content>
                   <Pane prefHeight="365.0" prefWidth="354.0" style="-fx-border-color: gray;">
                      <children>
-                        <TextArea fx:id="textArea" onKeyReleased="#updateHtml" prefHeight="365.0" prefWidth="354.0" />
+                        <TextArea fx:id="noteContent" onKeyReleased="#updateHtml" prefHeight="365.0" prefWidth="354.0" />
                      </children>
                   </Pane>
                </content>

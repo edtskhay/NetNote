@@ -23,6 +23,7 @@ public class MainCtrl {
         this.overviewScene = new Scene(overview.getValue());
         showOverview();
         loadNotes();
+        overviewCtrl.showNoteListener();
         primaryStage.show();
     }
 
