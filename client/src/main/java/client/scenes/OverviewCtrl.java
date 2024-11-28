@@ -85,7 +85,8 @@ public class OverviewCtrl {
         notesList.getSelectionModel().selectedItemProperty().addListener(
                 new ChangeListener<Note>() {
                     @Override
-                    public void changed(ObservableValue<? extends Note> observableValue, Note n, Note note) {
+                    public void changed(ObservableValue<? extends Note>
+                                                observableValue, Note n, Note note) {
                         title.setText(note.getNoteTitle());
                         noteContent.setText(note.getNoteText());
                         updateHtml();
