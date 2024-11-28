@@ -35,48 +35,62 @@ import jakarta.ws.rs.core.GenericType;
 
 public class ServerUtils {
 
-	private static final String SERVER = "http://localhost:8080/";
+    private static final String SERVER = "http://localhost:8080/";
 
-	public void getNotesHardWay() throws IOException, URISyntaxException {
-		var url = new URI("http://localhost:8080/api/notes").toURL();
-		var is = url.openConnection().getInputStream();
-		var br = new BufferedReader(new InputStreamReader(is));
-		String line;
-		while ((line = br.readLine()) != null) {
-			System.out.println(line);
-		}
-	}
+    public void getNotesHardWay() throws IOException, URISyntaxException {
+        var url = new URI("http://localhost:8080/api/notes").toURL();
+        var is = url.openConnection().getInputStream();
+        var br = new BufferedReader(new InputStreamReader(is));
+        String line;
+        while ((line = br.readLine()) != null) {
+            System.out.println(line);
+        }
+    }
 
-	public List<Note> getNotes() {
-		return ClientBuilder.newClient(new ClientConfig()) //
-				.target(SERVER).path("api/notes") //
-				.request(APPLICATION_JSON) //
-				.get(new GenericType<List<Note>>() {});
-	}
+    public List<Note> getNotes() {
+        return ClientBuilder.newClient(new ClientConfig()) //
+                .target(SERVER).path("api/notes") //
+                .request(APPLICATION_JSON) //
+                .get(new GenericType<List<Note>>() {
+                });
+    }
 
-	/**
-	 * this method reccives a note and post it to the server
-	 * @param note the note to save
-	 * @return the note being saved
-	 */
-	public Note addNote(Note note) {
-		return ClientBuilder.newClient(new ClientConfig()) //
-				.target(SERVER).path("api/notes") //
-				.request(APPLICATION_JSON) //
-				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
-	}
+    /**
+     * this method reccives a note and post it to the server
+     *
+     * @param note the note to save
+     * @return the note being saved
+     */
+    public Note addNote(Note note) {
+        return ClientBuilder.newClient(new ClientConfig()) //
+                .target(SERVER).path("api/notes") //
+                .request(APPLICATION_JSON) //
+                .post(Entity.entity(note, APPLICATION_JSON), Note.class);
+    }
 
-	public boolean isServerAvailable() {
-		try {
-			ClientBuilder.newClient(new ClientConfig()) //
-					.target(SERVER) //
-					.request(APPLICATION_JSON) //
-					.get();
-		} catch (ProcessingException e) {
-			if (e.getCause() instanceof ConnectException) {
-				return false;
-			}
-		}
-		return true;
-	}
+    /**
+     * this method index and delete coresponding note
+     * @param idx index of the note to delete
+     * @return the note being saved
+     */
+    public Note deletNoteByIdx(int idx) {
+        return ClientBuilder.newClient(new ClientConfig()) //
+                .target(SERVER).path("api/notes"+idx) //
+                .request(APPLICATION_JSON) //
+                .delete(Note.class);
+    }
+
+    public boolean isServerAvailable() {
+        try {
+            ClientBuilder.newClient(new ClientConfig()) //
+                    .target(SERVER) //
+                    .request(APPLICATION_JSON) //
+                    .get();
+        } catch (ProcessingException e) {
+            if (e.getCause() instanceof ConnectException) {
+                return false;
+            }
+        }
+        return true;
+    }
 }
