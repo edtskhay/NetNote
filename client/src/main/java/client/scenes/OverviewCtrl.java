@@ -156,14 +156,15 @@ public class OverviewCtrl {
          note.setNoteTitle("Untitled");
         }
         note=serverUtils.addNote(note);
+        updateHtml();
     }
 
     /**
      * delete currently selected note
      */
     public void delete(){
-        NoteController noteController = INJECTOR.getInstance(NoteController.class);
-        noteController.deleteById(note.getNoteId());
+        ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
+        serverUtils.deletNoteByIdx(note.getNoteId());
         addNote();
     }
 }

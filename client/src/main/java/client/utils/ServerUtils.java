@@ -73,9 +73,9 @@ public class ServerUtils {
      * @param idx index of the note to delete
      * @return the note being saved
      */
-    public Note deletNoteByIdx(int idx) {
+    public Note deletNoteByIdx(long idx) {
         return ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/notes"+idx) //
+                .target(SERVER).path("api/notes/"+idx) //
                 .request(APPLICATION_JSON) //
                 .delete(Note.class);
     }
