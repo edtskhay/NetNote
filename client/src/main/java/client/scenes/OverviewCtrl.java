@@ -59,6 +59,7 @@ public class OverviewCtrl {
     /**
      * Constructor for OverviewCtrl:
      * Injects dependency w/ Primary stage
+     * @param server ServerUtils
      * @param main primary stage
      */
     @Inject

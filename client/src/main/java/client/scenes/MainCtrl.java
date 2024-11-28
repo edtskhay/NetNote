@@ -34,6 +34,9 @@ public class MainCtrl {
         primaryStage.setScene(overviewScene);
     }
 
+    /**
+     * Loads notes from the DB into the Overview scene.
+     */
     public void loadNotes() {
         overviewCtrl.loadNotes();
     }
