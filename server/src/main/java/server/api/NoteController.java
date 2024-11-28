@@ -41,4 +41,10 @@ public class NoteController {
     public void deleteById(@PathVariable("id") Long id) {
         noteService.deleteById(id);
     }
+
+    @PatchMapping
+    public Note updateNote(@RequestBody Note note) {
+        noteService.updateNote(note);
+        return note;
+    }
 }

@@ -66,6 +66,7 @@ public class ServerUtils {
 				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
 	}
 
+
 	public boolean isServerAvailable() {
 		try {
 			ClientBuilder.newClient(new ClientConfig()) //
