@@ -53,6 +53,8 @@ public class OverviewCtrl {
 
     private MainCtrl main;
 
+    private Note currentNote; //attribute to keep track of currently selected note. s
+
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
 
@@ -66,6 +68,7 @@ public class OverviewCtrl {
     public OverviewCtrl(ServerUtils server, MainCtrl main) {
         this.server = server;
         this.main = main;
+        this.currentNote = null;
     }
 
     /**
@@ -89,6 +92,8 @@ public class OverviewCtrl {
                         title.setText(note.getNoteTitle());
                         noteContent.setText(note.getNoteText());
                         updateHtml();
+                        currentNote = note;
+                        System.out.print(currentNote);
                     }
                 }
         );
@@ -136,24 +141,29 @@ public class OverviewCtrl {
      * We'll figure out how to rename later.
      */
     public void addNote() throws URISyntaxException, IOException {
-        note = new Note("","");
+        Note note = new Note("","");
         noteContent.setText("");
         title.setText("");
-    }
 
+        this.currentNote = note; //making a new note 
+    }
 
     /**
      * posts the note that is worked on now to the server
      *
      */
     public void save() {
-        if (note==null) return;
+        if (currentNote ==null) return;
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
-        note.setNoteText(noteContent.getText());
-        note.setNoteTitle(title.getText());
-        if (note.getNoteTitle().strip().equals("")) {
-         note.setNoteTitle("Untitled");
+        currentNote.setNoteText(noteContent.getText());
+        currentNote.setNoteTitle(title.getText());
+        if (currentNote.getNoteTitle().strip().equals("")) {
+            currentNote.setNoteTitle("Untitled");
+            title.setText("Untitled"); //Make title appear as Untitled
         }
-        note=serverUtils.addNote(note);
+        currentNote = serverUtils.addNote(currentNote); //Now method targets currentNote
+
     }
+
+
 }
