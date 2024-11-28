@@ -143,7 +143,6 @@ public class OverviewCtrl {
         note = new Note("","");
         noteContent.setText("");
         title.setText("");
-
         this.currentNote = note; //making a new note 
     }
 
@@ -161,9 +160,8 @@ public class OverviewCtrl {
             title.setText("Untitled"); //Make title appear as Untitled
         }
         currentNote = serverUtils.addNote(currentNote); //Now method targets currentNote
-
-        note=serverUtils.addNote(note);
         updateHtml();
+        loadNotes();
     }
 
     /**
@@ -171,8 +169,10 @@ public class OverviewCtrl {
      */
     public void delete(){
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
-        serverUtils.deletNoteByIdx(note.getNoteId());
+        serverUtils.deletNoteByIdx(currentNote.getNoteId());
         addNote();
+        loadNotes();
+        updateHtml();
     }
 
 
