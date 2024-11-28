@@ -46,8 +46,6 @@ public class OverviewCtrl {
     private final ServerUtils server;
     private ObservableList<Note> items;
 
-    private Note note;
-
     private MainCtrl main;
 
     private Note currentNote; //attribute to keep track of currently selected note. s
@@ -141,10 +139,9 @@ public class OverviewCtrl {
      * We'll figure out how to rename later.
      */
     public void addNote(){
-        note = new Note("","");
+        currentNote = new Note("","");
         noteContent.setText("");
         title.setText("");
-        this.currentNote = note; //making a new note 
     }
 
     /**
