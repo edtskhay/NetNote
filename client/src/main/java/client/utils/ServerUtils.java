@@ -78,6 +78,8 @@ public class ServerUtils {
                 .target(SERVER).path("api/notes/"+idx) //
                 .request(APPLICATION_JSON) //
                 .delete(Note.class);
+				//credit to the goat chatGPT,
+				// for replacing "api/notes"+idx with "api/notes/"+idx
     }
 
     public boolean isServerAvailable() {
