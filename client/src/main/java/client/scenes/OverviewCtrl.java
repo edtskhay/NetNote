@@ -50,6 +50,8 @@ public class OverviewCtrl {
 
     private MainCtrl main;
 
+    private Note currentNote; //attribute to keep track of currently selected note. s
+
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
 
@@ -63,6 +65,7 @@ public class OverviewCtrl {
     public OverviewCtrl(ServerUtils server, MainCtrl main) {
         this.server = server;
         this.main = main;
+        this.currentNote = null;
     }
 
     /**
@@ -82,11 +85,12 @@ public class OverviewCtrl {
         notesList.getSelectionModel().selectedItemProperty().addListener(
                 new ChangeListener<Note>() {
                     @Override
-                    public void changed(ObservableValue<? extends Note> observableValue,
-                                        Note n, Note note) {
+                    public void changed(ObservableValue<? extends Note> observableValue, Note n, Note note) {
                         title.setText(note.getNoteTitle());
                         noteContent.setText(note.getNoteText());
                         updateHtml();
+                        currentNote = note;
+                        System.out.print(currentNote);
                     }
                 }
         );
@@ -139,20 +143,25 @@ public class OverviewCtrl {
         note = new Note("","");
         noteContent.setText("");
         title.setText("");
-    }
 
+        this.currentNote = note; //making a new note 
+    }
 
     /**
      * posts the note that is worked on now to the server
+     *
      */
     public void save() {
-        if (note==null) return;
+        if (currentNote ==null) return;
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
-        note.setNoteText(noteContent.getText());
-        note.setNoteTitle(title.getText());
-        if (note.getNoteTitle().strip().equals("")) {
-            note.setNoteTitle("Untitled");
+        currentNote.setNoteText(noteContent.getText());
+        currentNote.setNoteTitle(title.getText());
+        if (currentNote.getNoteTitle().strip().equals("")) {
+            currentNote.setNoteTitle("Untitled");
+            title.setText("Untitled"); //Make title appear as Untitled
         }
+        currentNote = serverUtils.addNote(currentNote); //Now method targets currentNote
+
         note=serverUtils.addNote(note);
         updateHtml();
     }
@@ -165,4 +174,6 @@ public class OverviewCtrl {
         serverUtils.deletNoteByIdx(note.getNoteId());
         addNote();
     }
+
+
 }
