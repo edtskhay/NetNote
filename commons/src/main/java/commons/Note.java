@@ -28,7 +28,7 @@ public class Note {
     }
 
     public String toString(){
-        return "Note " + this.noteId + " " + this.noteTitle + " " + this.noteText;
+        return this.noteTitle;
     }
 
     public String getNoteText() {

@@ -6,8 +6,9 @@ import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import commons.Note;
 import jakarta.inject.Inject;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.concurrent.Worker;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
@@ -16,12 +17,9 @@ import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.net.MalformedURLException;
-import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.List;
 
 import static com.google.inject.Guice.createInjector;
 
@@ -45,10 +43,15 @@ public class OverviewCtrl {
     private Button updateNote;
     @FXML
     private WebView webView;
+    @FXML
+    private ListView<Note> notesList;
+
+    private final ServerUtils server;
+    private ObservableList<Note> items;
 
     private Note note;
 
-    private MainOverviewCtrl main;
+    private MainCtrl main;
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
@@ -59,14 +62,22 @@ public class OverviewCtrl {
      * @param main primary stage
      */
     @Inject
-    public OverviewCtrl(MainOverviewCtrl main) {
+    public OverviewCtrl(ServerUtils server, MainCtrl main) {
+        this.server = server;
         this.main = main;
     }
 
     /**
+     * Loads & displays notes from DB to ListView.
+     */
+    public void loadNotes() {
+        List<Note> notes = server.getNotes();
+        items = FXCollections.observableList(notes);
+        notesList.setItems(items);
+    }
+
+    /**
      * Updates the HTML displayed in the WebView control.
-     * (This was copied from the sample WebView project given to us on Brightspace, so
-     * I have no idea how this actually works. -Alessia)
      */
     public void updateHtml() {
         WebEngine e = webView.getEngine();
