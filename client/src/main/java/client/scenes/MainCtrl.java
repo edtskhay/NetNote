@@ -10,6 +10,7 @@ public class MainOverviewCtrl {
     private Stage primaryStage;
 
     private Scene overviewScene;
+    private OverviewCtrl overviewCtrl;
 
     /**
      * Initializes the Primary stage.
@@ -18,8 +19,10 @@ public class MainOverviewCtrl {
      */
     public void initialize(Stage primaryStage, Pair<OverviewCtrl, Parent> overview) {
         this.primaryStage = primaryStage;
+        this.overviewCtrl = overview.getKey();
         this.overviewScene = new Scene(overview.getValue());
         showOverview();
+        loadNotes();
         primaryStage.show();
     }
 
@@ -28,6 +31,10 @@ public class MainOverviewCtrl {
      */
     public void showOverview() {
         primaryStage.setScene(overviewScene);
+    }
+
+    public void loadNotes() {
+        overviewCtrl.loadNotes();
     }
 
     /**
