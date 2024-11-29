@@ -18,9 +18,7 @@ public class NoteService {
         return noteRepo.findAll();
     }
 
-    public Note getById(Long id) {
-       return noteRepo.findById(id).orElse(new Note());
-    }
+    public Note getById(Long id) { return noteRepo.findById(id).orElse(new Note());}
 
     public void addNote(Note note){
         noteRepo.save(note);

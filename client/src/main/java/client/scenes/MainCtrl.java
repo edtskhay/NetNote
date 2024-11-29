@@ -5,9 +5,6 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.util.Pair;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
-
 public class MainCtrl {
 
     private Stage primaryStage;
@@ -20,7 +17,7 @@ public class MainCtrl {
      * @param primaryStage Primary stage
      * @param overview Overview scene
      */
-    public void initialize(Stage primaryStage, Pair<OverviewCtrl, Parent> overview) throws URISyntaxException, IOException {
+    public void initialize(Stage primaryStage, Pair<OverviewCtrl, Parent> overview) {
         this.primaryStage = primaryStage;
         this.overviewCtrl = overview.getKey();
         this.overviewScene = new Scene(overview.getValue());
@@ -28,8 +25,7 @@ public class MainCtrl {
         loadNotes();
         overviewCtrl.showNoteListener();
         primaryStage.show();
-
-        overviewCtrl.addNote(); //upon startup, first note is initialized.
+        overviewCtrl.addNote();
     }
 
     /**

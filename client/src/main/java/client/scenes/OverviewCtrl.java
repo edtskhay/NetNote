@@ -18,9 +18,6 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
-
-import java.io.IOException;
-import java.net.URISyntaxException;
 import java.util.List;
 
 import static com.google.inject.Guice.createInjector;
@@ -48,8 +45,6 @@ public class OverviewCtrl {
 
     private final ServerUtils server;
     private ObservableList<Note> items;
-
-    private Note note;
 
     private MainCtrl main;
 
@@ -88,12 +83,16 @@ public class OverviewCtrl {
         notesList.getSelectionModel().selectedItemProperty().addListener(
                 new ChangeListener<Note>() {
                     @Override
-                    public void changed(ObservableValue<? extends Note> observableValue, Note n, Note note) {
-                        title.setText(note.getNoteTitle());
-                        noteContent.setText(note.getNoteText());
-                        updateHtml();
-                        currentNote = note;
-                        System.out.print(currentNote);
+                    public void changed(ObservableValue<? extends Note>
+                                                observableValue, Note n, Note note) {
+                        try {
+                            title.setText(note.getNoteTitle());
+                            noteContent.setText(note.getNoteText());
+                            updateHtml();
+                            currentNote = note;
+                            System.out.print(currentNote);
+                        }
+                        catch (NullPointerException e) {}
                     }
                 }
         );
@@ -128,10 +127,12 @@ public class OverviewCtrl {
      */
     public void updateClicked() {
         noteContent.setText("<h1>Test input ...</h1>\n" //
-                + "<p>Clicking the 'Set Text' button sets the note text to this html text for now.</p>\n" +
+                + "<p>Clicking the 'Set Text' button sets the note"
+                +" text to this html text for now.</p>\n" +
                 "<p>Try it out yourself by entering some more html text below:</p>\n" +
                 "<p>(It should automatically update the WebView on the right... hopefully)</p>");
-        noteContent.fireEvent(new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.A, false, false, false, false));
+        noteContent.fireEvent(
+                new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.A, false, false, false, false));
         main.updatedNote();
     }
 
@@ -140,12 +141,10 @@ public class OverviewCtrl {
      * create a new note, with default "Untitled" title.
      * We'll figure out how to rename later.
      */
-    public void addNote() throws URISyntaxException, IOException {
-        Note note = new Note("","");
+    public void addNote(){
+        currentNote = new Note("","");
         noteContent.setText("");
         title.setText("");
-
-        this.currentNote = note; //making a new note 
     }
 
     /**
@@ -154,15 +153,25 @@ public class OverviewCtrl {
      */
     public void save() {
         if (currentNote ==null) return;
-        ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
         if (currentNote.getNoteTitle().strip().equals("")) {
             currentNote.setNoteTitle("Untitled");
             title.setText("Untitled"); //Make title appear as Untitled
         }
-        currentNote = serverUtils.addNote(currentNote); //Now method targets currentNote
+        currentNote = server.addNote(currentNote); //Now method targets currentNote
+        updateHtml();
+        loadNotes();
+    }
 
+    /**
+     * delete currently selected note
+     */
+    public void delete(){
+        server.deletNoteByIdx(currentNote.getNoteId());
+        addNote();
+        loadNotes();
+        updateHtml();
     }
 
 
