@@ -2,6 +2,8 @@ package commons;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Objects;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class NoteTest {
@@ -27,6 +29,12 @@ class NoteTest {
         n.setNoteTitle("test");
         assertEquals("test",n.toString());
         assertNotEquals("title",n.toString());
-
+    }
+    @Test
+    void test5ToString() {
+        Note n = new Note((long)1,"title","");
+        n.setNoteText("nottitle");
+        n.setNoteId((long) Objects.hash("nottitle"));
+        assertEquals("title",n.toString());
     }
 }
