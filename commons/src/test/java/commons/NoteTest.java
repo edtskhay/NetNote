@@ -21,4 +21,12 @@ class NoteTest {
         Note n = new Note((long)1,"nottitle","");
         assertEquals("nottitle",n.toString());
     }
+    @Test
+    void test4ToString() {
+        Note n = new Note("title","");
+        n.setNoteTitle("test");
+        assertEquals("test",n.toString());
+        assertNotEquals("title",n.toString());
+
+    }
 }
