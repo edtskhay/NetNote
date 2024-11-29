@@ -2,6 +2,7 @@ package client.scenes;
 
 import client.MyFXML;
 import client.MyModule;
+import client.utils.MarkdownUtils;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import commons.Note;
@@ -18,6 +19,9 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
+
+import java.io.IOException;
+import java.net.URISyntaxException;
 import java.util.List;
 
 import static com.google.inject.Guice.createInjector;
@@ -104,11 +108,11 @@ public class OverviewCtrl {
     public void updateHtml() {
         WebEngine e = webView.getEngine();
 
-        // you can embed CSS formatting directly in the HTML or point to a local file
+        // TODO you can embed CSS formatting directly in the HTML or point to a local file
         // e.setUserStyleSheetLocation("file:///path/to/your/formats.css");
 
-        String curText = noteContent.getText();
-        e.loadContent(curText);
+        String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText());
+        e.loadContent(resultingHtml);
 
         // wait for the page loading to complete
         e.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
