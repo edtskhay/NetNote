@@ -49,7 +49,7 @@ public class ServerUtils {
 
 	public List<Note> getNotes() {
 		return ClientBuilder.newClient(new ClientConfig()) //
-				.target(SERVER).path("api/quotes") //
+				.target(SERVER).path("api/notes") //
 				.request(APPLICATION_JSON) //
 				.get(new GenericType<List<Note>>() {});
 	}
@@ -65,6 +65,7 @@ public class ServerUtils {
 				.request(APPLICATION_JSON) //
 				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
 	}
+
 
 	public boolean isServerAvailable() {
 		try {

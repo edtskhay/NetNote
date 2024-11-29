@@ -1,6 +1,6 @@
 package client;
 
-import client.scenes.MainOverviewCtrl;
+import client.scenes.MainCtrl;
 import client.scenes.OverviewCtrl;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
@@ -11,6 +11,7 @@ import javafx.stage.Stage;
 import javafx.util.Pair;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 
 
 import static com.google.inject.Guice.createInjector;
@@ -35,7 +36,7 @@ public class MainScreen extends Application {
      * @throws IOException if the FXML file(s) does not exist.
      */
     @Override
-    public void start(Stage stage) throws IOException {
+    public void start(Stage stage) throws IOException, URISyntaxException {
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
         if (!serverUtils.isServerAvailable()) {
             var msg = "Server needs to be started before the client, but it does not seem to be available. Shutting down.";
@@ -45,7 +46,7 @@ public class MainScreen extends Application {
         }
 
         Pair<OverviewCtrl, Parent> overview = FXML.load(OverviewCtrl.class, "client", "scenes", "overview.fxml");
-        MainOverviewCtrl main = INJECTOR.getInstance(MainOverviewCtrl.class);
+        MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
         main.initialize(stage, overview);
     }
 

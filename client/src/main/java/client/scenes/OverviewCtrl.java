@@ -7,8 +7,11 @@ import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import commons.Note;
 import jakarta.inject.Inject;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.concurrent.Worker;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
@@ -20,19 +23,14 @@ import org.commonmark.node.*;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.net.MalformedURLException;
-import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.List;
 
 import static com.google.inject.Guice.createInjector;
 
 public class OverviewCtrl {
 
-    @FXML
-    private Label windowLabel;
     @FXML
     private TextField searchBar;
     @FXML
@@ -42,17 +40,24 @@ public class OverviewCtrl {
     @FXML
     private Button reloadBtn;
     @FXML
-    private TextArea title;
+    private TextField title;
     @FXML
-    private TextArea textArea;
+    private TextArea noteContent;
     @FXML
     private Button updateNote;
     @FXML
     private WebView webView;
+    @FXML
+    private ListView<Note> notesList;
+
+    private final ServerUtils server;
+    private ObservableList<Note> items;
 
     private Note note;
 
-    private MainOverviewCtrl main;
+    private MainCtrl main;
+
+    private Note currentNote; //attribute to keep track of currently selected note. s
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
@@ -60,15 +65,46 @@ public class OverviewCtrl {
     /**
      * Constructor for OverviewCtrl:
      * Injects dependency w/ Primary stage
+     * @param server ServerUtils
      * @param main primary stage
      */
     @Inject
-    public OverviewCtrl(MainOverviewCtrl main) {
+    public OverviewCtrl(ServerUtils server, MainCtrl main) {
+        this.server = server;
         this.main = main;
+        this.currentNote = null;
     }
 
     /**
-     * Updates the Markdown displayed in the WebView control.
+     * Loads & displays notes from DB to ListView.
+     */
+    public void loadNotes() {
+        List<Note> notes = server.getNotes();
+        items = FXCollections.observableList(notes);
+        notesList.setItems(items);
+    }
+
+    /**
+     * Adds listener to ListView to show the info of the currently
+     * selected note.
+     */
+    public void showNoteListener() {
+        notesList.getSelectionModel().selectedItemProperty().addListener(
+                new ChangeListener<Note>() {
+                    @Override
+                    public void changed(ObservableValue<? extends Note> observableValue, Note n, Note note) {
+                        title.setText(note.getNoteTitle());
+                        noteContent.setText(note.getNoteText());
+                        updateHtml();
+                        currentNote = note;
+                        System.out.print(currentNote);
+                    }
+                }
+        );
+    }
+
+    /**
+     * Updates the HTML displayed in the WebView control.
      */
     public void updateHtml() {
         WebEngine e = webView.getEngine();
@@ -77,7 +113,7 @@ public class OverviewCtrl {
         // e.setUserStyleSheetLocation("file:///path/to/your/formats.css");
 
         //String currentText = textArea.getText();
-        String resultingHtml = MarkdownUtils.renderHtml(textArea.getText());
+        String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText());
         e.loadContent(resultingHtml);
 
         // wait for the page loading to complete
@@ -96,11 +132,11 @@ public class OverviewCtrl {
      * (For testing purposes; this can be edited/removed later.)
      */
     public void updateClicked() {
-        textArea.setText("<h1>Test input ...</h1>\n" //
+        noteContent.setText("<h1>Test input ...</h1>\n" //
                 + "<p>Clicking the 'Set Text' button sets the note text to this html text for now.</p>\n" +
                 "<p>Try it out yourself by entering some more html text below:</p>\n" +
                 "<p>(It should automatically update the WebView on the right... hopefully)</p>");
-        textArea.fireEvent(new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.A, false, false, false, false));
+        noteContent.fireEvent(new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.A, false, false, false, false));
         main.updatedNote();
     }
 
@@ -110,24 +146,29 @@ public class OverviewCtrl {
      * We'll figure out how to rename later.
      */
     public void addNote() throws URISyntaxException, IOException {
-        note = new Note("","");
-        textArea.setText("");
+        Note note = new Note("","");
+        noteContent.setText("");
         title.setText("");
-    }
 
+        this.currentNote = note; //making a new note 
+    }
 
     /**
      * posts the note that is worked on now to the server
      *
      */
     public void save() {
-        if (note==null) return;
+        if (currentNote ==null) return;
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
-        note.setNoteText(textArea.getText());
-        note.setNoteTitle(title.getText());
-        if (note.getNoteTitle().strip().equals("")) {
-         note.setNoteTitle("Untitled");
+        currentNote.setNoteText(noteContent.getText());
+        currentNote.setNoteTitle(title.getText());
+        if (currentNote.getNoteTitle().strip().equals("")) {
+            currentNote.setNoteTitle("Untitled");
+            title.setText("Untitled"); //Make title appear as Untitled
         }
-        note=serverUtils.addNote(note);
+        currentNote = serverUtils.addNote(currentNote); //Now method targets currentNote
+
     }
+
+
 }

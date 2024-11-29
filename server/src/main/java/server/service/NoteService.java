@@ -27,4 +27,8 @@ public class NoteService {
     }
 
     public void deleteById(Long id) { noteRepo.deleteById(id); }
+
+    public void updateNote(Note note) {
+        noteRepo.save(note);
+    }
 }
