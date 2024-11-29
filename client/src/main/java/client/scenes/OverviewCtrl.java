@@ -85,11 +85,16 @@ public class OverviewCtrl {
                     @Override
                     public void changed(ObservableValue<? extends Note>
                                                 observableValue, Note n, Note note) {
-                        title.setText(note.getNoteTitle());
-                        noteContent.setText(note.getNoteText());
-                        updateHtml();
-                        currentNote = note;
-                        System.out.print(currentNote);
+                        try {
+                            title.setText(note.getNoteTitle());
+                            noteContent.setText(note.getNoteText());
+                            updateHtml();
+                            currentNote = note;
+                            System.out.print(currentNote);
+                        }
+                        catch (NullPointerException e) {
+
+                        }
                     }
                 }
         );
