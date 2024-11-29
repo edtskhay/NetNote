@@ -19,9 +19,6 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
-import org.commonmark.node.*;
-import org.commonmark.parser.Parser;
-import org.commonmark.renderer.html.HtmlRenderer;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -114,7 +111,6 @@ public class OverviewCtrl {
         // TODO you can embed CSS formatting directly in the HTML or point to a local file
         // e.setUserStyleSheetLocation("file:///path/to/your/formats.css");
 
-        //String currentText = textArea.getText();
         String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText());
         e.loadContent(resultingHtml);
 
