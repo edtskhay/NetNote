@@ -92,9 +92,7 @@ public class OverviewCtrl {
                             currentNote = note;
                             System.out.print(currentNote);
                         }
-                        catch (NullPointerException e) {
-
-                        }
+                        catch (NullPointerException e) {}
                     }
                 }
         );
@@ -155,14 +153,13 @@ public class OverviewCtrl {
      */
     public void save() {
         if (currentNote ==null) return;
-        ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
         if (currentNote.getNoteTitle().strip().equals("")) {
             currentNote.setNoteTitle("Untitled");
             title.setText("Untitled"); //Make title appear as Untitled
         }
-        currentNote = serverUtils.addNote(currentNote); //Now method targets currentNote
+        currentNote = server.addNote(currentNote); //Now method targets currentNote
         updateHtml();
         loadNotes();
     }
@@ -171,8 +168,7 @@ public class OverviewCtrl {
      * delete currently selected note
      */
     public void delete(){
-        ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
-        serverUtils.deletNoteByIdx(currentNote.getNoteId());
+        server.deletNoteByIdx(currentNote.getNoteId());
         addNote();
         loadNotes();
         updateHtml();
