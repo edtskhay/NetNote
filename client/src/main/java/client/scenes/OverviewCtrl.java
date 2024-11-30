@@ -146,9 +146,10 @@ public class OverviewCtrl {
      * We'll figure out how to rename later.
      */
     public void addNote(){
-        currentNote = new Note("","");
+        currentNote = new Note("Untitled","");
         noteContent.setText("");
-        title.setText("");
+        title.setText("Untitled");
+        updateHtml();
     }
 
     /**
@@ -156,6 +157,7 @@ public class OverviewCtrl {
      *
      */
     public void save() {
+        System.out.println("saved!");
         if (currentNote ==null) return;
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
@@ -178,10 +180,14 @@ public class OverviewCtrl {
         updateHtml();
     }
 
+    /**
+     * tells the autoSaver if the note should be saved now
+     * @return true if this note should be saved
+     */
     public boolean shouldSave(){
-        return (!this.currentNote.getNoteText().isBlank())
-                ||(!this.currentNote.getNoteTitle().isBlank())
-                ||(!(this.currentNote.getNoteId()==null));
+        return (!this.noteContent.getText().isBlank()
+                &&!this.noteContent.getText().equals("Untitled"))
+                ||(!this.title.getText().isBlank());
     }
 
 
