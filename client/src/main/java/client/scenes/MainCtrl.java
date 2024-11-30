@@ -26,6 +26,7 @@ public class MainCtrl {
         overviewCtrl.showNoteListener();
         primaryStage.show();
         overviewCtrl.addNote();
+        overviewCtrl.searchBarListener();
     }
 
     /**

@@ -3,6 +3,7 @@ package client.scenes;
 import client.MyFXML;
 import client.MyModule;
 import client.utils.MarkdownUtils;
+import client.utils.SearchUtils;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import commons.Note;
@@ -19,6 +20,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
+import javafx.scene.control.TextField;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -48,6 +50,8 @@ public class OverviewCtrl {
     private ListView<Note> notesList;
 
     private final ServerUtils server;
+    private final SearchUtils search;
+
     private ObservableList<Note> items;
 
     private MainCtrl main;
@@ -64,7 +68,8 @@ public class OverviewCtrl {
      * @param main primary stage
      */
     @Inject
-    public OverviewCtrl(ServerUtils server, MainCtrl main) {
+    public OverviewCtrl(ServerUtils server, SearchUtils search, MainCtrl main) {
+        this.search = search;
         this.server = server;
         this.main = main;
         this.currentNote = null;
@@ -77,6 +82,7 @@ public class OverviewCtrl {
         List<Note> notes = server.getNotes();
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
+        clearSearchBar();
     }
 
     /**
@@ -149,6 +155,8 @@ public class OverviewCtrl {
         currentNote = new Note("","");
         noteContent.setText("");
         title.setText("");
+        save();
+
     }
 
     /**
@@ -166,6 +174,7 @@ public class OverviewCtrl {
         currentNote = server.addNote(currentNote); //Now method targets currentNote
         updateHtml();
         loadNotes();
+
     }
 
     /**
@@ -173,10 +182,38 @@ public class OverviewCtrl {
      */
     public void delete(){
         server.deletNoteByIdx(currentNote.getNoteId());
-        addNote();
+        currentNote = null;
+        noteContent.setText("");
+        title.setText("");
         loadNotes();
         updateHtml();
+
     }
+
+    public void clearSearchBar(){
+        searchBar.clear();
+    }
+
+    public void searchSetup(){
+        items = FXCollections.observableList(searchNotes(server.getNotes(), searchBar.getText()));
+        notesList.setItems(items);
+    }
+
+    public List<Note> searchNotes(List<Note> notes, String text){
+        return notes.stream()
+                .filter(n ->
+                        n.getNoteTitle().toLowerCase().contains(text.toLowerCase()) ||
+                        n.getNoteText().toLowerCase().contains(text.toLowerCase()))
+                        .toList();
+    }
+
+    public void searchBarListener(){
+        searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
+            System.out.println("searchBar changed from " + oldValue + " to " + newValue);
+        });
+    }
+
+
 
 
 }
