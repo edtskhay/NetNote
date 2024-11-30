@@ -153,9 +153,9 @@ public class OverviewCtrl {
      * We'll figure out how to rename later.
      */
     public void addNote(){
-        currentNote = new Note("","");
+        currentNote = new Note("Untitled","");
         noteContent.setText("");
-        title.setText("");
+        title.setText("Untitled");
         save();
         notesList.getSelectionModel().select(currentNote);
 
@@ -190,6 +190,13 @@ public class OverviewCtrl {
         loadNotes();
         updateHtml();
 
+    }
+
+    /**
+     * Upon launch, first note in listView is selected in order to prevent empty saves to no selected note.
+     */
+    public void setDefaultSelect(){
+        notesList.getSelectionModel().select(0);
     }
 
     /**

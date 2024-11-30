@@ -33,10 +33,11 @@ public class MainCtrl {
         overviewCtrl.setupSearchConfig();
         overviewCtrl.searchConfigBoxListener();
 
-        if(serverUtils.getNotes().isEmpty()){
+        if(serverUtils.getNotes().isEmpty()) {
             overviewCtrl.addNote(); //if the server is empty and client opens, make a default note.
+        }else{
+            overviewCtrl.setDefaultSelect();
         }
-
 
 
     }
