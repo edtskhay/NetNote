@@ -203,7 +203,8 @@ public class OverviewCtrl {
      * Sets up for possibel input from user in searchBar
      */
     public void searchSetup(){
-        items = FXCollections.observableList(searchNotes(server.getNotes(), searchBar.getText()));
+        items = FXCollections.observableList(searchNotes(server.getNotes(),
+                searchBar.getText(), searchConfigBox.getValue()));
         notesList.setItems(items);
     }
 
@@ -213,10 +214,10 @@ public class OverviewCtrl {
      * @param text the keyword in the search bar.
      * @return filtered list of notes.
      */
-    public List<Note> searchNotes(List<Note> notes, String text){
+    public List<Note> searchNotes(List<Note> notes, String text, String configString){
         List<Note> filteredList = new ArrayList<Note>();
 
-        switch(searchConfigBox.getValue()){
+        switch(configString){
             case "Search titles & content":
                 filteredList = notes.stream()
                         .filter(n ->
