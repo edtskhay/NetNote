@@ -4,7 +4,7 @@ import javafx.application.Platform;
 
 public class AutoSaver implements Runnable {
 
-    private OverviewCtrl noteHolder;
+    private final OverviewCtrl noteHolder;
 
     public AutoSaver(OverviewCtrl noteHolder) {
         this.noteHolder = noteHolder;
@@ -18,7 +18,7 @@ public class AutoSaver implements Runnable {
             throw new RuntimeException(e);
         }
         Platform.runLater(() -> {
-            if(true) noteHolder.save();
+            if(noteHolder.shouldSave()) noteHolder.save();
         });
     }
 }

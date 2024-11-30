@@ -178,5 +178,11 @@ public class OverviewCtrl {
         updateHtml();
     }
 
+    public boolean shouldSave(){
+        return (!this.currentNote.getNoteText().isBlank())
+                ||(!this.currentNote.getNoteTitle().isBlank())
+                ||(!(this.currentNote.getNoteId()==null));
+    }
+
 
 }
