@@ -9,29 +9,29 @@ import static org.junit.jupiter.api.Assertions.*;
 class NoteTest {
 
     @Test
-    void test1ToString() {
+    void testToStringNoTextNoId() {
         Note n = new Note("title","");
         assertEquals("title",n.toString());
     }
     @Test
-    void test2ToString() {
+    void testToStringWithTextNoId() {
         Note n = new Note("title","asjkdksdf");
         assertEquals("title",n.toString());
     }
     @Test
-    void test3ToString() {
+    void testToStringWithIdNoText() {
         Note n = new Note((long)1,"nottitle","");
         assertEquals("nottitle",n.toString());
     }
     @Test
-    void test4ToString() {
+    void test4ToStringSetText() {
         Note n = new Note("title","");
         n.setNoteTitle("test");
         assertEquals("test",n.toString());
         assertNotEquals("title",n.toString());
     }
     @Test
-    void test5ToString() {
+    void test5ToStringSetTextSetId() {
         Note n = new Note((long)1,"title","");
         n.setNoteText("nottitle");
         n.setNoteId((long) Objects.hash("nottitle"));
