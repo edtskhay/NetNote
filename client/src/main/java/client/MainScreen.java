@@ -50,7 +50,7 @@ public class MainScreen extends Application {
         Pair<OverviewCtrl, Parent> overview =
                 FXML.load(OverviewCtrl.class, "client", "scenes", "overview.fxml");
         MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
-        main.initialize(stage, overview);
+        main.initialize(serverUtils, stage, overview);
     }
 
 

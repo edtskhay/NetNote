@@ -3,7 +3,6 @@ package client.scenes;
 import client.MyFXML;
 import client.MyModule;
 import client.utils.MarkdownUtils;
-import client.utils.SearchUtils;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import commons.Note;
@@ -22,8 +21,6 @@ import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 import javafx.scene.control.TextField;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
 import java.util.List;
 
 import static com.google.inject.Guice.createInjector;
@@ -50,7 +47,6 @@ public class OverviewCtrl {
     private ListView<Note> notesList;
 
     private final ServerUtils server;
-    private final SearchUtils search;
 
     private ObservableList<Note> items;
 
@@ -68,8 +64,7 @@ public class OverviewCtrl {
      * @param main primary stage
      */
     @Inject
-    public OverviewCtrl(ServerUtils server, SearchUtils search, MainCtrl main) {
-        this.search = search;
+    public OverviewCtrl(ServerUtils server, MainCtrl main) {
         this.server = server;
         this.main = main;
         this.currentNote = null;
@@ -208,7 +203,8 @@ public class OverviewCtrl {
     }
 
     public void searchBarListener(){
-        searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
+        searchBar.textProperty()
+                .addListener((observable, oldValue, newValue) -> {
             System.out.println("searchBar changed from " + oldValue + " to " + newValue);
         });
     }
