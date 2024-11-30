@@ -28,7 +28,10 @@ public class MainCtrl {
         loadNotes();
         overviewCtrl.showNoteListener();
         primaryStage.show();
+
         overviewCtrl.searchBarListener();
+        overviewCtrl.setupSearchConfig();
+        overviewCtrl.searchConfigBoxListener();
 
         if(serverUtils.getNotes().isEmpty()){
             overviewCtrl.addNote(); //if the server is empty and client opens, make a default note.
