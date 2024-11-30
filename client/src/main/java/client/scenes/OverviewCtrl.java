@@ -212,6 +212,7 @@ public class OverviewCtrl {
      * Perform filter based on any keyboard change on db listview.
      * @param notes the list of notes to be filtered.
      * @param text the keyword in the search bar.
+     * @param configString choiceBox input
      * @return filtered list of notes.
      */
     public List<Note> searchNotes(List<Note> notes, String text, String configString){
@@ -222,20 +223,23 @@ public class OverviewCtrl {
                 filteredList = notes.stream()
                         .filter(n ->
                                 n.getNoteTitle().toLowerCase().contains(text.toLowerCase()) ||
-                                        n.getNoteText().toLowerCase().contains(text.toLowerCase())).toList();
+                                        n.getNoteText().toLowerCase()
+                                                .contains(text.toLowerCase())).toList();
                 break;
 
             case "Search titles only":
                 filteredList = notes.stream()
                         .filter(n ->
-                                n.getNoteTitle().toLowerCase().contains(text.toLowerCase())).toList();
+                                n.getNoteTitle().toLowerCase()
+                                        .contains(text.toLowerCase())).toList();
 
                 break;
 
             case "Search contents only":
                 filteredList = notes.stream()
                         .filter(n ->
-                                n.getNoteText().toLowerCase().contains(text.toLowerCase())).toList();
+                                n.getNoteText().toLowerCase()
+                                        .contains(text.toLowerCase())).toList();
                 break;
 
             default:
@@ -250,22 +254,31 @@ public class OverviewCtrl {
     public void searchBarListener(){
         searchBar.textProperty()
                 .addListener((observable, oldValue, newValue) -> {
-            System.out.println("searchBar changed from " + oldValue + " to " + newValue);
-        });
+                    System.out.println("searchBar changed from " + oldValue + " to " + newValue);
+                });
     }
 
+    /**
+     * Sets up the choiceBox for search to contain the required choices
+     */
     public void setupSearchConfig(){
-        String[] searchConfig = {"Search titles & content", "Search titles only", "Search contents only"};
+        String[] searchConfig = {"Search titles & content",
+                                    "Search titles only",
+                                    "Search contents only"};
+
         searchConfigBox.setValue("Search titles & content");
         searchConfigBox.getItems().addAll(searchConfig);
     }
 
+    /**
+     * Listener for any changes made to the selection of search Config.
+     */
     public void searchConfigBoxListener(){
         searchConfigBox.valueProperty().addListener((observable, oldValue, newValue) -> {
-                    if (newValue != null) {
-                        System.out.println("Choice changed from '" + oldValue + "' to '" + newValue + "'");
-                    }
-            });
+            if(newValue != null) {
+                System.out.println("Choice changed from '" + oldValue + "' to '" + newValue + "'");
+            }
+        });
     }
 
 }
