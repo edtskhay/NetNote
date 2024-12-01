@@ -1,8 +1,19 @@
 package commons;
 
+import jakarta.persistence.Id;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class Collection {
 
-    String primaryURL;
+    @Id
     String secondaryURL;
+    List<String> notesIds;
+
+    public Collection(String secondaryURL) {
+        this.secondaryURL = secondaryURL;
+        this.notesIds = new ArrayList<>();
+    }
 
 }
