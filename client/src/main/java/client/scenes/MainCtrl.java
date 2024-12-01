@@ -1,5 +1,6 @@
 package client.scenes;
 
+import client.utils.ServerUtils;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -14,10 +15,12 @@ public class MainCtrl {
 
     /**
      * Initializes the Primary stage.
+     * @param serverUtils dependency injection of serverUtils
      * @param primaryStage Primary stage
      * @param overview Overview scene
      */
-    public void initialize(Stage primaryStage, Pair<OverviewCtrl, Parent> overview) {
+    public void initialize(ServerUtils serverUtils, Stage primaryStage,
+                           Pair<OverviewCtrl, Parent> overview) {
         this.primaryStage = primaryStage;
         this.overviewCtrl = overview.getKey();
         this.overviewScene = new Scene(overview.getValue());
@@ -25,7 +28,18 @@ public class MainCtrl {
         loadNotes();
         overviewCtrl.showNoteListener();
         primaryStage.show();
-        overviewCtrl.addNote();
+
+        overviewCtrl.searchBarListener();
+        overviewCtrl.setupSearchConfig();
+        overviewCtrl.searchConfigBoxListener();
+
+        if(serverUtils.getNotes().isEmpty()) {
+            overviewCtrl.addNote(); //if the server is empty and client opens, make a default note.
+        }else{
+            overviewCtrl.setDefaultSelect();
+        }
+
+
     }
 
     /**

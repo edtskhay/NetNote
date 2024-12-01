@@ -5,6 +5,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
+import java.util.Objects;
+
 @Entity
 public class Note {
 
@@ -53,5 +55,18 @@ public class Note {
 
     public void setNoteId(Long noteId) {
         this.noteId = noteId;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Note note = (Note) o;
+        return Objects.equals(noteId, note.noteId) && Objects.equals(noteTitle, note.noteTitle) && Objects.equals(noteText, note.noteText);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(noteId, noteTitle, noteText);
     }
 }
