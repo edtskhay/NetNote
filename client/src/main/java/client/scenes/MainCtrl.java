@@ -1,9 +1,16 @@
 package client.scenes;
 
+import commons.User;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.util.Pair;
+
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.Scanner;
 
 public class MainCtrl {
 
@@ -11,6 +18,7 @@ public class MainCtrl {
 
     private Scene overviewScene;
     private OverviewCtrl overviewCtrl;
+    private User user; // The user of this application
 
     /**
      * Initializes the Primary stage.
@@ -21,11 +29,39 @@ public class MainCtrl {
         this.primaryStage = primaryStage;
         this.overviewCtrl = overview.getKey();
         this.overviewScene = new Scene(overview.getValue());
+        loadUserInfo();
         showOverview();
         loadNotes();
         overviewCtrl.showNoteListener();
         primaryStage.show();
         overviewCtrl.addNote();
+    }
+
+    /**
+     * Gets the user by id from a config file, if one exists.
+     * Otherwise, creates a new user and writes its id into a user.conf file
+     */
+    private void loadUserInfo(){
+        String configFilePath = "./user.conf";
+        File f = new File(configFilePath);
+        if (f.isFile()){
+            Scanner fileScanner = new Scanner(configFilePath);
+            long userId = Long.parseLong(fileScanner.next());
+            this.user = new User(userId);
+        }
+        else{
+            this.user = new User();
+            try {
+                BufferedWriter writer = new BufferedWriter(new FileWriter(configFilePath));
+                writer.write(String.valueOf(user.getUserId()));
+                writer.flush();
+            }
+            catch(IOException e){
+                System.err.println("Error: Could not write to file " +
+                        f.getPath() + ", terminating.");
+                System.exit(1);
+            }
+        }
     }
 
     /**

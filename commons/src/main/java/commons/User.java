@@ -20,7 +20,9 @@ public class User {
     @CollectionTable(name="noteToUser")
     private ArrayList<Note> userNotes;
 
-    public User() {}
+    public User() {
+        userNotes = new ArrayList<>();
+    }
 
     public User(Long id) {
         this.userId = id;
@@ -50,6 +52,14 @@ public class User {
 
     public void setUserNotes(ArrayList<Note> userNotes) {
         this.userNotes = userNotes;
+    }
+
+    public void addUserNotes(ArrayList<Note> userNotes){
+        this.userNotes.addAll(userNotes);
+    }
+
+    public void addUserNote(Note userNote){
+        this.userNotes.add(userNote);
     }
 
 }
