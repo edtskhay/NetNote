@@ -14,8 +14,8 @@ public class CollectionController {
 
     private enum Status {
         EXISTS("The collection exists"),
-        NOT_FOUND("There is no collection with such name"),
-        DUPLICATE("There is already a collection with this name"),
+        NOT_FOUND("There is no collection with such identifier"),
+        DUPLICATE("There is already a collection with this identifier"),
         TO_CREATE("The collection will be created"),
         ERROR("An internal error has occurred");
 
