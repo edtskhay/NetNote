@@ -80,10 +80,16 @@ public class OverviewCtrl {
      * Loads & displays notes from DB to ListView.
      */
     public void loadNotes() {
+        IndexRange titleSelection=title.getSelection();
+        IndexRange noteContentSelection=noteContent.getSelection();
         List<Note> notes = server.getNotes();
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
         clearSearchBar();
+        if (0!=titleSelection.getEnd())
+            title.selectRange(titleSelection.getStart(),titleSelection.getEnd());
+        if (0!=noteContentSelection.getEnd())
+            noteContent.selectRange(noteContentSelection.getStart(),noteContentSelection.getEnd());
     }
 
     /**
@@ -101,7 +107,6 @@ public class OverviewCtrl {
                             noteContent.setText(note.getNoteText());
                             updateHtml();
                             currentNote = note;
-                            System.out.print(currentNote);
                         }
                         catch (NullPointerException e) {}
                     }
@@ -189,11 +194,12 @@ public class OverviewCtrl {
         title.setText("");
         loadNotes();
         updateHtml();
-
+        notesList.getSelectionModel().select(currentNote);
     }
 
     /**
-     * Upon launch, first note in listView is selected in order to prevent empty saves to no selected note.
+     * Upon launch,
+     * first note in listView is selected in order to prevent empty saves to no selected note.
      */
     public void setDefaultSelect(){
         notesList.getSelectionModel().select(0);
