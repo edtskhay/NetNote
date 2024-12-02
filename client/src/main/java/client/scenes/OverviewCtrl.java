@@ -157,7 +157,6 @@ public class OverviewCtrl {
      *
      */
     public void save() {
-        System.out.println("saved!");
         if (currentNote ==null) return;
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
