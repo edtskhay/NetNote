@@ -14,10 +14,12 @@ public class MainCtrl {
 
     /**
      * Initializes the Primary stage.
+     * @param serverUtils dependency injection of serverUtils
      * @param primaryStage Primary stage
      * @param overview Overview scene
      */
-    public void initialize(Stage primaryStage, Pair<OverviewCtrl, Parent> overview) {
+    public void initialize(ServerUtils serverUtils, Stage primaryStage,
+                           Pair<OverviewCtrl, Parent> overview) {
         this.primaryStage = primaryStage;
         this.overviewCtrl = overview.getKey();
         this.overviewScene = new Scene(overview.getValue());
@@ -25,8 +27,18 @@ public class MainCtrl {
         loadNotes();
         overviewCtrl.showNoteListener();
         primaryStage.show();
-        overviewCtrl.addNote();
-        new Thread(new AutoSaver(overviewCtrl)).start();
+
+        overviewCtrl.searchBarListener();
+        overviewCtrl.setupSearchConfig();
+        overviewCtrl.searchConfigBoxListener();
+
+        if(serverUtils.getNotes().isEmpty()) {
+            overviewCtrl.addNote(); //if the server is empty and client opens, make a default note.
+        }else{
+            overviewCtrl.setDefaultSelect();
+        }
+
+
     }
 
     /**

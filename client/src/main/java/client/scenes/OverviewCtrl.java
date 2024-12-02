@@ -19,9 +19,9 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
+import javafx.scene.control.TextField;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.google.inject.Guice.createInjector;
@@ -46,8 +46,14 @@ public class OverviewCtrl {
     private WebView webView;
     @FXML
     private ListView<Note> notesList;
+    @FXML
+    private ChoiceBox<String> searchConfigBox;
+    @FXML
+    private Button clearSearchButton;
+
 
     private final ServerUtils server;
+
     private ObservableList<Note> items;
 
     private MainCtrl main;
@@ -77,6 +83,7 @@ public class OverviewCtrl {
         List<Note> notes = server.getNotes();
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
+        clearSearchBar();
     }
 
     /**
@@ -149,7 +156,9 @@ public class OverviewCtrl {
         currentNote = new Note("Untitled","");
         noteContent.setText("");
         title.setText("Untitled");
-        updateHtml();
+        save();
+        notesList.getSelectionModel().select(currentNote);
+
     }
 
     /**
@@ -167,6 +176,7 @@ public class OverviewCtrl {
         currentNote = server.addNote(currentNote); //Now method targets currentNote
         updateHtml();
         loadNotes();
+
     }
 
     /**
@@ -174,11 +184,109 @@ public class OverviewCtrl {
      */
     public void delete(){
         server.deletNoteByIdx(currentNote.getNoteId());
-        addNote();
+        currentNote = null;
+        noteContent.setText("");
+        title.setText("");
         loadNotes();
         updateHtml();
+
     }
 
+    /**
+     * Upon launch, first note in listView is selected in order to prevent empty saves to no selected note.
+     */
+    public void setDefaultSelect(){
+        notesList.getSelectionModel().select(0);
+    }
+
+    /**
+     * Clears any text in searchBar upon call.
+     */
+    public void clearSearchBar(){
+        searchBar.clear();
+    }
+
+    /**
+     * Sets up for possibel input from user in searchBar
+     */
+    public void searchSetup(){
+        items = FXCollections.observableList(searchNotes(server.getNotes(),
+                searchBar.getText(), searchConfigBox.getValue()));
+        notesList.setItems(items);
+    }
+
+    /**
+     * Perform filter based on any keyboard change on db listview.
+     * @param notes the list of notes to be filtered.
+     * @param text the keyword in the search bar.
+     * @param configString choiceBox input
+     * @return filtered list of notes.
+     */
+    public List<Note> searchNotes(List<Note> notes, String text, String configString){
+        List<Note> filteredList = new ArrayList<Note>();
+
+        switch(configString){
+            case "Search titles & content":
+                filteredList = notes.stream()
+                        .filter(n ->
+                                n.getNoteTitle().toLowerCase().contains(text.toLowerCase()) ||
+                                        n.getNoteText().toLowerCase()
+                                                .contains(text.toLowerCase())).toList();
+                break;
+
+            case "Search titles only":
+                filteredList = notes.stream()
+                        .filter(n ->
+                                n.getNoteTitle().toLowerCase()
+                                        .contains(text.toLowerCase())).toList();
+
+                break;
+
+            case "Search contents only":
+                filteredList = notes.stream()
+                        .filter(n ->
+                                n.getNoteText().toLowerCase()
+                                        .contains(text.toLowerCase())).toList();
+                break;
+
+            default:
+                System.out.println("SearchConfig messed up.");
+        }
+        return filteredList;
+    }
+
+    /**
+     * Listener for any input changes in text field of search bar.
+     */
+    public void searchBarListener(){
+        searchBar.textProperty()
+                .addListener((observable, oldValue, newValue) -> {
+                    System.out.println("searchBar changed from " + oldValue + " to " + newValue);
+                });
+    }
+
+    /**
+     * Sets up the choiceBox for search to contain the required choices
+     */
+    public void setupSearchConfig(){
+        String[] searchConfig = {"Search titles & content",
+                                    "Search titles only",
+                                    "Search contents only"};
+
+        searchConfigBox.setValue("Search titles & content");
+        searchConfigBox.getItems().addAll(searchConfig);
+    }
+
+    /**
+     * Listener for any changes made to the selection of search Config.
+     */
+    public void searchConfigBoxListener(){
+        searchConfigBox.valueProperty().addListener((observable, oldValue, newValue) -> {
+            if(newValue != null) {
+                System.out.println("Choice changed from '" + oldValue + "' to '" + newValue + "'");
+            }
+        });
+    }
     /**
      * tells the autoSaver if the note should be saved now
      * @return true if this note should be saved
