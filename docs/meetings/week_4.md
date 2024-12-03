@@ -16,11 +16,12 @@ Agenda Items:
 
 - Talking Points : ( Inform / brainstorm / decision making / discuss )
     - < Agenda - item 1: Discuss the new task assingment structure — is everyone satisfied? > (10 min)
-    - < Agenda - item 2: App design — how do collections need to be implemented > (10 min)
-    - < Agenda - item 3: App design small questions > (10 min)
+    - < Agenda - item 2: Anything we need to know about Buddycheck? > (3 min)
+    - < Agenda - item 3: App design — how do collections need to be implemented > (10 min)
+    - < Agenda - item 4: App design small questions > (10 min)
         * What does css customization mean?
         * Should we make the UI resizable?
-    - < Agenda - item final: Task distribution — what are we going to do and who is doing what > (10 min)
+    - < Agenda - item 5: Task distribution — what are we going to do and who is doing what > (10 min)
         * Do we try to implement more features or polish existing ones?
 
 - Summarize action points : Who , what , when ? (5 min)
