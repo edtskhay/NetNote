@@ -12,7 +12,7 @@ Agenda Items:
 - Check - in : How is everyone doing? (3 min)
 - Approval of the agenda - Does anyone have any additions? (3 min)
 - Announcements by the TA (5-10 min)
-- Presentation of the current app to TA ( min)
+- Presentation of the current app to TA (5 min)
 
 - Talking Points : ( Inform / brainstorm / decision making / discuss )
     - < Agenda - item 1: Discuss the new task assingment structure — is everyone satisfied? > (10 min)
