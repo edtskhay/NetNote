@@ -38,8 +38,7 @@ public class MainCtrl {
         }else{
             overviewCtrl.setDefaultSelect();
         }
-
-
+        new Thread(new AutoSaver(overviewCtrl)).start();
     }
 
     /**
