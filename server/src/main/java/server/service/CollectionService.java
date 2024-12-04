@@ -40,4 +40,22 @@ public class CollectionService {
     public boolean exists(String collectionName) {
         return collectionRepository.existsById(collectionName);
     }
+
+    /**
+     * Delete the collection
+     *
+     * @param collectionName The name of the collection
+     */
+    public void deleteByName(String collectionName) {
+        collectionRepository.deleteById(collectionName);
+    }
+
+    /**
+     * Saves a collection to the repository
+     *
+     * @param collection The collection to be saved
+     */
+    public void saveCollection(Collection collection) {
+        collectionRepository.save(collection);
+    }
 }

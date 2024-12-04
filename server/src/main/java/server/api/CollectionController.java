@@ -94,21 +94,42 @@ public class CollectionController {
             return collectionService.getByName(name);
         }
         catch (NoSuchElementException _) {
-            System.out.println("Status mismatch; " +
-                    "shouldn't be able to search for a collection with invalid name provided");
-            return null;
+            throw new IllegalArgumentException("No collection with this name");
         }
     }
 
     /**
      * Method for creating a collection
+     * Be careful: not safe! Check the name before passing it
      *
      * @param name The name of the collection
      * @return The collection object
      */
     @PostMapping("/create/{name}")
     public Collection createCollection(@PathVariable("name") String name) {
-        return null; // TBD
+        if (!collectionService.exists(name)) {
+            var collection = new Collection(name);
+            collectionService.saveCollection(collection);
+            return collection;
+        }
+        else {
+            throw new IllegalArgumentException("Collection with this name already exists");
+        }
+    }
+
+    /**
+     * Method for deleting a collection
+     * Be careful: not safe! Check the name before passing it
+     *
+     * @param name The name of the collection
+     */
+    public void deleteCollection(@PathVariable("name") String name) {
+        try {
+            collectionService.deleteByName(name);
+        }
+        catch (IllegalArgumentException _) {
+            throw new IllegalArgumentException("No collection with this name");
+        }
     }
 
 }
