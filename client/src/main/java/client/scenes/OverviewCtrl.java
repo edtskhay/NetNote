@@ -4,6 +4,7 @@ import client.MyFXML;
 import client.MyModule;
 import client.utils.MarkdownUtils;
 import client.utils.ServerUtils;
+import client.utils.TagUtils;
 import com.google.inject.Injector;
 import commons.Note;
 import jakarta.inject.Inject;
@@ -110,7 +111,7 @@ public class OverviewCtrl {
                         try {
                             title.setText(note.getNoteTitle());
                             noteContent.setText(note.getNoteText());
-                            tags.setText(listToTags(note.getTags()));
+                            tags.setText(TagUtils.listToTags(note.getTags()));
                             updateHtml();
                             currentNote = note;
                         }
@@ -180,7 +181,7 @@ public class OverviewCtrl {
         if (currentNote ==null) return;
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
-        currentNote.setTags(tagsToList(tags.getText()));
+        currentNote.setTags(TagUtils.tagsToList(tags.getText()));
         if (currentNote.getNoteTitle().strip().equals("")) {
             currentNote.setNoteTitle("Untitled");
             title.setText("Untitled"); //Make title appear as Untitled
@@ -309,36 +310,4 @@ public class OverviewCtrl {
                 &&!this.noteContent.getText().equals("Untitled"))
                 ||(!this.title.getText().isBlank());
     }
-
-    /**
-     * takes a String of tags for example
-     * #cool#stuff#coolstuff
-     * and turns it to a list
-     * @param tags the string of tags
-     * @return the tags in a list form
-     */
-    public static List<String> tagsToList(String tags){
-        ArrayList<String> result = new ArrayList<>();
-        Scanner s = new Scanner(tags);
-        s.useDelimiter("#");
-        while (s.hasNext()) {
-            result.add(s.next());
-        }
-        return result;
-    }
-
-    /**
-     * take a list of tags and return them as a string
-     * @param tags a list of tags
-     * @return a string like #tag1#tag2...
-     */
-    public static String listToTags(List<String> tags){
-        String result = "";
-        for (int i = 0; i < tags.size(); i++) {
-            result += "#"+tags.get(i);
-        }
-        return result+"#";
-    }
-
-
 }
