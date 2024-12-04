@@ -19,6 +19,7 @@ Agenda Items:
     - < Agenda - item 2: Anything we need to know about Buddycheck? > (3 min)
     - < Agenda - item 3: App design — how do collections need to be implemented > (10 min)
     - < Agenda - item 4: App design small questions > (10 min)
+        * Markdown errors? (Since markdown just doesn't do anything if the format is wrong)
         * What does css customization mean?
         * Should we make the UI resizable?
     - < Agenda - item 5: Task distribution — what are we going to do and who is doing what > (10 min)
