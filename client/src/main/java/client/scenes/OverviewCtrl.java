@@ -84,6 +84,7 @@ public class OverviewCtrl {
     public void loadNotes() {
         IndexRange titleSelection=title.getSelection();
         IndexRange noteContentSelection=noteContent.getSelection();
+        IndexRange tagsSelection=tags.getSelection();
         List<Note> notes = server.getNotes();
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
@@ -92,6 +93,8 @@ public class OverviewCtrl {
             title.selectRange(titleSelection.getStart(),titleSelection.getEnd());
         if (0!=noteContentSelection.getEnd())
             noteContent.selectRange(noteContentSelection.getStart(),noteContentSelection.getEnd());
+        if (0!=tagsSelection.getEnd())
+            tags.selectRange(tagsSelection.getStart(),tagsSelection.getEnd());
     }
 
     /**
@@ -107,6 +110,7 @@ public class OverviewCtrl {
                         try {
                             title.setText(note.getNoteTitle());
                             noteContent.setText(note.getNoteText());
+                            tags.setText(listToTags(note.getTags()));
                             updateHtml();
                             currentNote = note;
                         }
@@ -176,6 +180,7 @@ public class OverviewCtrl {
         if (currentNote ==null) return;
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
+        currentNote.setTags(tagsToList(tags.getText()));
         if (currentNote.getNoteTitle().strip().equals("")) {
             currentNote.setNoteTitle("Untitled");
             title.setText("Untitled"); //Make title appear as Untitled
@@ -312,7 +317,7 @@ public class OverviewCtrl {
      * @param tags the string of tags
      * @return the tags in a list form
      */
-    public static ArrayList<String> tagsToList(String tags){
+    public static List<String> tagsToList(String tags){
         ArrayList<String> result = new ArrayList<>();
         Scanner s = new Scanner(tags);
         s.useDelimiter("#");
@@ -327,12 +332,12 @@ public class OverviewCtrl {
      * @param tags a list of tags
      * @return a string like #tag1#tag2...
      */
-    public static String listToTags(ArrayList<String> tags){
+    public static String listToTags(List<String> tags){
         String result = "";
         for (int i = 0; i < tags.size(); i++) {
             result += "#"+tags.get(i);
         }
-        return result;
+        return result+"#";
     }
 
 

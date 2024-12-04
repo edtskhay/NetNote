@@ -3,6 +3,7 @@ package commons;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 @Entity
@@ -15,7 +16,7 @@ public class Note {
     private String noteTitle;
     private String noteText;
     @ElementCollection
-    private ArrayList<String> tags;
+    private List<String> tags;
 
     public Note() {}
 
@@ -24,11 +25,13 @@ public class Note {
         this.noteTitle = noteTitle;
         this.noteText = noteText;
         this.tags = new ArrayList<>();
+        tags.add("#aaa");
     }
     public Note(String noteTitle, String noteText) {
         this.noteTitle = noteTitle;
         this.noteText = noteText;
         this.tags = new ArrayList<>();
+        tags.add("#aaa");
     }
 
     public String toString(){
@@ -62,14 +65,14 @@ public class Note {
     /**
      * @return the list of the tags of the note
      */
-    public ArrayList<String> getTags() {
+    public List<String> getTags() {
         return tags;
     }
 
     /**
      * @param tags list of tags to add to the note
      */
-    public void setTags(ArrayList<String> tags) {
+    public void setTags(List<String> tags) {
         this.tags = tags;
     }
 
