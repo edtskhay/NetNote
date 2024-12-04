@@ -1,10 +1,8 @@
 package commons;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.Objects;
 
 @Entity
@@ -16,6 +14,8 @@ public class Note {
     private Long noteId;
     private String noteTitle;
     private String noteText;
+    @ElementCollection
+    private ArrayList<String> tags;
 
     public Note() {}
 
@@ -23,10 +23,12 @@ public class Note {
         this.noteId = id;
         this.noteTitle = noteTitle;
         this.noteText = noteText;
+        this.tags = new ArrayList<>();
     }
     public Note(String noteTitle, String noteText) {
         this.noteTitle = noteTitle;
         this.noteText = noteText;
+        this.tags = new ArrayList<>();
     }
 
     public String toString(){
@@ -57,16 +59,31 @@ public class Note {
         this.noteId = noteId;
     }
 
+    /**
+     * @return the list of the tags of the note
+     */
+    public ArrayList<String> getTags() {
+        return tags;
+    }
+
+    /**
+     * @param tags list of tags to add to the note
+     */
+    public void setTags(ArrayList<String> tags) {
+        this.tags = tags;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Note note = (Note) o;
-        return Objects.equals(noteId, note.noteId) && Objects.equals(noteTitle, note.noteTitle) && Objects.equals(noteText, note.noteText);
+        return Objects.equals(noteId, note.noteId) && Objects.equals(noteTitle, note.noteTitle)
+                && Objects.equals(noteText, note.noteText) && Objects.equals(tags, note.tags);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(noteId, noteTitle, noteText);
+        return Objects.hash(noteId, noteTitle, noteText,tags);
     }
 }
