@@ -50,7 +50,8 @@ public class OverviewCtrl {
     private ChoiceBox<String> searchConfigBox;
     @FXML
     private Button clearSearchButton;
-
+    @FXML
+    private TextField tags;
 
     private final ServerUtils server;
 
