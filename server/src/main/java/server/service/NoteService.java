@@ -6,6 +6,7 @@ import commons.Note;
 import server.database.NoteRepository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 public class NoteService {
@@ -28,5 +29,15 @@ public class NoteService {
 
     public void updateNote(Note note) {
         noteRepo.save(note);
+    }
+
+    /**
+     * get a note by it's name
+     * @param name name of the note
+     * @return note with that name if there is one
+     * @throws NoSuchElementException if there is no note with that name
+     */
+    public  Note getByName(String name) throws NoSuchElementException {
+        return noteRepo.findByTitle(name).orElseThrow();
     }
 }

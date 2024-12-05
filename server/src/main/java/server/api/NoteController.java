@@ -32,9 +32,15 @@ public class NoteController {
 
     @PostMapping
     public Note addNote(@RequestBody Note note) {
-        System.out.println(note.toString());
-        noteService.addNote(note);
-        return note;
+        try {
+            noteService.getByName(note.getNoteTitle());
+            note.nextTitleNumber();
+            return addNote(note);
+        }
+        catch (NoSuchElementException e) {
+            noteService.addNote(note);
+            return note;
+        }
     }
 
     @DeleteMapping("/{id}")
