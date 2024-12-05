@@ -1,9 +1,6 @@
 package commons;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 import java.util.Objects;
 
@@ -14,6 +11,7 @@ public class Note {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long noteId;
+    @Column(unique = true)
     private String noteTitle;
     private String noteText;
 
@@ -68,5 +66,34 @@ public class Note {
     @Override
     public int hashCode() {
         return Objects.hash(noteId, noteTitle, noteText);
+    }
+
+    /**
+     * turns the number at the end of the title to the next number because there are multiple
+     * notes with the same name
+     */
+    public void nextTitleNumber() {
+        if (noteTitle.charAt(noteTitle.length() - 1) != ')') {
+            noteTitle = noteTitle + "(1)";
+            return;
+        }
+        else {
+            int i = 2;
+            while (Character.isDigit(noteTitle.charAt(noteTitle.length()-i))) {
+                i++;
+            }
+            if(i==2||noteTitle.charAt(noteTitle.length()-i)!='('){
+                noteTitle = noteTitle + "(1)";
+                return;
+            }
+            else{
+                String newTitle = noteTitle.substring(0, noteTitle.length()-i-1);
+                int oldNumber = Integer.parseInt(
+                        noteTitle.substring(noteTitle.length()-i+1, noteTitle.length()-2));
+                newTitle += "(" + (oldNumber+1) + ")";
+                noteTitle = newTitle;
+                return;
+            }
+        }
     }
 }
