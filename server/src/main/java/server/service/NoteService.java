@@ -38,6 +38,6 @@ public class NoteService {
      * @throws NoSuchElementException if there is no note with that name
      */
     public  Note getByName(String name) throws NoSuchElementException {
-        return noteRepo.findByTitle(name).orElseThrow();
+        return noteRepo.findByNoteTitle(name).orElseThrow();
     }
 }
