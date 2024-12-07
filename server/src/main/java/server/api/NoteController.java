@@ -33,13 +33,12 @@ public class NoteController {
     @PostMapping
     public Note addNote(@RequestBody Note note) {
         try {
-            noteService.getByName(note.getNoteTitle());
-            note.nextTitleNumber();
-            return addNote(note);
-        }
-        catch (NoSuchElementException e) {
             noteService.addNote(note);
             return note;
+        }
+        catch (Exception e) {
+            note.nextTitleNumber();
+            return addNote(note);
         }
     }
 

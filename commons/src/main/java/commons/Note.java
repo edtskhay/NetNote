@@ -87,9 +87,9 @@ public class Note {
                 return;
             }
             else{
-                String newTitle = noteTitle.substring(0, noteTitle.length()-i-1);
+                String newTitle = noteTitle.substring(0, noteTitle.length()-i);
                 int oldNumber = Integer.parseInt(
-                        noteTitle.substring(noteTitle.length()-i+1, noteTitle.length()-2));
+                        noteTitle.substring(noteTitle.length()-i+1, noteTitle.length()-1));
                 newTitle += "(" + (oldNumber+1) + ")";
                 noteTitle = newTitle;
                 return;
