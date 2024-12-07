@@ -181,7 +181,9 @@ public class OverviewCtrl {
         currentNote = server.addNote(currentNote); //Now method targets currentNote
         updateHtml();
         loadNotes();
-
+        if (title.getSelection().equals(new IndexRange(0,0))){
+            title.setText(currentNote.getNoteTitle());
+        }
     }
 
     /**
