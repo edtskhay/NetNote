@@ -37,4 +37,32 @@ class NoteTest {
         n.setNoteId((long) Objects.hash("nottitle"));
         assertEquals("title",n.toString());
     }
+    @Test
+    void testNextTitleNumber(){
+        Note note = new Note((long)1,"title(1)","");
+        Note expected = new Note((long)1,"title(2)","");
+        note.nextTitleNumber();
+        assertEquals(expected,note);
+    }
+    @Test
+    void testNextTitleNumber2(){
+        Note note = new Note((long)1,"title(1) ","");
+        Note expected = new Note((long)1,"title(1) (1)","");
+        note.nextTitleNumber();
+        assertEquals(expected,note);
+    }
+    @Test
+    void testNextTitleNumber3(){
+        Note note = new Note((long)1,"title","");
+        Note expected = new Note((long)1,"title(1)","");
+        note.nextTitleNumber();
+        assertEquals(expected,note);
+    }
+    @Test
+    void testNextTitleNumber4(){
+        Note note = new Note((long)1,"title(10)","");
+        Note expected = new Note((long)1,"title(11)","");
+        note.nextTitleNumber();
+        assertEquals(expected,note);
+    }
 }

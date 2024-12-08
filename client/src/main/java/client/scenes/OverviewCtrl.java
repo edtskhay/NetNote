@@ -8,15 +8,11 @@ import client.utils.TagUtils;
 import com.google.inject.Injector;
 import commons.Note;
 import jakarta.inject.Inject;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
@@ -43,8 +39,6 @@ public class OverviewCtrl {
     @FXML
     private TextArea noteContent;
     @FXML
-    private Button updateNote;
-    @FXML
     private WebView webView;
     @FXML
     private ListView<Note> notesList;
@@ -54,14 +48,14 @@ public class OverviewCtrl {
     private Button clearSearchButton;
     @FXML
     private TextField tags;
+    @FXML
+    private ComboBox<String> collectionsBox;
 
     private final ServerUtils server;
+    private final MainCtrl main;
 
     private ObservableList<Note> items;
-
-    private MainCtrl main;
-
-    private Note currentNote; //attribute to keep track of currently selected note. s
+    private Note currentNote; // Attribute to keep track of the currently selected note.
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
@@ -80,7 +74,27 @@ public class OverviewCtrl {
     }
 
     /**
-     * Loads & displays notes from DB to ListView.
+     * Sets up any necessary listeners or other configurations.
+     */
+    public void setup() {
+        loadNotes();
+        showNoteListener();
+        searchBarListener();
+        setupSearchConfig();
+        searchConfigBoxListener();
+        setupCollectionsSelect();
+        collectionsSelectListener();
+
+        if (server.getNotes().isEmpty()) {
+            addNote(); //if the server is empty and client opens, make a default note.
+        } else {
+            setDefaultSelect();
+        }
+    }
+
+    //region Notes
+    /**
+     * Loads & displays all notes from DB to ListView.
      */
     public void loadNotes() {
         IndexRange titleSelection=title.getSelection();
@@ -90,9 +104,9 @@ public class OverviewCtrl {
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
         clearSearchBar();
-        if (0!=titleSelection.getEnd())
+        if (0 != titleSelection.getEnd())
             title.selectRange(titleSelection.getStart(),titleSelection.getEnd());
-        if (0!=noteContentSelection.getEnd())
+        if (0 != noteContentSelection.getEnd())
             noteContent.selectRange(noteContentSelection.getStart(),noteContentSelection.getEnd());
         if (0!=tagsSelection.getEnd())
             tags.selectRange(tagsSelection.getStart(),tagsSelection.getEnd());
@@ -104,19 +118,15 @@ public class OverviewCtrl {
      */
     public void showNoteListener() {
         notesList.getSelectionModel().selectedItemProperty().addListener(
-                new ChangeListener<Note>() {
-                    @Override
-                    public void changed(ObservableValue<? extends Note>
-                                                observableValue, Note n, Note note) {
-                        try {
-                            title.setText(note.getNoteTitle());
-                            noteContent.setText(note.getNoteText());
-                            tags.setText(TagUtils.listToTags(note.getTags()));
-                            updateHtml();
-                            currentNote = note;
-                        }
-                        catch (NullPointerException e) {}
+                (observableValue, n, note) -> {
+                    try {
+                        title.setText(note.getNoteTitle());
+                        noteContent.setText(note.getNoteText());
+                        tags.setText(TagUtils.listToTags(note.getTags()));
+                        updateHtml();
+                        currentNote = note;
                     }
+                    catch (NullPointerException _) {}
                 }
         );
     }
@@ -127,7 +137,7 @@ public class OverviewCtrl {
     public void updateHtml() {
         WebEngine e = webView.getEngine();
 
-        // TODO you can embed CSS formatting directly in the HTML or point to a local file
+        // TODO embed CSS formatting directly in the HTML or point to a local file
         // e.setUserStyleSheetLocation("file:///path/to/your/formats.css");
 
         String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText());
@@ -144,27 +154,11 @@ public class OverviewCtrl {
     }
 
     /**
-     * When 'Set Text' button is clicked:
-     * Updates the TextArea field with a test input.
-     * (For testing purposes; this can be edited/removed later.)
-     */
-    public void updateClicked() {
-        noteContent.setText("<h1>Test input ...</h1>\n" //
-                + "<p>Clicking the 'Set Text' button sets the note"
-                +" text to this html text for now.</p>\n" +
-                "<p>Try it out yourself by entering some more html text below:</p>\n" +
-                "<p>(It should automatically update the WebView on the right... hopefully)</p>");
-        noteContent.fireEvent(
-                new KeyEvent(KeyEvent.KEY_RELEASED, "", "", KeyCode.A, false, false, false, false));
-        main.updatedNote();
-    }
-
-    /**
      * When add button is clicked,
      * create a new note, with default "Untitled" title.
      * We'll figure out how to rename later.
      */
-    public void addNote(){
+    public void addNote() {
         currentNote = new Note("Untitled","");
         noteContent.setText("");
         title.setText("Untitled");
@@ -174,15 +168,14 @@ public class OverviewCtrl {
     }
 
     /**
-     * posts the note that is worked on now to the server
-     *
+     * Saves the current note to the server.
      */
     public void save() {
-        if (currentNote ==null) return;
+        if (currentNote == null) return;
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
         currentNote.setTags(TagUtils.tagsToList(tags.getText()));
-        if (currentNote.getNoteTitle().strip().equals("")) {
+        if (currentNote.getNoteTitle().isBlank()) {
             currentNote.setNoteTitle("Untitled");
             title.setText("Untitled"); //Make title appear as Untitled
         }
@@ -190,12 +183,15 @@ public class OverviewCtrl {
         updateHtml();
         loadNotes();
 
+        if (title.getSelection().equals(new IndexRange(0,0))){
+            title.setText(currentNote.getNoteTitle());
+        }
     }
 
     /**
-     * delete currently selected note
+     * Deletes currently selected note.
      */
-    public void delete(){
+    public void delete() {
         server.deletNoteByIdx(currentNote.getNoteId());
         currentNote = null;
         noteContent.setText("");
@@ -209,21 +205,23 @@ public class OverviewCtrl {
      * Upon launch,
      * first note in listView is selected in order to prevent empty saves to no selected note.
      */
-    public void setDefaultSelect(){
+    public void setDefaultSelect() {
         notesList.getSelectionModel().select(0);
     }
+    //endregion
 
+    //region SearchBar
     /**
      * Clears any text in searchBar upon call.
      */
-    public void clearSearchBar(){
+    public void clearSearchBar() {
         searchBar.clear();
     }
 
     /**
-     * Sets up for possibel input from user in searchBar
+     * Sets up for possible input from user in searchBar.
      */
-    public void searchSetup(){
+    public void searchSetup() {
         items = FXCollections.observableList(searchNotes(server.getNotes(),
                 searchBar.getText(), searchConfigBox.getValue()));
         notesList.setItems(items);
@@ -284,8 +282,8 @@ public class OverviewCtrl {
      */
     public void setupSearchConfig(){
         String[] searchConfig = {"Search titles & content",
-                                    "Search titles only",
-                                    "Search contents only"};
+                "Search titles only",
+                "Search contents only"};
 
         searchConfigBox.setValue("Search titles & content");
         searchConfigBox.getItems().addAll(searchConfig);
@@ -294,20 +292,67 @@ public class OverviewCtrl {
     /**
      * Listener for any changes made to the selection of search Config.
      */
-    public void searchConfigBoxListener(){
+    public void searchConfigBoxListener() {
         searchConfigBox.valueProperty().addListener((observable, oldValue, newValue) -> {
-            if(newValue != null) {
+            if (newValue != null) {
                 System.out.println("Choice changed from '" + oldValue + "' to '" + newValue + "'");
             }
         });
     }
+    //endregion
+
     /**
-     * tells the autoSaver if the note should be saved now
-     * @return true if this note should be saved
+     * Sets up the selection box for currently available collections.
      */
-    public boolean shouldSave(){
-        return (!this.noteContent.getText().isBlank()
-                &&!this.noteContent.getText().equals("Untitled"))
-                ||(!this.title.getText().isBlank());
+    public void setupCollectionsSelect() {
+        collectionsBox.getItems().clear();
+        List<String> collections = new ArrayList<>();
+        collections.add("All");
+        // TODO add names of all collections stored in local config file.
+        collections.add("Edit Collections...");
+        collectionsBox.getItems().addAll(collections);
+        collectionsBox.setValue("All");
     }
+
+    /**
+     * Listener for any new selections from the collections ComboBox.
+     */
+    public void collectionsSelectListener() {
+        collectionsBox.valueProperty()
+                .addListener(((_, _, selectedCollection) -> {
+                    // TODO change list of notes shown based on selected collection.
+                }));
+    }
+
+    /**
+     * OnAction method for the collections ComboBox:
+     * Refreshes client and shows notes from the selected collection,
+     * or shows all notes if 'All' is selected,
+     * or opens the Collections controller if 'Edit Collections...' is selected.
+     */
+    public void setCollection() {
+        String selected = collectionsBox.getValue();
+
+        try {
+            if (selected.equals("Edit Collections...")) {
+                main.showCollections();
+            }
+            //        else if (selected.equals("All")) {
+            //            // TODO implement 'all' feature.
+            //        }
+        } catch (NullPointerException e) {
+            // Thrown when Overview window is reloaded after closing Collections window.
+        }
+    }
+
+    /**
+     * Returns whether the note should be saved.
+     * @return true if it should be saved, false otherwise.
+     */
+    public boolean shouldSave() {
+        return (!this.noteContent.getText().isBlank()
+                && !this.noteContent.getText().equals("Untitled"))
+                || (!this.title.getText().isBlank());
+    }
+
 }

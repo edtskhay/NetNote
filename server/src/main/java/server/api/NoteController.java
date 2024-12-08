@@ -26,15 +26,20 @@ public class NoteController {
 
     @GetMapping("/{id}")
     public Note getById(@PathVariable("id") Long id) {
-
-        return noteService.getById(id);
+        try { return noteService.getById(id); }
+        catch (NoSuchElementException _) { return new Note(); }
     }
 
     @PostMapping
     public Note addNote(@RequestBody Note note) {
-        System.out.println(note.toString());
-        noteService.addNote(note);
-        return note;
+        try {
+            noteService.addNote(note);
+            return note;
+        }
+        catch (Exception e) {
+            note.nextTitleNumber();
+            return addNote(note);
+        }
     }
 
     @DeleteMapping("/{id}")

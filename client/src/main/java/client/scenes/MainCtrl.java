@@ -3,41 +3,48 @@ package client.scenes;
 import client.utils.ServerUtils;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 import javafx.util.Pair;
 
 public class MainCtrl {
 
     private Stage primaryStage;
+    private Stage collectionStage;
 
     private Scene overviewScene;
     private OverviewCtrl overviewCtrl;
 
+    private Scene collectionsScene;
+    private CollectionsCtrl collectionsCtrl;
+
     /**
      * Initializes the Primary stage.
-     * @param serverUtils dependency injection of serverUtils
+     *
+     * @param serverUtils  dependency injection of serverUtils
      * @param primaryStage Primary stage
-     * @param overview Overview scene
+     * @param overview     Overview scene
+     * @param collections  Collections scene
      */
     public void initialize(ServerUtils serverUtils, Stage primaryStage,
-                           Pair<OverviewCtrl, Parent> overview) {
+                           Pair<OverviewCtrl, Parent> overview, Pair<CollectionsCtrl, Parent> collections) {
         this.primaryStage = primaryStage;
         this.overviewCtrl = overview.getKey();
         this.overviewScene = new Scene(overview.getValue());
+        this.collectionsCtrl = collections.getKey();
+        this.collectionsScene = new Scene(collections.getValue());
+
         showOverview();
-        loadNotes();
-        overviewCtrl.showNoteListener();
+        overviewCtrl.setup();
         primaryStage.show();
 
-        overviewCtrl.searchBarListener();
-        overviewCtrl.setupSearchConfig();
-        overviewCtrl.searchConfigBoxListener();
+        collectionStage = new Stage();
+        collectionStage.initModality(Modality.APPLICATION_MODAL);
+        collectionStage.setOnCloseRequest(_ -> {
+            overviewCtrl.setupCollectionsSelect();
+        });
 
-        if(serverUtils.getNotes().isEmpty()) {
-            overviewCtrl.addNote(); //if the server is empty and client opens, make a default note.
-        }else{
-            overviewCtrl.setDefaultSelect();
-        }
         new Thread(new AutoSaver(overviewCtrl)).start();
     }
 
@@ -49,17 +56,10 @@ public class MainCtrl {
     }
 
     /**
-     * Loads notes from the DB into the Overview scene.
+     * Sets the scene of the primary stage to the Collections scene.
      */
-    public void loadNotes() {
-        overviewCtrl.loadNotes();
-    }
-
-    /**
-     * Prints message stating that the 'Set Text' button has been clicked.
-     * (For testing purposes; this can be edited/removed later.)
-     */
-    public void updatedNote() {
-        System.out.println("Test html input inserted.");
+    public void showCollections() {
+        collectionStage.setScene(collectionsScene);
+        collectionStage.show();
     }
 }

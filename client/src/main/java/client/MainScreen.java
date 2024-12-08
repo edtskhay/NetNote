@@ -1,5 +1,6 @@
 package client;
 
+import client.scenes.CollectionsCtrl;
 import client.scenes.MainCtrl;
 import client.scenes.OverviewCtrl;
 import client.utils.ServerUtils;
@@ -49,9 +50,18 @@ public class MainScreen extends Application {
 
         Pair<OverviewCtrl, Parent> overview =
                 FXML.load(OverviewCtrl.class, "client", "scenes", "overview.fxml");
+        Pair<CollectionsCtrl, Parent> collections =
+                FXML.load(CollectionsCtrl.class, "client", "scenes", "collections.fxml");
         MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
-        main.initialize(serverUtils, stage, overview);
+        main.initialize(serverUtils, stage, overview, collections);
     }
 
-
+    /**
+     * Overriding stop() method to ensure application thread actually exits
+     * when closing the application window.
+     */
+    @Override
+    public void stop() {
+        System.exit(0);
+    }
 }
