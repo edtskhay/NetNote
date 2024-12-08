@@ -1,0 +1,37 @@
+package client.utils;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+public class TagUtils {
+    /**
+     * takes a String of tags for example
+     * #cool#stuff#coolstuff
+     * and turns it to a list
+     * @param tags the string of tags
+     * @return the tags in a list form
+     */
+    public static List<String> tagsToList(String tags){
+        ArrayList<String> result = new ArrayList<>();
+        Scanner s = new Scanner(tags);
+        s.useDelimiter("#");
+        while (s.hasNext()) {
+            result.add(s.next());
+        }
+        return result;
+    }
+
+    /**
+     * take a list of tags and return them as a string
+     * @param tags a list of tags
+     * @return a string like #tag1#tag2...
+     */
+    public static String listToTags(List<String> tags){
+        String result = "";
+        for (int i = 0; i < tags.size(); i++) {
+            result += "#"+tags.get(i);
+        }
+        return result+"#";
+    }
+}
