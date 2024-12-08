@@ -26,8 +26,8 @@ public class NoteController {
 
     @GetMapping("/{id}")
     public Note getById(@PathVariable("id") Long id) {
-
-        return noteService.getById(id);
+        try { return noteService.getById(id); }
+        catch (NoSuchElementException _) { return new Note(); }
     }
 
     @PostMapping
