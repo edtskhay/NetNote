@@ -26,13 +26,11 @@ public class Note {
         this.noteTitle = noteTitle;
         this.noteText = noteText;
         this.tags = new ArrayList<>();
-        tags.add("#aaa");
     }
     public Note(String noteTitle, String noteText) {
         this.noteTitle = noteTitle;
         this.noteText = noteText;
         this.tags = new ArrayList<>();
-        tags.add("#aaa");
     }
 
     public String toString(){

@@ -162,7 +162,10 @@ public class OverviewCtrl {
         currentNote = new Note("Untitled","");
         noteContent.setText("");
         title.setText("Untitled");
+        String T=tags.getText();
+        tags.setText("#");
         save();
+        tags.setText(T);
         notesList.getSelectionModel().select(currentNote);
 
     }
