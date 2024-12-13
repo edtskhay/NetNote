@@ -55,6 +55,10 @@ public class OverviewCtrl {
     private final MainCtrl main;
 
     private ObservableList<Note> items;
+
+    private boolean titleTyped;
+    private boolean contentTyped;
+
     private Note currentNote; // Attribute to keep track of the currently selected note.
 
     private static final Injector INJECTOR = createInjector(new MyModule());

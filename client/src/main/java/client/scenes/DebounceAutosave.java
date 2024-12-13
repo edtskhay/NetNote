@@ -29,12 +29,10 @@ public class DebounceAutosave implements Runnable {
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
-
         }
     }
 
     public void setDebounceDelay() {
-
         debounceTimer.cancel();
         debounceTimer = new Timer();
         debounceTimer.schedule(new TimerTask(){
