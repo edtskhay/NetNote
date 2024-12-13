@@ -33,6 +33,8 @@ public class CollectionsCtrl {
     @FXML
     private Label statusLbl;
     @FXML
+    private CheckBox isNewCollection;
+    @FXML
     private ListView<Collection> collectionsList;
 
     private ServerUtils server;
