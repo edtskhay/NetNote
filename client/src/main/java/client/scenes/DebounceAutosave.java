@@ -12,7 +12,7 @@ public class DebounceAutosave implements Runnable {
 
     public DebounceAutosave(OverviewCtrl noteHolder) {
         this.noteHolder = noteHolder;
-        this.timeDelay = 2000; // debounce delay will be 2 seconds
+        this.timeDelay = 1000; // debounce delay will be 1 seconds
         debounceTimer = new Timer();
     }
 
@@ -20,10 +20,11 @@ public class DebounceAutosave implements Runnable {
     public void run() {
         while(true) {
             try {
-                if (noteHolder.isContentTyped() || noteHolder.isTitleTyped()) {
+                if (noteHolder.isContentTyped() || noteHolder.isTitleTyped() || noteHolder.isTagTyped()) {
                     this.setDebounceDelay();
                     noteHolder.setContentTyped(false);
                     noteHolder.setTitleTyped(false);
+                    noteHolder.setTagTyped(false);
                 }
                 Thread.sleep(100); //doesnt work without this
             } catch (InterruptedException e) {

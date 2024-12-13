@@ -58,11 +58,18 @@ public class OverviewCtrl {
 
     private boolean titleTyped;
     private boolean contentTyped;
+    private boolean tagTyped;
 
     private Note currentNote; // Attribute to keep track of the currently selected note.
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
+
+    private TextInputControl lastClickedText;
+
+    private int lastCaretPos;
+    private int highlightStart;
+    private int highlightEnd;
 
     /**
      * Constructor for OverviewCtrl:
@@ -75,6 +82,8 @@ public class OverviewCtrl {
         this.server = server;
         this.main = main;
         this.currentNote = null;
+        this.lastCaretPos = 0;
+        this.lastClickedText = null;
     }
 
     /**
@@ -170,15 +179,48 @@ public class OverviewCtrl {
         String T=tags.getText();
         tags.setText("#");
         save();
+        clearSearchBar();
+        loadNotes();
         tags.setText(T);
         notesList.getSelectionModel().select(currentNote);
 
     }
 
+    public void caretPosSaver(TextInputControl selectedText){
+        try{
+            lastCaretPos = selectedText.getCaretPosition();
+        }catch(NullPointerException e){
+            System.out.println("No input control selected");
+        }
+        lastCaretPos = selectedText.getCaretPosition();
+    }
+
+    public void caretPosSetter(TextInputControl selectedText) {
+        selectedText.positionCaret(lastCaretPos);
+    }
+
+    public void contentClickListener() {
+        setLastClickedInput(noteContent);;
+    }
+
+    public void titleClickListener() {
+        setLastClickedInput(title);
+    }
+
+    public void setLastClickedInput(TextInputControl inputControl) {
+        lastClickedText = inputControl;
+        System.out.println("Last clicked: " + inputControl.getClass().getName());
+    }
+
+
     /**
      * Saves the current note to the server.
      */
     public void save() {
+        if(lastClickedText != null) {
+            caretPosSaver(lastClickedText);
+        }
+
         if (currentNote == null) return;
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
@@ -195,6 +237,11 @@ public class OverviewCtrl {
         if (title.getSelection().equals(new IndexRange(0,0))){
             title.setText(currentNote.getNoteTitle());
         }
+
+        if(lastClickedText != null) {
+            caretPosSetter(lastClickedText);
+        }
+
     }
 
     /**
@@ -205,8 +252,9 @@ public class OverviewCtrl {
         currentNote = null;
         noteContent.setText("");
         title.setText("");
+        save();
+        clearSearchBar();
         loadNotes();
-        updateHtml();
         notesList.getSelectionModel().select(currentNote);
     }
 
@@ -223,6 +271,7 @@ public class OverviewCtrl {
      */
     public void clearSearchBar() {
         searchBar.clear();
+        loadNotes();
     }
 
 
@@ -384,8 +433,17 @@ public class OverviewCtrl {
         return contentTyped;
     }
 
+
     public void setContentTyped(boolean contentTyped) {
         this.contentTyped = contentTyped;
+    }
+
+    public boolean isTagTyped() {
+        return contentTyped;
+    }
+
+    public boolean setTagTyped(boolean tagTyped) {
+        return contentTyped;
     }
 
 }
