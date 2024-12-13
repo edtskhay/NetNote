@@ -362,4 +362,28 @@ public class OverviewCtrl {
                 || (!this.title.getText().isBlank());
     }
 
+    public void titleTypeDetect(){
+        setTitleTyped(true);
+    }
+
+    public void contentTypeDetect(){
+        setContentTyped(true);
+    }
+
+    public boolean isTitleTyped() {
+        return titleTyped;
+    }
+
+    public void setTitleTyped(boolean titleTyped) {
+        this.titleTyped = titleTyped;
+    }
+
+    public boolean isContentTyped() {
+        return contentTyped;
+    }
+
+    public void setContentTyped(boolean contentTyped) {
+        this.contentTyped = contentTyped;
+    }
+
 }
