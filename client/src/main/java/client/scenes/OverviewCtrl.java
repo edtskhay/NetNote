@@ -67,7 +67,6 @@ public class OverviewCtrl {
 
     private TextInputControl lastClickedText;
 
-    private int lastCaretPos;
     private int highlightStart;
     private int highlightEnd;
 
@@ -82,7 +81,7 @@ public class OverviewCtrl {
         this.server = server;
         this.main = main;
         this.currentNote = null;
-        this.lastCaretPos = 0;
+
         this.lastClickedText = null;
     }
 
@@ -186,17 +185,21 @@ public class OverviewCtrl {
 
     }
 
-    public void caretPosSaver(TextInputControl selectedText){
+    public void textSelectSaver(TextInputControl selectedText){
         try{
-            lastCaretPos = selectedText.getCaretPosition();
+            highlightStart = selectedText.getSelection().getStart();
+            highlightEnd = selectedText.getSelection().getEnd();
         }catch(NullPointerException e){
             System.out.println("No input control selected");
         }
-        lastCaretPos = selectedText.getCaretPosition();
     }
 
-    public void caretPosSetter(TextInputControl selectedText) {
-        selectedText.positionCaret(lastCaretPos);
+    public void textSelectSetter(TextInputControl selectedText) {
+        try{
+            selectedText.selectRange(highlightStart, highlightEnd);
+        }catch(NullPointerException e){
+            System.out.println("No textinputcontrol to set to");
+        }
     }
 
     public void contentClickListener() {
@@ -221,9 +224,7 @@ public class OverviewCtrl {
      * Saves the current note to the server.
      */
     public void save() {
-        if(lastClickedText != null) {
-            caretPosSaver(lastClickedText);
-        }
+        textSelectSaver(lastClickedText);
 
         if (currentNote == null) return;
         currentNote.setNoteText(noteContent.getText());
@@ -242,9 +243,7 @@ public class OverviewCtrl {
             title.setText(currentNote.getNoteTitle());
         }
 
-        if(lastClickedText != null) {
-            caretPosSetter(lastClickedText);
-        }
+        textSelectSetter(lastClickedText);
 
     }
 

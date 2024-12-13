@@ -28,7 +28,7 @@ public class PeriodicAutosave implements Runnable {
                 throw new RuntimeException(e);
             }
             Platform.runLater(noteHolder::save);
-            System.out.println("Autosave completed (periodic).");
+            System.out.println("Autosave completed (periodic) at " + java.time.LocalDateTime.now());
         }
     }
 

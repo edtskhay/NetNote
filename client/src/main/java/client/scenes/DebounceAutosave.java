@@ -40,7 +40,7 @@ public class DebounceAutosave implements Runnable {
             @Override
             public void run() {
                 Platform.runLater(noteHolder::save);
-                System.out.println("Autosave completed (debounce).");
+                System.out.println("Autosave completed (debounce) at " + java.time.LocalDateTime.now());
             }
         }, timeDelay);
 
