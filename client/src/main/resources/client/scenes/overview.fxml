@@ -48,7 +48,7 @@
    <top>
       <Pane prefHeight="80.0" prefWidth="700.0" style="-fx-border-color: gray;" BorderPane.alignment="CENTER">
          <children>
-            <TextField fx:id="searchBar" layoutX="15.0" layoutY="40.0" onInputMethodTextChanged="#searchSetup" onKeyTyped="#searchSetup" prefHeight="25.0" prefWidth="270.0" promptText="Search..." text="Search for notes..." />
+            <TextField fx:id="searchBar" layoutX="15.0" layoutY="40.0" onInputMethodTextChanged="#searchSetup" onKeyTyped="#searchSetup" prefHeight="25.0" prefWidth="270.0" promptText="Search for notes..." />
             <Label layoutX="15.0" layoutY="14.0" text="NetNote">
                <font>
                   <Font name="Arial Rounded MT Bold" size="20.0" />

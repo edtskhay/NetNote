@@ -8,7 +8,7 @@ public class PeriodicAutosave implements Runnable {
     private final int timeInterval;
 
     /**
-     * standart constractor
+     * Standard constructor
      * @param noteHolder will have the save function called on it
      */
     public PeriodicAutosave(OverviewCtrl noteHolder) {
@@ -17,7 +17,7 @@ public class PeriodicAutosave implements Runnable {
     }
 
     /**
-     * save the note if condtions are right evrey 5 secondes
+     * We save the note periodicially every 7 seconds
      */
     @Override
     public void run() {

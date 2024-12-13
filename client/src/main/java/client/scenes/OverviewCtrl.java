@@ -107,13 +107,14 @@ public class OverviewCtrl {
         List<Note> notes = server.getNotes();
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
-        clearSearchBar();
+
         if (0 != titleSelection.getEnd())
             title.selectRange(titleSelection.getStart(),titleSelection.getEnd());
         if (0 != noteContentSelection.getEnd())
             noteContent.selectRange(noteContentSelection.getStart(),noteContentSelection.getEnd());
         if (0!=tagsSelection.getEnd())
             tags.selectRange(tagsSelection.getStart(),tagsSelection.getEnd());
+
     }
 
     /**
@@ -189,6 +190,7 @@ public class OverviewCtrl {
         currentNote = server.addNote(currentNote); //Now method targets currentNote
         updateHtml();
         loadNotes();
+        searchSetup();
 
         if (title.getSelection().equals(new IndexRange(0,0))){
             title.setText(currentNote.getNoteTitle());
@@ -215,15 +217,15 @@ public class OverviewCtrl {
     public void setDefaultSelect() {
         notesList.getSelectionModel().select(0);
     }
-    //endregion
 
-    //region SearchBar
     /**
      * Clears any text in searchBar upon call.
      */
     public void clearSearchBar() {
         searchBar.clear();
     }
+
+
 
     /**
      * Sets up for possible input from user in searchBar.
