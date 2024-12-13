@@ -207,6 +207,10 @@ public class OverviewCtrl {
         setLastClickedInput(title);
     }
 
+    public void tagClickListener() {
+        setLastClickedInput(tags);
+    }
+
     public void setLastClickedInput(TextInputControl inputControl) {
         lastClickedText = inputControl;
         System.out.println("Last clicked: " + inputControl.getClass().getName());
@@ -273,7 +277,6 @@ public class OverviewCtrl {
         searchBar.clear();
         loadNotes();
     }
-
 
 
     /**
@@ -443,7 +446,7 @@ public class OverviewCtrl {
     }
 
     public boolean setTagTyped(boolean tagTyped) {
-        return contentTyped;
+        return tagTyped;
     }
 
 }
