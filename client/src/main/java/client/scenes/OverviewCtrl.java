@@ -20,7 +20,6 @@ import javafx.scene.control.TextField;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 
 import static com.google.inject.Guice.createInjector;
 
@@ -343,7 +342,7 @@ public class OverviewCtrl {
     public void setupSearchConfig(){
         String[] searchConfig = {"Search titles & content",
                 "Search titles only",
-                "Search contents only"};
+                    "Search contents only"};
 
         searchConfigBox.setValue("Search titles & content");
         searchConfigBox.getItems().addAll(searchConfig);
@@ -415,27 +414,57 @@ public class OverviewCtrl {
                 || (!this.title.getText().isBlank());
     }
 
+    /**
+     * If a typing in the title field is detected, attribute is set to true. Cant figure out how to link
+     * parameter methods to elements so this is temporary will fix later.
+     */
     public void titleTypeDetect(){
         setTitleTyped(true);
     }
 
+    /**
+     * If a typing in the content field is detected, attribute is set to true.
+     */
     public void contentTypeDetect(){
         setContentTyped(true);
     }
 
+    /**
+     * If a typing in the tag field is detected, attribute is set to true.
+     */
+    public void tagTypeDetect(){
+        setTagTyped(true);
+    }
+
+    /**
+     * Checker for whether field was typed in
+     */
     public boolean isTitleTyped() {
         return titleTyped;
     }
 
+
+    /**
+     * redundant and stupid but it will do.
+     * @param titleTyped
+     */
     public void setTitleTyped(boolean titleTyped) {
         this.titleTyped = titleTyped;
     }
 
+    /**
+     * Getter for contentTyped
+     * @return returns contentTyped
+     */
     public boolean isContentTyped() {
         return contentTyped;
     }
 
 
+    /**
+     * Setter for content typed
+     * @param contentTyped
+     */
     public void setContentTyped(boolean contentTyped) {
         this.contentTyped = contentTyped;
     }
@@ -444,8 +473,26 @@ public class OverviewCtrl {
         return contentTyped;
     }
 
-    public boolean setTagTyped(boolean tagTyped) {
-        return tagTyped;
+    public void setTagTyped(boolean tagTyped) {
+        this.tagTyped = tagTyped;
     }
+
+    /**
+     * This is used exclusively for periodic saves, trying to fix empty title with this.
+     * @return whether both note content and title have something in them.
+     */
+    public boolean verifyContentTitleSave(){
+        return (!noteContent.getText().isBlank()
+                && !title.getText().isBlank());
+    }
+
+    /**
+     * And this is for debounce, just checks the title field.
+     * @return whether title is empty.
+     */
+    public boolean verifyTitleSave(){
+        return (!title.getText().isBlank());
+    }
+
 
 }

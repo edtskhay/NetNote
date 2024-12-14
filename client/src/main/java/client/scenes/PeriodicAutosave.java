@@ -8,8 +8,8 @@ public class PeriodicAutosave implements Runnable {
     private final int timeInterval;
 
     /**
-     * Standard constructor
-     * @param noteHolder will have the save function called on it
+     * Constructor for periodic autosave
+     * @param noteHolder instance of overviewCtrl
      */
     public PeriodicAutosave(OverviewCtrl noteHolder) {
         this.noteHolder = noteHolder;
@@ -17,7 +17,8 @@ public class PeriodicAutosave implements Runnable {
     }
 
     /**
-     * We save the note periodicially every 7 seconds
+     * Runnable runs a save unconditonally every timeInterval seconds.
+     * Also prints a note on when the save was performed.
      */
     @Override
     public void run() {
@@ -27,8 +28,11 @@ public class PeriodicAutosave implements Runnable {
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
-            Platform.runLater(noteHolder::save);
-            System.out.println("Autosave completed (periodic) at " + java.time.LocalDateTime.now());
+            if(noteHolder.verifyContentTitleSave()){
+                Platform.runLater(noteHolder::save);
+                System.out.println("Autosave completed (periodic) at "
+                        + java.time.LocalDateTime.now());
+            }
         }
     }
 

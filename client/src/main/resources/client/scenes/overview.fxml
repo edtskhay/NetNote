@@ -76,7 +76,7 @@
                      <children>
                         <TextArea fx:id="noteContent" layoutY="26.0" onKeyReleased="#updateHtml" onKeyTyped="#contentTypeDetect" onMouseClicked="#contentClickListener" prefHeight="339.0" prefWidth="354.0" />
                         <Label layoutX="2.0" layoutY="1.0" prefHeight="22.0" prefWidth="37.0" text="tags:" />
-                        <TextField fx:id="tags" layoutX="28.0" layoutY="2.0" onMouseClicked="#tagClickListener" prefHeight="25.0" prefWidth="309.0" />
+                        <TextField fx:id="tags" layoutX="28.0" layoutY="2.0" onKeyTyped="#tagTypeDetect" onMouseClicked="#tagClickListener" prefHeight="25.0" prefWidth="309.0" />
                      </children>
                   </Pane>
                </content>
