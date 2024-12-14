@@ -174,16 +174,20 @@ public class OverviewCtrl {
         currentNote = new Note("Untitled","");
         noteContent.setText("");
         title.setText("Untitled");
-        String T=tags.getText();
+        String t = tags.getText();
         tags.setText("#");
         save();
         clearSearchBar();
         loadNotes();
-        tags.setText(T);
+        tags.setText(t);
         notesList.getSelectionModel().select(currentNote);
 
     }
 
+    /**
+     * Saves any highlights made by the user in the most recent textfield.
+     * @param selectedText the most recently selected textfield.
+     */
     public void textSelectSaver(TextInputControl selectedText){
         try{
             highlightStart = selectedText.getSelection().getStart();
@@ -193,6 +197,10 @@ public class OverviewCtrl {
         }
     }
 
+    /**
+     * Sets the selected text of most recent text field
+     * @param selectedText the saved selected highlight of the user.
+     */
     public void textSelectSetter(TextInputControl selectedText) {
         try{
             selectedText.selectRange(highlightStart, highlightEnd);
@@ -201,18 +209,31 @@ public class OverviewCtrl {
         }
     }
 
+    /**
+     * Sets the last clicked input to noteContent
+     */
     public void contentClickListener() {
         setLastClickedInput(noteContent);;
     }
 
+    /**
+     * Sets the last clicked input to title
+     */
     public void titleClickListener() {
         setLastClickedInput(title);
     }
 
+    /**
+     * Sets the last clicked input to tag
+     */
     public void tagClickListener() {
         setLastClickedInput(tags);
     }
 
+    /**
+     * Setter for the most recently set textfield/area
+     * @param inputControl the textfield that was accessed.
+     */
     public void setLastClickedInput(TextInputControl inputControl) {
         lastClickedText = inputControl;
         System.out.println("Last clicked: " + inputControl.getClass().getName());
@@ -341,8 +362,8 @@ public class OverviewCtrl {
      */
     public void setupSearchConfig(){
         String[] searchConfig = {"Search titles & content",
-                "Search titles only",
-                    "Search contents only"};
+                                    "Search titles only",
+                                    "Search contents only"};
 
         searchConfigBox.setValue("Search titles & content");
         searchConfigBox.getItems().addAll(searchConfig);
@@ -415,7 +436,8 @@ public class OverviewCtrl {
     }
 
     /**
-     * If a typing in the title field is detected, attribute is set to true. Cant figure out how to link
+     * If a typing in the title field is detected,
+     * attribute is set to true. Cant figure out how to link
      * parameter methods to elements so this is temporary will fix later.
      */
     public void titleTypeDetect(){
@@ -437,7 +459,8 @@ public class OverviewCtrl {
     }
 
     /**
-     * Checker for whether field was typed in
+     * Getter for title typed.
+     * @return titleTyped.
      */
     public boolean isTitleTyped() {
         return titleTyped;
