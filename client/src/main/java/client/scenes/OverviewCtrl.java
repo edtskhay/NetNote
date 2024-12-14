@@ -463,16 +463,24 @@ public class OverviewCtrl {
 
     /**
      * Setter for content typed
-     * @param contentTyped
+     * @param contentTyped return contentTyped.
      */
     public void setContentTyped(boolean contentTyped) {
         this.contentTyped = contentTyped;
     }
 
+    /**
+     * Getter for tagTyped
+     * @return tagTyped
+     */
     public boolean isTagTyped() {
-        return contentTyped;
+        return tagTyped;
     }
 
+    /**
+     * Setter for tagTyped.
+     * @param tagTyped setter
+     */
     public void setTagTyped(boolean tagTyped) {
         this.tagTyped = tagTyped;
     }
