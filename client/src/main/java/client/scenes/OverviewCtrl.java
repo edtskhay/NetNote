@@ -445,8 +445,8 @@ public class OverviewCtrl {
 
 
     /**
-     * redundant and stupid but it will do.
-     * @param titleTyped
+     * redundant and stupid but it will do. Setter for titleTyped
+     * @param titleTyped oh my god. its a boolean for the setter, thx pipeline.
      */
     public void setTitleTyped(boolean titleTyped) {
         this.titleTyped = titleTyped;
