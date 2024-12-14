@@ -45,7 +45,8 @@ public class MainCtrl {
             overviewCtrl.setupCollectionsSelect();
         });
 
-        new Thread(new AutoSaver(overviewCtrl)).start();
+        new Thread(new DebounceAutosave(overviewCtrl)).start();
+        new Thread(new PeriodicAutosave(overviewCtrl)).start();
     }
 
     /**

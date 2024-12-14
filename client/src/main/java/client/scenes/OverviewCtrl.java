@@ -20,7 +20,6 @@ import javafx.scene.control.TextField;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 
 import static com.google.inject.Guice.createInjector;
 
@@ -55,10 +54,20 @@ public class OverviewCtrl {
     private final MainCtrl main;
 
     private ObservableList<Note> items;
+
+    private boolean titleTyped;
+    private boolean contentTyped;
+    private boolean tagTyped;
+
     private Note currentNote; // Attribute to keep track of the currently selected note.
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
+
+    private TextInputControl lastClickedText;
+
+    private int highlightStart;
+    private int highlightEnd;
 
     /**
      * Constructor for OverviewCtrl:
@@ -71,6 +80,8 @@ public class OverviewCtrl {
         this.server = server;
         this.main = main;
         this.currentNote = null;
+
+        this.lastClickedText = null;
     }
 
     /**
@@ -103,13 +114,14 @@ public class OverviewCtrl {
         List<Note> notes = server.getNotes();
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
-        clearSearchBar();
+
         if (0 != titleSelection.getEnd())
             title.selectRange(titleSelection.getStart(),titleSelection.getEnd());
         if (0 != noteContentSelection.getEnd())
             noteContent.selectRange(noteContentSelection.getStart(),noteContentSelection.getEnd());
         if (0!=tagsSelection.getEnd())
             tags.selectRange(tagsSelection.getStart(),tagsSelection.getEnd());
+
     }
 
     /**
@@ -162,18 +174,78 @@ public class OverviewCtrl {
         currentNote = new Note("Untitled","");
         noteContent.setText("");
         title.setText("Untitled");
-        String T=tags.getText();
+        String t = tags.getText();
         tags.setText("#");
         save();
-        tags.setText(T);
+        clearSearchBar();
+        loadNotes();
+        tags.setText(t);
         notesList.getSelectionModel().select(currentNote);
 
     }
 
     /**
+     * Saves any highlights made by the user in the most recent textfield.
+     * @param selectedText the most recently selected textfield.
+     */
+    public void textSelectSaver(TextInputControl selectedText){
+        try{
+            highlightStart = selectedText.getSelection().getStart();
+            highlightEnd = selectedText.getSelection().getEnd();
+        }catch(NullPointerException e){
+            System.out.println("No input control selected");
+        }
+    }
+
+    /**
+     * Sets the selected text of most recent text field
+     * @param selectedText the saved selected highlight of the user.
+     */
+    public void textSelectSetter(TextInputControl selectedText) {
+        try{
+            selectedText.selectRange(highlightStart, highlightEnd);
+        }catch(NullPointerException e){
+            System.out.println("No textinputcontrol to set to");
+        }
+    }
+
+    /**
+     * Sets the last clicked input to noteContent
+     */
+    public void contentClickListener() {
+        setLastClickedInput(noteContent);;
+    }
+
+    /**
+     * Sets the last clicked input to title
+     */
+    public void titleClickListener() {
+        setLastClickedInput(title);
+    }
+
+    /**
+     * Sets the last clicked input to tag
+     */
+    public void tagClickListener() {
+        setLastClickedInput(tags);
+    }
+
+    /**
+     * Setter for the most recently set textfield/area
+     * @param inputControl the textfield that was accessed.
+     */
+    public void setLastClickedInput(TextInputControl inputControl) {
+        lastClickedText = inputControl;
+        System.out.println("Last clicked: " + inputControl.getClass().getName());
+    }
+
+
+    /**
      * Saves the current note to the server.
      */
     public void save() {
+        textSelectSaver(lastClickedText);
+
         if (currentNote == null) return;
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
@@ -185,10 +257,14 @@ public class OverviewCtrl {
         currentNote = server.addNote(currentNote); //Now method targets currentNote
         updateHtml();
         loadNotes();
+        searchSetup();
 
         if (title.getSelection().equals(new IndexRange(0,0))){
             title.setText(currentNote.getNoteTitle());
         }
+
+        textSelectSetter(lastClickedText);
+
     }
 
     /**
@@ -199,8 +275,9 @@ public class OverviewCtrl {
         currentNote = null;
         noteContent.setText("");
         title.setText("");
+        save();
+        clearSearchBar();
         loadNotes();
-        updateHtml();
         notesList.getSelectionModel().select(currentNote);
     }
 
@@ -211,15 +288,15 @@ public class OverviewCtrl {
     public void setDefaultSelect() {
         notesList.getSelectionModel().select(0);
     }
-    //endregion
 
-    //region SearchBar
     /**
      * Clears any text in searchBar upon call.
      */
     public void clearSearchBar() {
         searchBar.clear();
+        loadNotes();
     }
+
 
     /**
      * Sets up for possible input from user in searchBar.
@@ -285,8 +362,8 @@ public class OverviewCtrl {
      */
     public void setupSearchConfig(){
         String[] searchConfig = {"Search titles & content",
-                "Search titles only",
-                "Search contents only"};
+                                    "Search titles only",
+                                    "Search contents only"};
 
         searchConfigBox.setValue("Search titles & content");
         searchConfigBox.getItems().addAll(searchConfig);
@@ -357,5 +434,96 @@ public class OverviewCtrl {
                 && !this.noteContent.getText().equals("Untitled"))
                 || (!this.title.getText().isBlank());
     }
+
+    /**
+     * If a typing in the title field is detected,
+     * attribute is set to true. Cant figure out how to link
+     * parameter methods to elements so this is temporary will fix later.
+     */
+    public void titleTypeDetect(){
+        setTitleTyped(true);
+    }
+
+    /**
+     * If a typing in the content field is detected, attribute is set to true.
+     */
+    public void contentTypeDetect(){
+        setContentTyped(true);
+    }
+
+    /**
+     * If a typing in the tag field is detected, attribute is set to true.
+     */
+    public void tagTypeDetect(){
+        setTagTyped(true);
+    }
+
+    /**
+     * Getter for title typed.
+     * @return titleTyped.
+     */
+    public boolean isTitleTyped() {
+        return titleTyped;
+    }
+
+
+    /**
+     * redundant and stupid but it will do. Setter for titleTyped
+     * @param titleTyped oh my god. its a boolean for the setter, thx pipeline.
+     */
+    public void setTitleTyped(boolean titleTyped) {
+        this.titleTyped = titleTyped;
+    }
+
+    /**
+     * Getter for contentTyped
+     * @return returns contentTyped
+     */
+    public boolean isContentTyped() {
+        return contentTyped;
+    }
+
+
+    /**
+     * Setter for content typed
+     * @param contentTyped return contentTyped.
+     */
+    public void setContentTyped(boolean contentTyped) {
+        this.contentTyped = contentTyped;
+    }
+
+    /**
+     * Getter for tagTyped
+     * @return tagTyped
+     */
+    public boolean isTagTyped() {
+        return tagTyped;
+    }
+
+    /**
+     * Setter for tagTyped.
+     * @param tagTyped setter
+     */
+    public void setTagTyped(boolean tagTyped) {
+        this.tagTyped = tagTyped;
+    }
+
+    /**
+     * This is used exclusively for periodic saves, trying to fix empty title with this.
+     * @return whether both note content and title have something in them.
+     */
+    public boolean verifyContentTitleSave(){
+        return (!noteContent.getText().isBlank()
+                && !title.getText().isBlank());
+    }
+
+    /**
+     * And this is for debounce, just checks the title field.
+     * @return whether title is empty.
+     */
+    public boolean verifyTitleSave(){
+        return (!title.getText().isBlank());
+    }
+
 
 }
