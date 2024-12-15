@@ -27,6 +27,7 @@ import javafx.scene.control.TextField;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.charset.Charset;
 import java.nio.file.FileSystemException;
 import java.util.ArrayList;
 import java.util.List;
@@ -468,6 +469,22 @@ public class OverviewCtrl {
                 throw new UncheckedIOException(e);
             }
             config = new Config();
+        }
+    }
+
+    @PreDestroy
+    public void writeConfig(){
+        ObjectMapper OM = new ObjectMapper();
+        File configFile = new File("./client/user.conf");
+        try {
+            String configAsJson = OM.writeValueAsString(config);
+            FileUtils.write(configFile, configAsJson, Charset.defaultCharset());
+        }
+        catch(JsonProcessingException e){
+            throw new ClassCastException("Error translating config to json, this is really bad");
+        }
+        catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 

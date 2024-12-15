@@ -5,38 +5,62 @@ import java.util.List;
 import java.util.Objects;
 
 public class Config {
-    private ArrayList<Collection> collections;
+    private ArrayList<String> collections;
 
     public Config() {
         this.collections = new ArrayList<>();
     }
 
-    public List<Collection> getCollections() {
+    public List<String> getCollections() {
         return collections;
     }
 
-    public void setCollections() {
+    public void setCollections(ArrayList<Collection> collections) {
+        this.collections = (ArrayList<String>) collections.stream().map(Collection::getURL).toList();
+    }
+
+    public void setCollectionsByURL(ArrayList<String> collections){
         this.collections = collections;
     }
 
     public void addCollection(Collection collection) {
-        this.collections.add(collection);
+        this.collections.add(collection.getURL());
+    }
+    
+    public void addCollectionURL(String secondaryURL){
+        this.collections.add(secondaryURL);
     }
 
     /**
      * Deletes a collection by its server-side URL,
      * throws an IllegalArgumentException if no such collection is found
      *
-     * @param secondaryURL
+     * @param secondaryURL The URL of the collection to be deleted
      */
     public void deleteCollectionByURL(String secondaryURL) {
-        for (int i = 0; i < collections.size(); i++) {
-            if (collections.get(i).getURL().equals(secondaryURL)) {
-                collections.remove(i);
+        for (String URL: collections) {
+            if (URL.equals(secondaryURL)){
+                collections.remove(URL);
                 return;
             }
         }
-        throw new IllegalArgumentException("Trying to delete a non-existent collection name");
+        throw new IllegalArgumentException("Trying to delete a non-existent collection URL");
+    }
+
+    /**
+     * Deletes a provided collection from config
+     * throws an IllegalArgumentException if no such collection is found
+     *
+     * @param collection The collection to be deleted
+     */
+    public void deleteCollection(Collection collection){
+        for (String URL: collections){
+            if (URL.equals(collection.getURL())){
+                collections.remove(URL);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Trying to delete a non-existent collection");
     }
 
     @Override
@@ -55,7 +79,7 @@ public class Config {
     public String toString() {
         String res = "[ ";
         for (int i = 0; i < collections.size(); i++) {
-            res += collections.get(i).getURL();
+            res += collections.get(i);
             if(i != collections.size() - 1)
                 res += ", ";
         }
