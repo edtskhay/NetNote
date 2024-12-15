@@ -5,6 +5,12 @@ import client.MyModule;
 import client.utils.MarkdownUtils;
 import client.utils.ServerUtils;
 import client.utils.TagUtils;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DatabindException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import commons.Config;
+import jakarta.annotation.PreDestroy;
+import org.apache.commons.io.FileUtils;
 import com.google.inject.Injector;
 import commons.Note;
 import jakarta.inject.Inject;
@@ -18,6 +24,10 @@ import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 import javafx.scene.control.TextField;
 
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.FileSystemException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -61,6 +71,8 @@ public class OverviewCtrl {
 
     private Note currentNote; // Attribute to keep track of the currently selected note.
 
+    private Config config;
+
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
 
@@ -88,6 +100,7 @@ public class OverviewCtrl {
      * Sets up any necessary listeners or other configurations.
      */
     public void setup() {
+        readConfig();
         loadNotes();
         showNoteListener();
         searchBarListener();
@@ -422,6 +435,39 @@ public class OverviewCtrl {
             //        }
         } catch (NullPointerException e) {
             // Thrown when Overview window is reloaded after closing Collections window.
+        }
+    }
+
+    /**
+     * Reads the config data structure from the user.conf file
+     * @throws IOException
+     */
+    public void readConfig() {
+        ObjectMapper OM = new ObjectMapper();
+        File configFile = new File("./client/user.conf");
+        if(FileUtils.isRegularFile(configFile)){
+            try {
+                config = OM.readValue(configFile, Config.class);
+                // TODO fetch collections from server by URL, hence rewrite the commons data structure
+            }
+            catch(DatabindException e){
+                throw new ClassCastException("The contents of the config file do not match " +
+                        "with the data structure, this is really bad");
+            }
+            catch(IOException e){
+                System.out.println("Error: " + e.getMessage() +
+                        ". Proceeding with undefined config");
+                config = new Config();
+            }
+        }
+        else{
+            try {
+                FileUtils.touch(configFile);
+            }
+            catch(IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            config = new Config();
         }
     }
 
