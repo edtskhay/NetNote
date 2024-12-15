@@ -28,6 +28,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystemException;
 import java.util.ArrayList;
 import java.util.List;
@@ -448,8 +449,11 @@ public class OverviewCtrl {
         File configFile = new File("./client/user.conf");
         if(FileUtils.isRegularFile(configFile)){
             try {
-                config = OM.readValue(configFile, Config.class);
-                // TODO fetch collections from server by URL, hence rewrite the commons data structure
+                String configJson = FileUtils.readFileToString(configFile, StandardCharsets.UTF_8);
+                config = OM.readValue(configJson, Config.class);
+                // This is more of a proof of concept, // TODO actual interaction with collections when the rest of the interface is ready
+                if(!config.hasCollectionByURL("default"))
+                    config.addCollectionByURL("default");
             }
             catch(DatabindException e){
                 throw new ClassCastException("The contents of the config file do not match " +
@@ -458,7 +462,7 @@ public class OverviewCtrl {
             catch(IOException e){
                 System.out.println("Error: " + e.getMessage() +
                         ". Proceeding with undefined config");
-                config = new Config();
+                config = Config.create();
             }
         }
         else{
@@ -468,17 +472,19 @@ public class OverviewCtrl {
             catch(IOException e) {
                 throw new UncheckedIOException(e);
             }
-            config = new Config();
+            config = Config.create();
         }
     }
 
-    @PreDestroy
+    /**
+     * Writes config contents to file before closing the overview control
+     */
     public void writeConfig(){
         ObjectMapper OM = new ObjectMapper();
         File configFile = new File("./client/user.conf");
         try {
             String configAsJson = OM.writeValueAsString(config);
-            FileUtils.write(configFile, configAsJson, Charset.defaultCharset());
+            FileUtils.write(configFile, configAsJson, StandardCharsets.UTF_8);
         }
         catch(JsonProcessingException e){
             throw new ClassCastException("Error translating config to json, this is really bad");

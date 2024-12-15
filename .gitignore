@@ -45,3 +45,4 @@ out/
 
 ### Artefacts ###
 /h2-database.mv.db
+client/user.conf

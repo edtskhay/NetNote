@@ -1,6 +1,7 @@
 package client.scenes;
 
 import client.utils.ServerUtils;
+import commons.Config;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Modality;
@@ -43,6 +44,10 @@ public class MainCtrl {
         collectionStage.initModality(Modality.APPLICATION_MODAL);
         collectionStage.setOnCloseRequest(_ -> {
             overviewCtrl.setupCollectionsSelect();
+        });
+
+        primaryStage.setOnCloseRequest(_ -> {
+            overviewCtrl.writeConfig();
         });
 
         new Thread(new DebounceAutosave(overviewCtrl)).start();

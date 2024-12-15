@@ -5,10 +5,14 @@ import java.util.List;
 import java.util.Objects;
 
 public class Config {
-    private ArrayList<String> collections;
+    private List<String> collections;
 
-    public Config() {
-        this.collections = new ArrayList<>();
+    public Config() {}
+
+    public static Config create(){
+        Config c = new Config();
+        c.collections = new ArrayList<>();
+        return c;
     }
 
     public List<String> getCollections() {
@@ -16,7 +20,7 @@ public class Config {
     }
 
     public void setCollections(ArrayList<Collection> collections) {
-        this.collections = (ArrayList<String>) collections.stream().map(Collection::getURL).toList();
+        this.collections = collections.stream().map(Collection::getURL).toList();
     }
 
     public void setCollectionsByURL(ArrayList<String> collections){
@@ -24,11 +28,24 @@ public class Config {
     }
 
     public void addCollection(Collection collection) {
+        this.collections = new ArrayList<>(collections);
         this.collections.add(collection.getURL());
     }
     
-    public void addCollectionURL(String secondaryURL){
+    public void addCollectionByURL(String secondaryURL){
+        this.collections = new ArrayList<>(collections);
         this.collections.add(secondaryURL);
+    }
+
+    public boolean hasCollection(Collection collection){
+        for(String URL: collections)
+            if (URL.equals(collection.getURL()))
+                return true;
+        return false;
+    }
+
+    public boolean hasCollectionByURL(String secondaryURL){
+        return collections.contains(secondaryURL);
     }
 
     /**
