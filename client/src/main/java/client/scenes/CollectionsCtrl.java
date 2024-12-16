@@ -55,4 +55,16 @@ public class CollectionsCtrl {
         this.main = main;
     }
 
+    private void setInitialValues() {
+        titleTxt.setText("");
+        serverTxt.setText("");
+        collectionTxt.setText("");
+        isNewCollection.setSelected(false);
+    }
+
+
+    public void saveCollection() {
+        this.setInitialValues();
+    }
+
 }
