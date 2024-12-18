@@ -116,8 +116,7 @@ public class CollectionController {
      * it makes sure all the tags are stored once in the collaction's list
      * @param name
      */
-    @PostMapping("/create/{name}")
-    public void updateCollectionTags(@PathVariable("name") String name){
+    public void updateCollectionTags(String name){
         Collection collection = getCollection(name);
         List<Note> notes = collection.getNotes();
         List<String> tags = new ArrayList<String>();
