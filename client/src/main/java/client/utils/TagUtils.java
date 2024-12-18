@@ -34,4 +34,19 @@ public class TagUtils {
         }
         return result+"#";
     }
+
+
+    public static List<String> findTags(String text){
+        ArrayList<String> result = new ArrayList<String>();
+        Scanner s = new Scanner(text);
+        s.useDelimiter("#");
+        while (s.hasNext()) {
+            String currentWord = s.next();
+            if (!Character.isWhitespace(currentWord.charAt(0))) {
+                Scanner tagScanner = new Scanner(currentWord);
+                result.add(tagScanner.next());
+            }
+        }
+        return result;
+    }
 }

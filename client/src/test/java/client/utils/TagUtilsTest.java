@@ -41,4 +41,15 @@ class TagUtilsTest {
             assertEquals(tags+"#",TagUtils.listToTags(TagUtils.tagsToList(tags)));
         }
     }
+
+    @Test
+    public void testGetTagsFromTest(){
+        String text = "# title \n #a #b dsafd #c \n dsfdsffds #d ";
+        ArrayList<String> expected = new ArrayList<String>();
+        expected.add("a");
+        expected.add("b");
+        expected.add("c");
+        expected.add("d");
+        assertEquals(expected,TagUtils.findTags(text));
+    }
 }
