@@ -168,6 +168,7 @@ public class OverviewCtrl {
         if (currentNote == null) return;
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
+        currentNote.setTags(TagUtils.findTags(noteContent.getText()));
         if (currentNote.getNoteTitle().isBlank()) {
             currentNote.setNoteTitle("Untitled");
             title.setText("Untitled"); //Make title appear as Untitled

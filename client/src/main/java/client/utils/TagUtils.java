@@ -47,6 +47,14 @@ public class TagUtils {
                 result.add(tagScanner.next());
             }
         }
+        try {
+            if (text.charAt(0) != '#' || Character.isWhitespace(text.charAt(1))) {
+                result.remove(0);
+            }
+        }
+        catch (IndexOutOfBoundsException e) {
+
+        }
         return result;
     }
 }

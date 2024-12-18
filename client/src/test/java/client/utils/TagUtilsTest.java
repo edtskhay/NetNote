@@ -44,7 +44,7 @@ class TagUtilsTest {
 
     @Test
     public void testGetTagsFromTest(){
-        String text = "# title \n #a #b dsafd #c \n dsfdsffds #d ";
+        String text = "asdasd # title \n #a #b dsafd #c \n dsfdsffds #d ";
         ArrayList<String> expected = new ArrayList<String>();
         expected.add("a");
         expected.add("b");
