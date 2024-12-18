@@ -1,9 +1,13 @@
 package server.api;
 
 import commons.Collection;
+import commons.Note;
+import jakarta.persistence.PostUpdate;
 import org.springframework.web.bind.annotation.*;
 import server.service.CollectionService;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.NoSuchElementException;
 
 @RestController
@@ -97,6 +101,37 @@ public class CollectionController {
             throw new IllegalArgumentException("No collection with this name");
         }
     }
+
+    /**
+     * given a name of collection it will return a list of all it's tags
+     * @param name the name of the collaction
+     * @return the tags that exist in the collection
+     */
+    public List<String> getTagsFromCollection(String name){
+        return getCollection(name).getTags();
+    }
+
+    /**
+     * this method cheak the tags in every single note
+     * it makes sure all the tags are stored once in the collaction's list
+     * @param name
+     */
+    @PostMapping("/create/{name}")
+    public void updateCollectionTags(@PathVariable("name") String name){
+        Collection collection = getCollection(name);
+        List<Note> notes = collection.getNotes();
+        List<String> tags = new ArrayList<String>();
+        for (int i = 0; i < notes.size(); i++) {
+            for (int j = 0; j < notes.get(i).getTags().size(); j++) {
+                if (!tags.contains(notes.get(i).getTags().get(j))) {
+                    tags.add(notes.get(i).getTags().get(j));
+                }
+            }
+        }
+        collection.setTags(tags);
+        collectionService.saveCollection(collection);
+    }
+
 
     /**
      * Method for creating a collection
