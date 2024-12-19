@@ -1,6 +1,7 @@
 package client.scenes;
 
 import client.utils.ServerUtils;
+import commons.Config;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Modality;
@@ -45,7 +46,12 @@ public class MainCtrl {
             overviewCtrl.setupCollectionsSelect();
         });
 
-        new Thread(new AutoSaver(overviewCtrl)).start();
+        primaryStage.setOnCloseRequest(_ -> {
+            overviewCtrl.writeConfig();
+        });
+
+        new Thread(new DebounceAutosave(overviewCtrl)).start();
+        new Thread(new PeriodicAutosave(overviewCtrl)).start();
     }
 
     /**

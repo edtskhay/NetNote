@@ -65,4 +65,17 @@ class NoteTest {
         note.nextTitleNumber();
         assertEquals(expected,note);
     }
+
+    @Test
+    void testhashcodeSame(){
+        Note note = new Note((long)1,"title(1)","");
+        int expected = new Note((long)1,"title(1)","").hashCode();
+        assertEquals(expected,note.hashCode());
+    }
+    @Test
+    void testhashcodeDiffrent(){
+        Note note = new Note((long)1,"title(1)","");
+        int unexpected = new Note((long)1,"title","").hashCode();
+        assertNotEquals(unexpected,note.hashCode());
+    }
 }
