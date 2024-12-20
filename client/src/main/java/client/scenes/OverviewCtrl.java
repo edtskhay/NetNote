@@ -90,14 +90,6 @@ public class OverviewCtrl {
         } else {
             setDefaultSelect();
         }
-
-        tagsBox.getItems().addAll(
-                new CheckBox("Option 1"),
-                new CheckBox("Option 2"),
-                new CheckBox("Option 3"),
-                new CheckBox("Option 4")
-        );
-
     }
 
     //region Notes
@@ -115,6 +107,7 @@ public class OverviewCtrl {
             title.selectRange(titleSelection.getStart(),titleSelection.getEnd());
         if (0 != noteContentSelection.getEnd())
             noteContent.selectRange(noteContentSelection.getStart(),noteContentSelection.getEnd());
+        updatTagList();
     }
 
     /**
@@ -359,4 +352,11 @@ public class OverviewCtrl {
                 || (!this.title.getText().isBlank());
     }
 
+    public void  updatTagList(){
+        tagsBox.getItems().clear();
+        List<String> tags = TagUtils.findTags(noteContent.getText());
+        for (int i = 0; i < tags.size(); i++) {
+            tagsBox.getItems().add(new CheckBox(tags.get(i)));
+        }
+    }
 }
