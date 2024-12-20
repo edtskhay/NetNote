@@ -15,8 +15,13 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.web.WebView?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.scene.web.*?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.OverviewCtrl">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.OverviewCtrl">
    <left>
       <VBox prefHeight="485.0" prefWidth="165.0" style="-fx-border-color: gray;" BorderPane.alignment="CENTER">
          <children>
@@ -58,7 +63,7 @@
    <top>
       <Pane prefHeight="80.0" prefWidth="700.0" style="-fx-border-color: gray;" BorderPane.alignment="CENTER">
          <children>
-            <TextField fx:id="searchBar" layoutX="15.0" layoutY="40.0" onInputMethodTextChanged="#searchSetup" onKeyTyped="#searchSetup" prefHeight="25.0" prefWidth="270.0" promptText="Search..." text="Search for notes..." />
+            <TextField fx:id="searchBar" layoutX="15.0" layoutY="40.0" onInputMethodTextChanged="#searchSetup" onKeyTyped="#searchSetup" prefHeight="25.0" prefWidth="270.0" promptText="Search for notes..." />
             <Label layoutX="15.0" layoutY="14.0" text="NetNote">
                <font>
                   <Font name="Arial Rounded MT Bold" size="20.0" />
@@ -79,14 +84,14 @@
             <Pane prefHeight="40.0" prefWidth="335.0" style="-fx-border-color: gray;">
                <children>
                   <Button layoutX="286.0" layoutY="7.0" mnemonicParsing="false" onAction="#save" prefHeight="25.0" prefWidth="55.0" text="Save" />
-                  <TextField fx:id="title" layoutX="14.0" layoutY="7.0" prefHeight="25.0" prefWidth="265.0" promptText="Input title..." />
+                  <TextField fx:id="title" layoutX="14.0" layoutY="7.0" onKeyTyped="#titleTypeDetect" onMouseClicked="#titleClickListener" prefHeight="25.0" prefWidth="265.0" promptText="Input title..." />
                </children>
             </Pane>
             <ScrollPane prefWidth="355.0">
                <content>
                   <Pane prefHeight="365.0" prefWidth="354.0" style="-fx-border-color: gray;">
                      <children>
-                        <TextArea fx:id="noteContent" layoutY="1.0" onKeyReleased="#updateHtml" prefHeight="364.0" prefWidth="354.0" />
+                        <TextArea fx:id="noteContent" layoutY="26.0" onKeyReleased="#updateHtml" onKeyTyped="#contentTypeDetect" onMouseClicked="#contentClickListener" prefHeight="339.0" prefWidth="354.0" />
                      </children>
                   </Pane>
                </content>
