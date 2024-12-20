@@ -48,6 +48,8 @@ public class OverviewCtrl {
     private Button clearSearchButton;
     @FXML
     private ComboBox<String> collectionsBox;
+    @FXML
+    private ListView<CheckBox> tagsBox;
 
     private final ServerUtils server;
     private final MainCtrl main;
@@ -88,6 +90,14 @@ public class OverviewCtrl {
         } else {
             setDefaultSelect();
         }
+
+        tagsBox.getItems().addAll(
+                new CheckBox("Option 1"),
+                new CheckBox("Option 2"),
+                new CheckBox("Option 3"),
+                new CheckBox("Option 4")
+        );
+
     }
 
     //region Notes
