@@ -9,7 +9,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import commons.Config;
-import jakarta.annotation.PreDestroy;
 import org.apache.commons.io.FileUtils;
 import com.google.inject.Injector;
 import commons.Note;
@@ -27,9 +26,7 @@ import javafx.scene.control.TextField;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileSystemException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -306,7 +303,29 @@ public class OverviewCtrl {
     public void searchSetup() {
         items = FXCollections.observableList(searchNotes(server.getNotes(),
                 searchBar.getText(), searchConfigBox.getValue()));
+        items = tagFilter(items);
         notesList.setItems(items);
+    }
+
+    private ObservableList<Note> tagFilter(ObservableList<Note> items) {
+        ArrayList<String> filters = new ArrayList<String>();
+        ArrayList<CheckBox> tags = new ArrayList<CheckBox>(tagsBox.getItems());
+        for (int i = 0; i < tags.size(); i++) {
+            if (tags.get(i).isSelected()) {
+                filters.add(tags.get(i).getText());
+            }
+        }
+        ArrayList<Note> arr = new ArrayList<Note>(items);
+        for (int i = 0; i < arr.size(); i++) {
+            for (int j = 0; j < filters.size(); j++) {
+                if (!arr.get(i).getTags().contains(filters.get(j))) {
+                    arr.remove(i);
+                    i--;
+                }
+                break;
+            }
+        }
+        return FXCollections.observableList(arr);
     }
 
     /**
