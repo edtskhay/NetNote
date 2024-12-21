@@ -114,10 +114,11 @@ public class CollectionController {
     /**
      * this method cheak the tags in every single note
      * it makes sure all the tags are stored once in the collaction's list
-     * @param name
+     * @param noteName
      */
-    public void updateCollectionTags(String name){
-        Collection collection = getCollection(name);
+    @PostMapping("/update/{name}")
+    public void updateCollectionTags(@PathVariable("name") String noteName){
+        Collection collection = null;// getCollectionByNote(noteName);
         List<Note> notes = collection.getNotes();
         List<String> tags = new ArrayList<String>();
         for (int i = 0; i < notes.size(); i++) {

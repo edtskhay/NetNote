@@ -116,6 +116,7 @@ public class OverviewCtrl {
         } else {
             setDefaultSelect();
         }
+        updatTagList();
     }
 
     //region Notes
@@ -582,10 +583,22 @@ public class OverviewCtrl {
 
 
     public void  updatTagList(){
-        tagsBox.getItems().clear();
+        ArrayList<CheckBox> currentItems = new ArrayList<CheckBox>(tagsBox.getItems());
         List<String> tags = TagUtils.findTags(noteContent.getText());
-        for (int i = 0; i < tags.size(); i++) {
-            tagsBox.getItems().add(new CheckBox(tags.get(i)));
+        //TODO find tags outside this note
+        boolean UpdateNeeded = currentItems.size()!=tags.size();
+        if (!UpdateNeeded) {
+            for (int i = 0; i < currentItems.size(); i++) {
+                if (!currentItems.get(i).getText().equals(tags.get(i))) {
+                    UpdateNeeded = true;
+                }
+            }
+        }
+        if (UpdateNeeded) {
+            tagsBox.getItems().clear();
+            for (int i = 0; i < tags.size(); i++) {
+                tagsBox.getItems().add(new CheckBox(tags.get(i)));
+            }
         }
     }
 }
