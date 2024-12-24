@@ -46,9 +46,9 @@ public class MainCtrl {
             overviewCtrl.setupCollectionsSelect();
         });
 
-        primaryStage.setOnCloseRequest(_ -> {
-            overviewCtrl.writeConfig();
-        });
+//        primaryStage.setOnCloseRequest(_ -> {
+//            overviewCtrl.writeConfig();
+//        });
 
         new Thread(new DebounceAutosave(overviewCtrl)).start();
         new Thread(new PeriodicAutosave(overviewCtrl)).start();
