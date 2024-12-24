@@ -73,7 +73,7 @@ public class OverviewCtrl {
 
     private Note currentNote; // Attribute to keep track of the currently selected note.
 
-    private Config config;
+    public Config config;
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
@@ -102,7 +102,7 @@ public class OverviewCtrl {
      * Sets up any necessary listeners or other configurations.
      */
     public void setup() {
-        readConfig();
+        config = readConfig();
         loadNotes();
         showNoteListener();
         searchBarListener();
@@ -442,9 +442,11 @@ public class OverviewCtrl {
 
     /**
      * Reads the config data structure from the user.conf file
+     * @return The current config
      * @throws IOException
      */
-    public void readConfig() {
+    public static Config readConfig() {
+        Config config;
         ObjectMapper OM = new ObjectMapper();
         File configFile = new File("./client/user.conf");
         if(FileUtils.isRegularFile(configFile)){
@@ -474,12 +476,15 @@ public class OverviewCtrl {
             }
             config = Config.create();
         }
+
+        return config;
     }
 
     /**
      * Writes config contents to file before closing the overview control
+     * @param config The config to be written
      */
-    public void writeConfig(){
+    public static void writeConfig(Config config){
         ObjectMapper OM = new ObjectMapper();
         File configFile = new File("./client/user.conf");
         try {
