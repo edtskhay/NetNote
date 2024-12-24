@@ -1,10 +1,3 @@
 package client;
 
-public class ClientCollection {
-
-    String name;
-    String primaryURL;
-    String secondaryURL;
-    boolean defaultCollection;
-
-}
+public record ClientCollection(String name, String primaryURL, String secondaryURL, boolean defaultCollection) {}
