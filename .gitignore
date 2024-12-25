@@ -46,3 +46,6 @@ out/
 ### Artefacts ###
 /h2-database.mv.db
 client/user.conf
+
+### Uploaded Files ###
+/upload-dir/*
