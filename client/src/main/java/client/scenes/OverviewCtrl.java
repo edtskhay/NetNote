@@ -163,7 +163,7 @@ public class OverviewCtrl {
      */
     public void updateHtml() {
         WebEngine e = webView.getEngine();
-
+        e.setJavaScriptEnabled(true);
         // TODO embed CSS formatting directly in the HTML or point to a local file
         // e.setUserStyleSheetLocation("file:///path/to/your/formats.css");
 
@@ -178,6 +178,11 @@ public class OverviewCtrl {
                 window.setMember("ctrl", this);
             }
         });
+    }
+
+    public void onLinkClicked(String linkText) {
+        System.out.println("Java function called! Link text: " + linkText);
+        // Here you can perform any action, like updating your Java application state
     }
 
     /**
