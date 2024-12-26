@@ -13,4 +13,9 @@ public class LinkUtils {
         }
         return notes;
     }
+    public static Note findReplace(Note note, String find, String replace) {
+        note.setNoteText(
+                note.getNoteText().replace(find, replace));
+        return note;
+    }
 }
