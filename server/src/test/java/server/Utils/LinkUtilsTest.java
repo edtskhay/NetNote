@@ -1,7 +1,8 @@
-package client.utils;
+package server.Utils;
 
 import commons.Note;
 import org.junit.jupiter.api.Test;
+import server.Utils.LinkUtils;
 
 import java.util.ArrayList;
 
@@ -19,5 +20,5 @@ class LinkUtilsTest {
         LinkUtils.findReplace(result,"[[ti1]]","[[ti3]]");
         assertEquals(expected,result);
     }
-  
+
 }
