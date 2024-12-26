@@ -164,6 +164,9 @@ public class OverviewCtrl {
     public void updateHtml() {
         WebEngine e = webView.getEngine();
         e.setJavaScriptEnabled(true);
+        e.setOnAlert(event -> {
+            System.out.println("JavaScript Alert: " + event.getData());
+        });
         // TODO embed CSS formatting directly in the HTML or point to a local file
         // e.setUserStyleSheetLocation("file:///path/to/your/formats.css");
 
@@ -175,12 +178,12 @@ public class OverviewCtrl {
             if (newState == Worker.State.SUCCEEDED) {
                 JSObject window = (JSObject) e.executeScript("window");
                 // make `this` available in JS with the name `ctrl`
-                window.setMember("ctrl", this);
+                window.setMember("crtl", this);
             }
         });
     }
 
-    public void onLinkClicked(String linkText) {
+    public void linkClick(String linkText) {
         System.out.println("Java function called! Link text: " + linkText);
         // Here you can perform any action, like updating your Java application state
     }
@@ -213,7 +216,6 @@ public class OverviewCtrl {
             highlightStart = selectedText.getSelection().getStart();
             highlightEnd = selectedText.getSelection().getEnd();
         }catch(NullPointerException e){
-            System.out.println("No input control selected");
         }
     }
 
@@ -225,7 +227,6 @@ public class OverviewCtrl {
         try{
             selectedText.selectRange(highlightStart, highlightEnd);
         }catch(NullPointerException e){
-            System.out.println("No textinputcontrol to set to");
         }
     }
 

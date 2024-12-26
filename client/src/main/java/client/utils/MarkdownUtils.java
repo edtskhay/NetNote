@@ -51,14 +51,14 @@ public class MarkdownUtils {
         linkMatcher.appendTail(finalContent);
 
         // Step 3: Add JavaScript for link handling
-        String javascript = "<script>" +
-                "function handleLinkClick(linkText) {" +
-                "    alert('Link clicked: ' + linkText);"+
-                "    // Call the Java function through the scene controller" +
-                "    window.crtl.handleLinkClick(linkText);" +
-                "}" +
+        String javascript = "<script>\n" +
+                "function handleLinkClick(linkText) {\n" +
+                "    alert('Link clicked: ' + linkText);\n"+
+                "    // Call the Java function through the scene controller\n" +
+                "    window.crtl.linkClick(linkText);\n" +
+                "}\n" +
                 "</script>";
 
-        return finalContent.toString() + javascript;
+        return finalContent.toString() + javascript ;
     }
 }
