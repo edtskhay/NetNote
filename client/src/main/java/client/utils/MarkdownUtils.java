@@ -53,7 +53,6 @@ public class MarkdownUtils {
         // Step 3: Add JavaScript for link handling
         String javascript = "<script>\n" +
                 "function handleLinkClick(linkText) {\n" +
-                "    alert('Link clicked: ' + linkText);\n"+
                 "    // Call the Java function through the scene controller\n" +
                 "    window.crtl.linkClick(linkText);\n" +
                 "}\n" +

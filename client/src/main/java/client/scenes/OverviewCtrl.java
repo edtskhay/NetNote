@@ -184,8 +184,18 @@ public class OverviewCtrl {
     }
 
     public void linkClick(String linkText) {
-        System.out.println("Java function called! Link text: " + linkText);
-        // Here you can perform any action, like updating your Java application state
+        boolean linkFound = false;
+        int noteNumber = 0;
+        for (int i = 0; i < notesList.getItems().size(); i++) {
+            if (linkText.equals(notesList.getItems().get(i).getNoteTitle())) {
+                linkFound = true;
+                noteNumber = i;
+                break;
+            }
+        }
+        if (linkFound) {
+            notesList.getSelectionModel().select(noteNumber);
+        }
     }
 
     /**
