@@ -17,7 +17,13 @@ public class MarkdownUtils {
         return convertMarkdownWithLinks(HtmlText);
     }
 
+    /**
+     * the function takes a ready html and add buttons and links to it
+     * @param htmlContent previues html
+     * @return new html with ther relvent changes
+     */
     public static String convertMarkdownWithLinks(String htmlContent) {
+        //written by chatGPT mainly with minimal changes
         // Step 1: Convert #word to a styled <span>
         String wordRegex = "#(\\w+)";
         Pattern wordPattern = Pattern.compile(wordRegex);

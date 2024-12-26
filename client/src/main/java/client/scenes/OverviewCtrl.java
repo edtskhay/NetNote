@@ -183,6 +183,10 @@ public class OverviewCtrl {
         });
     }
 
+    /**
+     * a function to call when you click a link to selcet it
+     * @param linkText name of the note to sellect
+     */
     public void linkClick(String linkText) {
         boolean linkFound = false;
         int noteNumber = 0;
