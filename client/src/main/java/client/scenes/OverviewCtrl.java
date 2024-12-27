@@ -292,6 +292,9 @@ public class OverviewCtrl {
      * Clears any text in searchBar upon call.
      */
     public void clearSearchBar() {
+        for (int i =0; i < tagsBox.getItems().size();i++){
+            tagsBox.getItems().get(i).setSelected(false);
+        }
         searchBar.clear();
         loadNotes();
     }
