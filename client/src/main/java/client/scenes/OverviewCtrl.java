@@ -188,6 +188,7 @@ public class OverviewCtrl {
      * @param linkText name of the note to sellect
      */
     public void linkClick(String linkText) {
+        clearSearchBar();
         boolean linkFound = false;
         int noteNumber = 0;
         for (int i = 0; i < notesList.getItems().size(); i++) {
