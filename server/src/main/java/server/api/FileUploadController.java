@@ -1,6 +1,8 @@
 package server.api;
 
 import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,18 +35,19 @@ public class FileUploadController {
     public String listUploadedFiles(Model model) throws IOException {
 
         model.addAttribute("files", storageService.loadAll().map(
-                        path -> MvcUriComponentsBuilder.fromMethodName(FileUploadController.class,
-                                "serveFile", path.getFileName().toString()).build().toUri().toString())
-                .collect(Collectors.toList()));
+                path -> MvcUriComponentsBuilder.fromMethodName(FileUploadController.class,
+                    "serveFile", path.getFileName().toString()).build().toUri().toString())
+            .collect(Collectors.toList()));
 
         return "uploadForm";
     }
 
-    @GetMapping("/{filename:.+}")
+    @GetMapping("/notes/{noteId}/{filename:.+}")
     @ResponseBody
-    public ResponseEntity<Resource> serveFile(@PathVariable String filename) {
-
-        Resource file = storageService.loadAsResource(filename);
+    public ResponseEntity<Resource> serveFile(@PathVariable String noteId,
+                                              @PathVariable String filename) {
+        Path path = Paths.get("notes", noteId, filename);
+        Resource file = storageService.loadAsResource(path);
 
         if (file == null)
             return ResponseEntity.notFound().build();
@@ -54,11 +57,13 @@ public class FileUploadController {
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/")
     public String handleFileUpload(@RequestParam("file") MultipartFile file,
+                                   @RequestParam("noteId") String noteId,
                                    RedirectAttributes redirectAttributes) {
 
-        storageService.store(file);
+        Path destination = Paths.get("notes", noteId, file.getOriginalFilename());
+        storageService.store(destination, file);
         redirectAttributes.addFlashAttribute("message",
-                "You successfully uploaded " + file.getOriginalFilename() + "!");
+            "You successfully uploaded " + file.getOriginalFilename() + "!");
 
         return "redirect:/";
     }
