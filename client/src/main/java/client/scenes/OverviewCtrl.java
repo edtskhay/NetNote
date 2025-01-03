@@ -200,6 +200,7 @@ public class OverviewCtrl {
         }
         if (linkFound) {
             notesList.getSelectionModel().select(noteNumber);
+            updateHtml();
         }
     }
 
