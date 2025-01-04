@@ -20,7 +20,6 @@ public class LanguageUtils {
     public void swapLanguage(Locale locale){
         this.locale = locale;
         this.bundle = ResourceBundle.getBundle(this.bundleName, this.locale);
-        System.out.println("Language swapped to " + locale.getLanguage());
     }
 
     public Locale getLocale() {

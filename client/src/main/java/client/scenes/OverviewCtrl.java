@@ -419,13 +419,17 @@ public class OverviewCtrl {
      */
     public void setupLanguageSelect() {
         String[] languageConfig = {language.getBundle().getString("main.lang.english"),
-                language.getBundle().getString("main.lang.dutch")};
+                language.getBundle().getString("main.lang.dutch"),
+                language.getBundle().getString("main.lang.russian")};
 
-        if(language.getLocale().equals(new Locale("en", "US"))){
+        if (language.getLocale().equals(new Locale("en", "US"))) {
             languageSelect.setValue(language.getBundle().getString("main.lang.english"));
-        }else if(language.getLocale().equals(new Locale("nl", "NL"))){
+        } else if (language.getLocale().equals(new Locale("nl", "NL"))) {
             languageSelect.setValue(language.getBundle().getString("main.lang.dutch"));
+        } else if (language.getLocale().equals(new Locale("ru", "RU"))) {
+            languageSelect.setValue(language.getBundle().getString("main.lang.russian"));
         }
+
         languageSelect.getItems().addAll(languageConfig);
     }
 
@@ -442,9 +446,13 @@ public class OverviewCtrl {
                 language.swapLanguage(new Locale("nl", "NL"));
                 MainScreen.reload(language.getLocale());
             }
+        }else if(languageSelect.getValue().equals(language.getBundle().getString("main.lang.russian"))){
+            if(!language.getLocale().equals(new Locale("ru", "RU"))){
+                language.swapLanguage(new Locale("ru", "RU"));
+                MainScreen.reload(language.getLocale());
+            }
 
         }
-
     }
 
 
@@ -506,6 +514,8 @@ public class OverviewCtrl {
                 // This is more of a proof of concept, // TODO actual interaction with collections when the rest of the interface is ready
                 if(!config.hasCollectionByURL("default"))
                     config.addCollectionByURL("default");
+
+
             }
             catch(DatabindException e){
                 throw new ClassCastException("The contents of the config file do not match " +
