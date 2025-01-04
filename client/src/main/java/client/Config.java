@@ -1,11 +1,14 @@
-package commons;
+package client;
+
+import commons.Collection;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 public class Config {
-    private List<String> collections;
+
+    private List<ClientCollection> collections;
 
     public Config() {}
 
@@ -15,37 +18,50 @@ public class Config {
         return c;
     }
 
-    public List<String> getCollections() {
+    public List<ClientCollection> getCollections() {
         return collections;
     }
 
-    public void setCollections(ArrayList<Collection> collections) {
-        this.collections = collections.stream().map(Collection::getURL).toList();
+    /**
+     * Checks if the default collection is configured properly
+     * @return True iff there exists one default collection
+     */
+    public boolean properDefault() {
+        int defaults = 0;
+        for (ClientCollection collection : collections) {
+            if (collection.defaultCollection()) {
+                defaults++;
+                if (defaults > 1) {
+                    return false;
+                }
+            }
+        }
+        if (defaults == 0) {
+            return false;
+        }
+        return true;
     }
 
-    public void setCollectionsByURL(ArrayList<String> collections){
+    public void setCollections(ArrayList<ClientCollection> collections) {
         this.collections = collections;
     }
 
-    public void addCollection(Collection collection) {
-        this.collections = new ArrayList<>(collections);
-        this.collections.add(collection.getURL());
-    }
-    
-    public void addCollectionByURL(String secondaryURL){
-        this.collections = new ArrayList<>(collections);
-        this.collections.add(secondaryURL);
+    public void addCollection(ClientCollection collection) {
+        this.collections.add(collection);
     }
 
-    public boolean hasCollection(Collection collection){
-        for(String URL: collections)
-            if (URL.equals(collection.getURL()))
+    public boolean hasCollection(Collection someCollection){
+        for (ClientCollection collection: collections)
+            if (collection.equals(someCollection))
                 return true;
         return false;
     }
 
-    public boolean hasCollectionByURL(String secondaryURL){
-        return collections.contains(secondaryURL);
+    public boolean hasCollectionByURL(String someURL){
+        for (String url: collections.stream().map(ClientCollection::getURL).toList())
+            if (url.equals(someURL))
+                return true;
+        return false;
     }
 
     /**
@@ -55,7 +71,7 @@ public class Config {
      * @param secondaryURL The URL of the collection to be deleted
      */
     public void deleteCollectionByURL(String secondaryURL) {
-        for (String URL: collections) {
+        for (String URL: collections.stream().map(ClientCollection::secondaryURL).toList()) {
             if (URL.equals(secondaryURL)){
                 collections.remove(URL);
                 return;
@@ -68,12 +84,12 @@ public class Config {
      * Deletes a provided collection from config
      * throws an IllegalArgumentException if no such collection is found
      *
-     * @param collection The collection to be deleted
+     * @param someCollection The collection to be deleted
      */
-    public void deleteCollection(Collection collection){
-        for (String URL: collections){
-            if (URL.equals(collection.getURL())){
-                collections.remove(URL);
+    public void deleteCollection(Collection someCollection){
+        for (ClientCollection collection: collections){
+            if (collection.equals(someCollection)){
+                collections.remove(collection);
                 return;
             }
         }
@@ -102,5 +118,13 @@ public class Config {
         }
         res += " ]";
         return res;
+    }
+
+    public void extremeDefaultMeasure() {
+        if (collections.isEmpty()) {
+            return;
+        }
+
+        collections.set(0, )
     }
 }
