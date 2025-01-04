@@ -21,7 +21,7 @@
 <?import javafx.scene.text.*?>
 <?import javafx.scene.web.*?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.OverviewCtrl">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.OverviewCtrl">
    <left>
       <VBox prefHeight="485.0" prefWidth="165.0" style="-fx-border-color: gray;" BorderPane.alignment="CENTER">
          <children>
@@ -92,6 +92,13 @@
                   <Pane prefHeight="365.0" prefWidth="354.0" style="-fx-border-color: gray;">
                      <children>
                         <TextArea fx:id="noteContent" layoutY="26.0" onKeyReleased="#updateHtml" onKeyTyped="#contentTypeDetect" onMouseClicked="#contentClickListener" prefHeight="339.0" prefWidth="354.0" />
+                        <Label layoutX="2.0" layoutY="1.0" prefHeight="22.0" prefWidth="37.0" text="tags:" />
+                        <TextField fx:id="tags" layoutX="28.0" layoutY="2.0" onKeyTyped="#tagTypeDetect" onMouseClicked="#tagClickListener" prefHeight="25.0" prefWidth="309.0" />
+                        <ButtonBar layoutX="2.0" layoutY="312.0" prefHeight="40.0" prefWidth="338.0">
+                          <buttons>
+                            <Button mnemonicParsing="false" onAction="#uploadFile" text="Upload file" />
+                          </buttons>
+                        </ButtonBar>
                      </children>
                   </Pane>
                </content>

@@ -9,6 +9,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import commons.Config;
+import jakarta.annotation.PreDestroy;
+import javafx.stage.FileChooser;
 import org.apache.commons.io.FileUtils;
 import com.google.inject.Injector;
 import commons.Note;
@@ -379,6 +381,12 @@ public class OverviewCtrl {
                 .addListener((observable, oldValue, newValue) -> {
                     System.out.println("searchBar changed from " + oldValue + " to " + newValue);
                 });
+    }
+
+    public void uploadFile() {
+        FileChooser fileChooser = new FileChooser();
+        File selectedFile = fileChooser.showOpenDialog(null);
+        System.out.println(selectedFile);
     }
 
     /**
