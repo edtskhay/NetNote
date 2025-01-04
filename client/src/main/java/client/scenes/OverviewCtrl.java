@@ -2,6 +2,7 @@ package client.scenes;
 
 import client.MyFXML;
 import client.MyModule;
+import client.utils.LanguageUtils;
 import client.utils.MarkdownUtils;
 import client.utils.ServerUtils;
 import client.utils.TagUtils;
@@ -24,6 +25,7 @@ import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 import javafx.scene.control.TextField;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.File;
 import java.io.IOException;
@@ -91,7 +93,7 @@ public class OverviewCtrl {
      * @param main primary stage
      */
     @Inject
-    public OverviewCtrl(ServerUtils server, MainCtrl main) {
+    public OverviewCtrl(ServerUtils server, MainCtrl main, LanguageUtils language) {
         this.server = server;
         this.main = main;
         this.currentNote = null;

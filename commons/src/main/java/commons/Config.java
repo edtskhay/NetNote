@@ -6,17 +6,23 @@ import java.util.Objects;
 
 public class Config {
     private List<String> collections;
+    private String language;
 
     public Config() {}
 
     public static Config create(){
         Config c = new Config();
         c.collections = new ArrayList<>();
+        c.language = "en";
         return c;
     }
 
     public List<String> getCollections() {
         return collections;
+    }
+
+    public void setLanguage(String language) {
+        this.language = language;
     }
 
     public void setCollections(ArrayList<Collection> collections) {
