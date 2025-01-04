@@ -45,6 +45,7 @@ public class MyFXML {
     /**
      * Load method from project template.
      * @param c c
+     * @param resourceBundle resourceBundle
      * @param parts parts
      * @return <T> Pair<T, Parent>
      * @param <T> <T>

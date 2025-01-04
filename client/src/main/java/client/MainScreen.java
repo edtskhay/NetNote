@@ -49,7 +49,8 @@ public class MainScreen extends Application {
 
             ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
             LanguageUtils languageUtils = INJECTOR.getInstance(LanguageUtils.class);
-            ResourceBundle languageBundle = ResourceBundle.getBundle("language", languageUtils.getLocale());
+            ResourceBundle languageBundle = ResourceBundle
+                    .getBundle("language", languageUtils.getLocale());
 
             if (!serverUtils.isServerAvailable()) {
                 String msg = "Server needs to be started before the client,"
@@ -61,9 +62,11 @@ public class MainScreen extends Application {
             }
 
             Pair<OverviewCtrl, Parent> overview =
-                    FXML.load(OverviewCtrl.class,languageBundle, "client", "scenes", "overview.fxml");
+                    FXML.load(OverviewCtrl.class,
+                            languageBundle, "client", "scenes", "overview.fxml");
             Pair<CollectionsCtrl, Parent> collections =
-                    FXML.load(CollectionsCtrl.class, languageBundle, "client", "scenes", "collections.fxml");
+                    FXML.load(CollectionsCtrl.class,
+                            languageBundle, "client", "scenes", "collections.fxml");
             MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
             main.initialize(languageUtils, serverUtils, primaryStage, overview, collections);
         } catch (Exception e) {
@@ -72,17 +75,24 @@ public class MainScreen extends Application {
 
     }
 
+    /**
+     * Reloader for application FXML, mainly used right now for language swapping
+     * @param locale
+     */
     public static void reload(Locale locale){
 
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
         LanguageUtils languageUtils = INJECTOR.getInstance(LanguageUtils.class);
         languageUtils.swapLanguage(locale);
-        ResourceBundle resourceBundle = ResourceBundle.getBundle("language", languageUtils.getLocale());
+        ResourceBundle resourceBundle =
+                ResourceBundle.getBundle("language", languageUtils.getLocale());
 
         Pair<OverviewCtrl, Parent> overview =
-                FXML.load(OverviewCtrl.class,resourceBundle, "client", "scenes", "overview.fxml");
+                FXML.load(OverviewCtrl.class,
+                        resourceBundle, "client", "scenes", "overview.fxml");
         Pair<CollectionsCtrl, Parent> collections =
-                FXML.load(CollectionsCtrl.class, resourceBundle, "client", "scenes", "collections.fxml");
+                FXML.load(CollectionsCtrl.class,
+                        resourceBundle, "client", "scenes", "collections.fxml");
         MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
         main.initialize(languageUtils, serverUtils, primaryStage, overview, collections);
     }

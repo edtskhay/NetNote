@@ -98,6 +98,7 @@ public class OverviewCtrl {
      * Constructor for OverviewCtrl:
      * Injects dependency w/ Primary stage
      * @param server ServerUtils
+     * @param languageUtils languageUtils
      * @param main primary stage
      */
     @Inject
@@ -441,12 +442,16 @@ public class OverviewCtrl {
                 MainScreen.reload(language.getLocale());
             }
             language.swapLanguage(new Locale("en", "US"));
-        }else if(languageSelect.getValue().equals(language.getBundle().getString("main.lang.dutch"))){
+        }else if(languageSelect.getValue()
+                .equals(language.getBundle().getString("main.lang.dutch"))){
+
             if(!language.getLocale().equals(new Locale("nl", "NL"))){
                 language.swapLanguage(new Locale("nl", "NL"));
                 MainScreen.reload(language.getLocale());
             }
-        }else if(languageSelect.getValue().equals(language.getBundle().getString("main.lang.russian"))){
+        }else if(languageSelect.getValue()
+                .equals(language.getBundle().getString("main.lang.russian"))){
+
             if(!language.getLocale().equals(new Locale("ru", "RU"))){
                 language.swapLanguage(new Locale("ru", "RU"));
                 MainScreen.reload(language.getLocale());
@@ -511,9 +516,12 @@ public class OverviewCtrl {
             try {
                 String configJson = FileUtils.readFileToString(configFile, StandardCharsets.UTF_8);
                 config = OM.readValue(configJson, Config.class);
-                // This is more of a proof of concept, // TODO actual interaction with collections when the rest of the interface is ready
+                // This is more of a proof of concept,
+                // TODO actual interaction with collections when the rest of the interface is ready
                 if(!config.hasCollectionByURL("default"))
                     config.addCollectionByURL("default");
+
+                language.swapLanguage(config.getLanguage());
 
 
             }
