@@ -120,11 +120,20 @@ public class Config {
         return res;
     }
 
+    /**
+     * This is a thing for making the first available collection the default one
+     * I intended this for when we have more/less than 1 default collection,
+     * But ideally should never be called
+     */
     public void extremeDefaultMeasure() {
         if (collections.isEmpty()) {
             return;
         }
 
-        collections.set(0, )
+        ClientCollection first = collections.getFirst();
+        collections.set(0, first.partialCopy(true));
+        for (int i = 1; i < collections.size(); i++) {
+            collections.set(i, collections.get(i).partialCopy(false));
+        }
     }
 }
