@@ -44,19 +44,22 @@ public class MainScreen extends Application {
     @Override
     public void start(Stage stage) throws IOException, URISyntaxException {
 
-        primaryStage = stage;
-        bootUp(stage);
-    }
-
-    public static void reload(){
-        bootUp(primaryStage);
-    }
-
-    private static void bootUp(Stage primaryStage) {
         LanguageUtils languageUtils = INJECTOR.getInstance(LanguageUtils.class);
 
         Locale locale = new Locale("en", "US");
-        ResourceBundle bundle = ResourceBundle.getBundle("language", locale);
+        ResourceBundle languageBundle = ResourceBundle.getBundle("language", locale);
+
+        primaryStage = stage;
+        bootUp(stage, languageBundle);
+    }
+
+    public static void reload(Locale locale){
+        ResourceBundle resourceBundle = ResourceBundle.getBundle("language", locale);
+        bootUp(primaryStage, resourceBundle);
+    }
+
+    private static void bootUp(Stage primaryStage, ResourceBundle languageBundle ) {
+        LanguageUtils languageUtils = INJECTOR.getInstance(LanguageUtils.class);
 
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
         if (!serverUtils.isServerAvailable()) {
@@ -69,9 +72,9 @@ public class MainScreen extends Application {
         }
 
         Pair<OverviewCtrl, Parent> overview =
-                FXML.load(OverviewCtrl.class, "client", "scenes", "overview.fxml");
+                FXML.load(OverviewCtrl.class,languageBundle, "client", "scenes", "overview.fxml");
         Pair<CollectionsCtrl, Parent> collections =
-                FXML.load(CollectionsCtrl.class, "client", "scenes", "collections.fxml");
+                FXML.load(CollectionsCtrl.class, languageBundle, "client", "scenes", "collections.fxml");
         MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
         main.initialize(serverUtils, primaryStage, overview, collections);
     }
