@@ -891,7 +891,13 @@ public class MarkdownUtilsTest {
         public void returnsInlineCode() {
             String markdown = "Testing inline `code` blocks.";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
-            assertEquals("<p>Testing inline <code>code</code> blocks.</p>\n", resultingHtml);
+            assertEquals("<p>Testing inline <code>code</code> blocks.</p>\n"
+                    +"<script>\n" +
+                    "function handleLinkClick(linkText) {\n" +
+                    "    // Call the Java function through the scene controller\n" +
+                    "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>", resultingHtml);
         }
 
         @DisplayName("Returns text with inline code block (escaping backticks)")
@@ -899,7 +905,13 @@ public class MarkdownUtilsTest {
         public void returnsInlineCode1() {
             String markdown = "``Hello `code` in my test.``";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
-            assertEquals("<p><code>Hello `code` in my test.</code></p>\n", resultingHtml);
+            assertEquals("<p><code>Hello `code` in my test.</code></p>\n"
+                    +"<script>\n" +
+                    "function handleLinkClick(linkText) {\n" +
+                    "    // Call the Java function through the scene controller\n" +
+                    "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>", resultingHtml);
         }
     }
 
