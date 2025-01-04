@@ -82,9 +82,10 @@ public class MainCtrl {
      * - Ctrl + N -> creates new note
      * - Ctrl + D -> delete selected note
      * - Ctrl + R -> refresh notes list
-     * - Ctrl + Shift + C -> open edit collections window
+     * - Ctrl + S -> save current note
      * - Ctrl + Shift + . -> go to next note in the list
      * - Ctrl + Shift + , -> go to the previous note in the list
+     * - Ctrl + Shift + C -> open edit collections window
      */
     public void setupShortcuts() {
         overviewScene.addEventFilter(KeyEvent.KEY_PRESSED, new EventHandler<KeyEvent>() {
@@ -94,9 +95,10 @@ public class MainCtrl {
                 newNoteShortcut(keyEvent);
                 nextNoteShortcut(keyEvent);
                 prevNoteShortcut(keyEvent);
-                editCollectionsShortcut(keyEvent);
                 deleteNoteShortcut(keyEvent);
                 refreshShortcut(keyEvent);
+                saveShortcut(keyEvent);
+                editCollectionsShortcut(keyEvent);
                 // TODO switch to next/previous available collection:
                 // - Ctrl + Shift + L -> switch to next available collection
                 // - Ctrl + Shift + K -> switch to the previous available collection
@@ -204,6 +206,21 @@ public class MainCtrl {
             System.out.println("Key Pressed: " + refreshKC);
             keyEvent.consume();
             overviewCtrl.loadNotes();
+        }
+    }
+
+    /**
+     * Handles shortcut to save current note.
+     * Shortcut = Ctrl + S
+     * @param keyEvent Key pressed.
+     */
+    public void saveShortcut(KeyEvent keyEvent) {
+        final KeyCombination saveKC = new KeyCodeCombination(KeyCode.S,
+                KeyCombination.CONTROL_DOWN);
+        if (saveKC.match(keyEvent)) {
+            System.out.println("Key Pressed: " + saveKC);
+            keyEvent.consume();
+            overviewCtrl.save();
         }
     }
 
