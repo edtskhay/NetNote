@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import commons.Config;
 import jakarta.annotation.PreDestroy;
+import javafx.application.Platform;
 import org.apache.commons.io.FileUtils;
 import com.google.inject.Injector;
 import commons.Note;
@@ -163,10 +164,6 @@ public class OverviewCtrl {
      */
     public void updateHtml() {
         WebEngine e = webView.getEngine();
-        e.setJavaScriptEnabled(true);
-        e.setOnAlert(event -> {
-            System.out.println("JavaScript Alert: " + event.getData());
-        });
         // TODO embed CSS formatting directly in the HTML or point to a local file
         // e.setUserStyleSheetLocation("file:///path/to/your/formats.css");
 
@@ -180,6 +177,10 @@ public class OverviewCtrl {
                 // make `this` available in JS with the name `ctrl`
                 window.setMember("crtl", this);
             }
+        });
+        e.setJavaScriptEnabled(true);
+        e.setOnAlert(event -> {
+            System.out.println("JavaScript Alert: " + event.getData());
         });
     }
 
@@ -200,7 +201,7 @@ public class OverviewCtrl {
         }
         if (linkFound) {
             notesList.getSelectionModel().select(noteNumber);
-            updateHtml();
+            Platform.runLater(this::updateHtml);
         }
     }
 
