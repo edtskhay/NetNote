@@ -1,5 +1,6 @@
 package client.scenes;
 
+import client.utils.LanguageUtils;
 import client.utils.ServerUtils;
 import commons.Config;
 import javafx.scene.Parent;
@@ -28,7 +29,7 @@ public class MainCtrl {
      * @param overview     Overview scene
      * @param collections  Collections scene
      */
-    public void initialize(ServerUtils serverUtils, Stage primaryStage,
+    public void initialize(LanguageUtils languageutils, ServerUtils serverUtils, Stage primaryStage,
                            Pair<OverviewCtrl, Parent> overview, Pair<CollectionsCtrl, Parent> collections) {
         this.primaryStage = primaryStage;
         this.overviewCtrl = overview.getKey();

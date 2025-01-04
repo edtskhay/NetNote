@@ -44,40 +44,49 @@ public class MainScreen extends Application {
     @Override
     public void start(Stage stage) throws IOException, URISyntaxException {
 
-        LanguageUtils languageUtils = INJECTOR.getInstance(LanguageUtils.class);
+        try{
+            primaryStage = stage;
 
-        Locale locale = new Locale("en", "US");
-        ResourceBundle languageBundle = ResourceBundle.getBundle("language", locale);
+            ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
+            LanguageUtils languageUtils = INJECTOR.getInstance(LanguageUtils.class);
+            ResourceBundle languageBundle = ResourceBundle.getBundle("language", languageUtils.getLocale());
 
-        primaryStage = stage;
-        bootUp(stage, languageBundle);
+            if (!serverUtils.isServerAvailable()) {
+                String msg = "Server needs to be started before the client,"
+                        +" but it does not seem to be available. Shutting down.";
+                System.err.println(msg);
+
+                System.exit(1);
+                //Added a system exit in order to actually have the application shut down.
+            }
+
+            Pair<OverviewCtrl, Parent> overview =
+                    FXML.load(OverviewCtrl.class,languageBundle, "client", "scenes", "overview.fxml");
+            Pair<CollectionsCtrl, Parent> collections =
+                    FXML.load(CollectionsCtrl.class, languageBundle, "client", "scenes", "collections.fxml");
+            MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
+            main.initialize(languageUtils, serverUtils, primaryStage, overview, collections);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
     }
 
     public static void reload(Locale locale){
-        ResourceBundle resourceBundle = ResourceBundle.getBundle("language", locale);
-        bootUp(primaryStage, resourceBundle);
-    }
-
-    private static void bootUp(Stage primaryStage, ResourceBundle languageBundle ) {
-        LanguageUtils languageUtils = INJECTOR.getInstance(LanguageUtils.class);
 
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
-        if (!serverUtils.isServerAvailable()) {
-            String msg = "Server needs to be started before the client,"
-                    +" but it does not seem to be available. Shutting down.";
-            System.err.println(msg);
-
-            System.exit(1);
-            //Added a system exit in order to actually have the application shut down.
-        }
+        LanguageUtils languageUtils = INJECTOR.getInstance(LanguageUtils.class);
+        languageUtils.swapLanguage(locale);
+        ResourceBundle resourceBundle = ResourceBundle.getBundle("language", languageUtils.getLocale());
 
         Pair<OverviewCtrl, Parent> overview =
-                FXML.load(OverviewCtrl.class,languageBundle, "client", "scenes", "overview.fxml");
+                FXML.load(OverviewCtrl.class,resourceBundle, "client", "scenes", "overview.fxml");
         Pair<CollectionsCtrl, Parent> collections =
-                FXML.load(CollectionsCtrl.class, languageBundle, "client", "scenes", "collections.fxml");
+                FXML.load(CollectionsCtrl.class, resourceBundle, "client", "scenes", "collections.fxml");
         MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
-        main.initialize(serverUtils, primaryStage, overview, collections);
+        main.initialize(languageUtils, serverUtils, primaryStage, overview, collections);
     }
+
 
     /**
      * Overriding stop() method to ensure application thread actually exits
