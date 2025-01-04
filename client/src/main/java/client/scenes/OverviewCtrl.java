@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import commons.Config;
 import jakarta.annotation.PreDestroy;
+import javafx.application.Platform;
 import javafx.stage.FileChooser;
 import org.apache.commons.io.FileUtils;
 import com.google.inject.Injector;
@@ -164,7 +165,6 @@ public class OverviewCtrl {
      */
     public void updateHtml() {
         WebEngine e = webView.getEngine();
-
         // TODO embed CSS formatting directly in the HTML or point to a local file
         // e.setUserStyleSheetLocation("file:///path/to/your/formats.css");
 
@@ -176,9 +176,34 @@ public class OverviewCtrl {
             if (newState == Worker.State.SUCCEEDED) {
                 JSObject window = (JSObject) e.executeScript("window");
                 // make `this` available in JS with the name `ctrl`
-                window.setMember("ctrl", this);
+                window.setMember("crtl", this);
             }
         });
+        e.setJavaScriptEnabled(true);
+        e.setOnAlert(event -> {
+            System.out.println("JavaScript Alert: " + event.getData());
+        });
+    }
+
+    /**
+     * a function to call when you click a link to selcet it
+     * @param linkText name of the note to sellect
+     */
+    public void linkClick(String linkText) {
+        clearSearchBar();
+        boolean linkFound = false;
+        int noteNumber = 0;
+        for (int i = 0; i < notesList.getItems().size(); i++) {
+            if (linkText.equals(notesList.getItems().get(i).getNoteTitle())) {
+                linkFound = true;
+                noteNumber = i;
+                break;
+            }
+        }
+        if (linkFound) {
+            notesList.getSelectionModel().select(noteNumber);
+            Platform.runLater(this::updateHtml);
+        }
     }
 
     /**
@@ -209,7 +234,6 @@ public class OverviewCtrl {
             highlightStart = selectedText.getSelection().getStart();
             highlightEnd = selectedText.getSelection().getEnd();
         }catch(NullPointerException e){
-            System.out.println("No input control selected");
         }
     }
 
@@ -221,7 +245,6 @@ public class OverviewCtrl {
         try{
             selectedText.selectRange(highlightStart, highlightEnd);
         }catch(NullPointerException e){
-            System.out.println("No textinputcontrol to set to");
         }
     }
 
