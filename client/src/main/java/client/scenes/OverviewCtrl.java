@@ -373,6 +373,13 @@ public class OverviewCtrl {
                 });
     }
 
+    /**
+     * Sets input focus to the search bar.
+     */
+    public void focusOnSearch() {
+        searchBar.requestFocus();
+    }
+
     public void uploadFile() {
         FileChooser fileChooser = new FileChooser();
         File selectedFile = fileChooser.showOpenDialog(null);
