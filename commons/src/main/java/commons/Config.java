@@ -2,21 +2,31 @@ package commons;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 public class Config {
     private List<String> collections;
+    private Locale locale;
 
     public Config() {}
 
     public static Config create(){
         Config c = new Config();
         c.collections = new ArrayList<>();
+        c.locale = new Locale("en", "US");
         return c;
     }
 
     public List<String> getCollections() {
         return collections;
+    }
+
+    public void setLanguage(Locale locale) {
+        this.locale = locale;
+    }
+    public Locale getLanguage() {
+        return locale;
     }
 
     public void setCollections(ArrayList<Collection> collections) {

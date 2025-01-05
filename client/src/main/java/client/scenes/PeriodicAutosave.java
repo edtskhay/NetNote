@@ -30,8 +30,6 @@ public class PeriodicAutosave implements Runnable {
             }
             if(noteHolder.verifyContentTitleSave()){
                 Platform.runLater(noteHolder::save);
-                System.out.println("Autosave completed (periodic) at "
-                        + java.time.LocalDateTime.now());
             }
         }
     }

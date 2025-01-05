@@ -17,6 +17,7 @@ package client;
 
 import client.scenes.MainCtrl;
 import client.scenes.OverviewCtrl;
+import client.utils.LanguageUtils;
 import com.google.inject.Binder;
 import com.google.inject.Module;
 import com.google.inject.Scopes;
@@ -30,5 +31,6 @@ public class MyModule implements Module {
     public void configure(Binder binder) {
         binder.bind(MainCtrl.class).in(Scopes.SINGLETON);
         binder.bind(OverviewCtrl.class).in(Scopes.SINGLETON);
+        binder.bind(LanguageUtils.class).in(Scopes.SINGLETON);
     }
 }
