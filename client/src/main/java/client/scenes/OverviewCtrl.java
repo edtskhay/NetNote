@@ -1,7 +1,9 @@
 package client.scenes;
 
+import client.MainScreen;
 import client.MyFXML;
 import client.MyModule;
+import client.utils.LanguageUtils;
 import client.utils.MarkdownUtils;
 import client.utils.ServerUtils;
 import client.utils.TagUtils;
@@ -25,6 +27,7 @@ import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 import javafx.scene.control.TextField;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.File;
 import java.io.IOException;
@@ -34,6 +37,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystemException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 import static com.google.inject.Guice.createInjector;
 
@@ -57,6 +62,10 @@ public class OverviewCtrl {
     private ListView<Note> notesList;
     @FXML
     private ChoiceBox<String> searchConfigBox;
+
+    @FXML
+    private ComboBox<String> languageSelect;
+
     @FXML
     private Button clearSearchButton;
     @FXML
@@ -66,6 +75,7 @@ public class OverviewCtrl {
 
     private final ServerUtils server;
     private final MainCtrl main;
+    private final LanguageUtils language;
 
     private ObservableList<Note> items;
 
@@ -89,14 +99,15 @@ public class OverviewCtrl {
      * Constructor for OverviewCtrl:
      * Injects dependency w/ Primary stage
      * @param server ServerUtils
+     * @param languageUtils languageUtils
      * @param main primary stage
      */
     @Inject
-    public OverviewCtrl(ServerUtils server, MainCtrl main) {
+    public OverviewCtrl(LanguageUtils languageUtils, ServerUtils server, MainCtrl main) {
         this.server = server;
+        this.language = languageUtils;
         this.main = main;
         this.currentNote = null;
-
         this.lastClickedText = null;
     }
 
@@ -111,6 +122,7 @@ public class OverviewCtrl {
         setupSearchConfig();
         searchConfigBoxListener();
         setupCollectionsSelect();
+        setupLanguageSelect();
         collectionsSelectListener();
 
         if (server.getNotes().isEmpty()) {
@@ -159,6 +171,7 @@ public class OverviewCtrl {
                 }
         );
     }
+
 
     /**
      * Updates the HTML displayed in the WebView control.
@@ -356,32 +369,28 @@ public class OverviewCtrl {
     public List<Note> searchNotes(List<Note> notes, String text, String configString){
         List<Note> filteredList = new ArrayList<Note>();
 
-        switch(configString){
-            case "Search titles & content":
-                filteredList = notes.stream()
-                        .filter(n ->
-                                n.getNoteTitle().toLowerCase().contains(text.toLowerCase()) ||
-                                        n.getNoteText().toLowerCase()
-                                                .contains(text.toLowerCase())).toList();
-                break;
+        String allChoice = language.getBundle().getString("main.searchConfig.all");
+        String titleChoice = language.getBundle().getString("main.searchConfig.title");
+        String contentChoice = language.getBundle().getString("main.searchConfig.content");
 
-            case "Search titles only":
-                filteredList = notes.stream()
-                        .filter(n ->
-                                n.getNoteTitle().toLowerCase()
-                                        .contains(text.toLowerCase())).toList();
-
-                break;
-
-            case "Search contents only":
-                filteredList = notes.stream()
-                        .filter(n ->
-                                n.getNoteText().toLowerCase()
-                                        .contains(text.toLowerCase())).toList();
-                break;
-
-            default:
-                System.out.println("SearchConfig messed up.");
+        if(configString.equals(allChoice)){
+            filteredList = notes.stream()
+                    .filter(n ->
+                            n.getNoteTitle().toLowerCase().contains(text.toLowerCase()) ||
+                                    n.getNoteText().toLowerCase()
+                                            .contains(text.toLowerCase())).toList();
+        }else if(configString.equals(titleChoice)){
+            filteredList = notes.stream()
+                    .filter(n ->
+                            n.getNoteTitle().toLowerCase()
+                                    .contains(text.toLowerCase())).toList();
+        }else if(configString.equals(contentChoice)) {
+            filteredList = notes.stream()
+                    .filter(n ->
+                            n.getNoteText().toLowerCase()
+                                    .contains(text.toLowerCase())).toList();
+        }else{
+            System.out.println("SearchConfig messed up and contains: " + configString);
         }
         return filteredList;
     }
@@ -406,11 +415,12 @@ public class OverviewCtrl {
      * Sets up the choiceBox for search to contain the required choices
      */
     public void setupSearchConfig(){
-        String[] searchConfig = {"Search titles & content",
-                                    "Search titles only",
-                                    "Search contents only"};
 
-        searchConfigBox.setValue("Search titles & content");
+        String[] searchConfig = {language.getBundle().getString("main.searchConfig.all"),
+                language.getBundle().getString("main.searchConfig.title"),
+                language.getBundle().getString("main.searchConfig.content")};
+
+        searchConfigBox.setValue(language.getBundle().getString("main.searchConfig.all"));
         searchConfigBox.getItems().addAll(searchConfig);
     }
 
@@ -424,7 +434,55 @@ public class OverviewCtrl {
             }
         });
     }
+
+
     //endregion
+
+    /**
+     * Sets up the selection box for currently available collections.
+     */
+    public void setupLanguageSelect() {
+        String[] languageConfig = {language.getBundle().getString("main.lang.english"),
+                language.getBundle().getString("main.lang.dutch"),
+                language.getBundle().getString("main.lang.russian")};
+
+        if (language.getLocale().equals(new Locale("en", "US"))) {
+            languageSelect.setValue(language.getBundle().getString("main.lang.english"));
+        } else if (language.getLocale().equals(new Locale("nl", "NL"))) {
+            languageSelect.setValue(language.getBundle().getString("main.lang.dutch"));
+        } else if (language.getLocale().equals(new Locale("ru", "RU"))) {
+            languageSelect.setValue(language.getBundle().getString("main.lang.russian"));
+        }
+
+        languageSelect.getItems().addAll(languageConfig);
+    }
+
+
+    public void swapLanguageListener(){
+        if(languageSelect.getValue().equals(language.getBundle().getString("main.lang.english"))){
+            if(!language.getLocale().equals(new Locale("en", "US"))){
+                language.swapLanguage(new Locale("en", "US"));
+                MainScreen.reload(language.getLocale());
+            }
+            language.swapLanguage(new Locale("en", "US"));
+        }else if(languageSelect.getValue()
+                .equals(language.getBundle().getString("main.lang.dutch"))){
+
+            if(!language.getLocale().equals(new Locale("nl", "NL"))){
+                language.swapLanguage(new Locale("nl", "NL"));
+                MainScreen.reload(language.getLocale());
+            }
+        }else if(languageSelect.getValue()
+                .equals(language.getBundle().getString("main.lang.russian"))){
+
+            if(!language.getLocale().equals(new Locale("ru", "RU"))){
+                language.swapLanguage(new Locale("ru", "RU"));
+                MainScreen.reload(language.getLocale());
+            }
+
+        }
+    }
+
 
     /**
      * Sets up the selection box for currently available collections.
@@ -432,11 +490,11 @@ public class OverviewCtrl {
     public void setupCollectionsSelect() {
         collectionsBox.getItems().clear();
         List<String> collections = new ArrayList<>();
-        collections.add("All");
+        collections.add(language.getBundle().getString("main.collectConfig.all"));
         // TODO add names of all collections stored in local config file.
-        collections.add("Edit Collections...");
+        collections.add(language.getBundle().getString("main.collectConfig.edit"));
         collectionsBox.getItems().addAll(collections);
-        collectionsBox.setValue("All");
+        collectionsBox.setValue(language.getBundle().getString("main.collectConfig.all"));
     }
 
     /**
@@ -459,7 +517,7 @@ public class OverviewCtrl {
         String selected = collectionsBox.getValue();
 
         try {
-            if (selected.equals("Edit Collections...")) {
+            if (selected.equals(language.getBundle().getString("main.collectConfig.edit"))) {
                 main.showCollections();
             }
             //        else if (selected.equals("All")) {
@@ -481,9 +539,12 @@ public class OverviewCtrl {
             try {
                 String configJson = FileUtils.readFileToString(configFile, StandardCharsets.UTF_8);
                 config = OM.readValue(configJson, Config.class);
-                // This is more of a proof of concept, // TODO actual interaction with collections when the rest of the interface is ready
+                // This is more of a proof of concept,
+                // TODO actual interaction with collections when the rest of the interface is ready
                 if(!config.hasCollectionByURL("default"))
                     config.addCollectionByURL("default");
+
+
             }
             catch(DatabindException e){
                 throw new ClassCastException("The contents of the config file do not match " +
