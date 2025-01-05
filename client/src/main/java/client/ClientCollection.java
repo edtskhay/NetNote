@@ -1,12 +1,14 @@
 package client;
 
-public record ClientCollection(String name, String primaryURL, String secondaryURL, boolean defaultCollection) {
+import java.io.Serializable;
+
+public record ClientCollection(String name, String primaryURL, String secondaryURL, boolean defaultCollection) implements Serializable {
 
     /**
      * Gets the complete URL for the collection as entered by the user
      * @return The URL
      */
-    public String getURL() {
+    public String fullURL() {
         return primaryURL() + secondaryURL();
     }
 
