@@ -161,6 +161,7 @@ public class OverviewCtrl {
                         noteContent.setText(note.getNoteText());
                         updateHtml();
                         currentNote = note;
+                        updatTagList();
                     }
                     catch (NullPointerException _) {}
                 }
@@ -335,6 +336,7 @@ public class OverviewCtrl {
         }
         searchBar.clear();
         loadNotes();
+        updatTagList();
     }
 
 

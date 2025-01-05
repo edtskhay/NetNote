@@ -17,7 +17,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.web.WebView?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.OverviewCtrl">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="913.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.OverviewCtrl">
    <left>
       <VBox prefHeight="485.0" prefWidth="165.0" style="-fx-border-color: gray;" BorderPane.alignment="CENTER">
          <children>
@@ -65,13 +65,13 @@
                   <Font name="Arial Rounded MT Bold" size="20.0" />
                </font>
             </Label>
-            <ChoiceBox fx:id="searchConfigBox" accessibleText="Skibidi" layoutX="399.0" layoutY="40.0" onAction="#searchSetup" prefWidth="150.0" />
-            <ListView fx:id="tagsBox" layoutX="602.0" layoutY="-2.0" prefHeight="81.0" prefWidth="150.0" />
-            <Label layoutX="557.0" layoutY="32.0" prefHeight="17.0" prefWidth="45.0" text="tags:" />
+            <ChoiceBox fx:id="searchConfigBox" accessibleText="Skibidi" layoutX="549.0" layoutY="40.0" onAction="#searchSetup" prefWidth="150.0" />
+            <ListView fx:id="tagsBox" layoutX="749.0" prefHeight="81.0" prefWidth="150.0" />
+            <Label layoutX="704.0" layoutY="32.0" prefHeight="17.0" prefWidth="45.0" text="tags:" />
             <Button fx:id="clearSearchButton" layoutX="295.0" layoutY="40.0" mnemonicParsing="false" onAction="#clearSearchBar" prefHeight="25.0" prefWidth="94.0" text="%main.clearSearch" />
-            <Label layoutX="136.0" layoutY="17.0" text="%main.collection" />
-            <ComboBox fx:id="collectionsBox" layoutX="239.0" layoutY="13.0" onAction="#setCollection" prefWidth="150.0" />
-            <ComboBox fx:id="languageSelect" layoutX="443.0" layoutY="13.0" onAction="#swapLanguageListener" prefHeight="25.0" prefWidth="106.0" />
+            <Label layoutX="430.0" layoutY="17.0" text="%main.collection" />
+            <ComboBox fx:id="collectionsBox" layoutX="549.0" layoutY="13.0" onAction="#setCollection" prefWidth="150.0" />
+            <ComboBox fx:id="languageSelect" layoutX="414.0" layoutY="40.0" onAction="#swapLanguageListener" prefHeight="25.0" prefWidth="106.0" />
          </children>
       </Pane>
    </top>
@@ -88,7 +88,7 @@
                <content>
                   <Pane prefHeight="365.0" prefWidth="354.0" style="-fx-border-color: gray;">
                      <children>
-                        <TextArea fx:id="noteContent" layoutY="-2.0" onKeyReleased="#updateHtml" onKeyTyped="#contentTypeDetect" onMouseClicked="#contentClickListener" prefHeight="367.0" prefWidth="354.0" />
+                        <TextArea fx:id="noteContent" layoutY="-2.0" onKeyReleased="#updateHtml" onKeyTyped="#contentTypeDetect" onMouseClicked="#contentClickListener" prefHeight="367.0" prefWidth="358.0" />
                         <ButtonBar layoutX="2.0" layoutY="312.0" prefHeight="40.0" prefWidth="338.0">
                           <buttons>
                             <Button mnemonicParsing="false" onAction="#uploadFile" text="%main.upload" />
@@ -102,9 +102,9 @@
       </VBox>
    </center>
    <right>
-      <ScrollPane prefHeight="405.0" prefWidth="280.0" BorderPane.alignment="CENTER">
+      <ScrollPane prefHeight="405.0" prefWidth="375.0" BorderPane.alignment="CENTER">
          <content>
-            <WebView fx:id="webView" prefHeight="403.0" prefWidth="278.0" />
+            <WebView fx:id="webView" prefHeight="403.0" prefWidth="361.0" />
          </content>
       </ScrollPane>
    </right>
