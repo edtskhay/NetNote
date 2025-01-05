@@ -3,8 +3,10 @@ package server.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import commons.Note;
+import server.Utils.LinkUtils;
 import server.database.NoteRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -23,8 +25,27 @@ public class NoteService {
         return noteRepo.findById(id).orElseThrow();
     }
 
-    public void addNote(Note note){
-        noteRepo.save(note);
+    public Note addNote(Note note){
+        if ( note.getNoteId()!=null&&
+                noteRepo.findById(note.getNoteId()).isPresent()&&
+                (!note.getNoteTitle().equals(
+                noteRepo.findById(note.getNoteId()).get().getNoteTitle()))) {
+            String newTitle = note.getNoteTitle();
+            String oldTitle = noteRepo.findById(note.getNoteId()).get().getNoteTitle();
+            noteRepo.save(note);
+
+            ArrayList<Note> notes = new ArrayList<>(noteRepo.findAll());
+            for (int i = 0; i < notes.size(); i++) {
+                noteRepo.save(LinkUtils.findReplace(notes.get(i),
+                        "[["+oldTitle+"]]",
+                        "[["+newTitle+"]]"));
+            }
+
+            }
+        else {
+            noteRepo.save(note);
+        }
+        return noteRepo.getById(note.getNoteId());
     }
 
     public void deleteById(Long id) { noteRepo.deleteById(id); }

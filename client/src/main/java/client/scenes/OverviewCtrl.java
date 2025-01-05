@@ -1,7 +1,9 @@
 package client.scenes;
 
+import client.MainScreen;
 import client.MyFXML;
 import client.MyModule;
+import client.utils.LanguageUtils;
 import client.utils.MarkdownUtils;
 import client.utils.ServerUtils;
 import client.utils.TagUtils;
@@ -10,6 +12,7 @@ import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import client.Config;
 import jakarta.annotation.PreDestroy;
+import javafx.application.Platform;
 import javafx.stage.FileChooser;
 import org.apache.commons.io.FileUtils;
 import com.google.inject.Injector;
@@ -24,15 +27,13 @@ import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 import javafx.scene.control.TextField;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileSystemException;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 import static com.google.inject.Guice.createInjector;
 
@@ -56,15 +57,20 @@ public class OverviewCtrl {
     private ListView<Note> notesList;
     @FXML
     private ChoiceBox<String> searchConfigBox;
+
+    @FXML
+    private ComboBox<String> languageSelect;
+
     @FXML
     private Button clearSearchButton;
     @FXML
-    private TextField tags;
-    @FXML
     private ComboBox<String> collectionsBox;
+    @FXML
+    private ListView<CheckBox> tagsBox;
 
     private final ServerUtils server;
     private final MainCtrl main;
+    private final LanguageUtils language;
 
     private ObservableList<Note> items;
 
@@ -88,14 +94,15 @@ public class OverviewCtrl {
      * Constructor for OverviewCtrl:
      * Injects dependency w/ Primary stage
      * @param server ServerUtils
+     * @param languageUtils languageUtils
      * @param main primary stage
      */
     @Inject
-    public OverviewCtrl(ServerUtils server, MainCtrl main) {
+    public OverviewCtrl(LanguageUtils languageUtils, ServerUtils server, MainCtrl main) {
         this.server = server;
+        this.language = languageUtils;
         this.main = main;
         this.currentNote = null;
-
         this.lastClickedText = null;
     }
 
@@ -110,6 +117,7 @@ public class OverviewCtrl {
         setupSearchConfig();
         searchConfigBoxListener();
         setupCollectionsSelect();
+        setupLanguageSelect();
         collectionsSelectListener();
 
         if (server.getNotes().isEmpty()) {
@@ -117,6 +125,7 @@ public class OverviewCtrl {
         } else {
             setDefaultSelect();
         }
+        updatTagList();
     }
 
     //region Notes
@@ -126,7 +135,6 @@ public class OverviewCtrl {
     public void loadNotes() {
         IndexRange titleSelection=title.getSelection();
         IndexRange noteContentSelection=noteContent.getSelection();
-        IndexRange tagsSelection=tags.getSelection();
         List<Note> notes = server.getNotes();
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
@@ -135,9 +143,7 @@ public class OverviewCtrl {
             title.selectRange(titleSelection.getStart(),titleSelection.getEnd());
         if (0 != noteContentSelection.getEnd())
             noteContent.selectRange(noteContentSelection.getStart(),noteContentSelection.getEnd());
-        if (0!=tagsSelection.getEnd())
-            tags.selectRange(tagsSelection.getStart(),tagsSelection.getEnd());
-
+        updatTagList();
     }
 
     /**
@@ -150,23 +156,23 @@ public class OverviewCtrl {
                     try {
                         title.setText(note.getNoteTitle());
                         noteContent.setText(note.getNoteText());
-                        tags.setText(TagUtils.listToTags(note.getTags()));
                         updateHtml();
                         currentNote = note;
+                        updatTagList();
                     }
                     catch (NullPointerException _) {}
                 }
         );
     }
 
+
     /**
      * Updates the HTML displayed in the WebView control.
      */
     public void updateHtml() {
         WebEngine e = webView.getEngine();
-
-        // TODO embed CSS formatting directly in the HTML or point to a local file
-        // e.setUserStyleSheetLocation("file:///path/to/your/formats.css");
+        e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
+                .getResource("webview.css")).toString());
 
         String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText());
         e.loadContent(resultingHtml);
@@ -176,9 +182,34 @@ public class OverviewCtrl {
             if (newState == Worker.State.SUCCEEDED) {
                 JSObject window = (JSObject) e.executeScript("window");
                 // make `this` available in JS with the name `ctrl`
-                window.setMember("ctrl", this);
+                window.setMember("crtl", this);
             }
         });
+        e.setJavaScriptEnabled(true);
+        e.setOnAlert(event -> {
+            System.out.println("JavaScript Alert: " + event.getData());
+        });
+    }
+
+    /**
+     * a function to call when you click a link to selcet it
+     * @param linkText name of the note to sellect
+     */
+    public void linkClick(String linkText) {
+        clearSearchBar();
+        boolean linkFound = false;
+        int noteNumber = 0;
+        for (int i = 0; i < notesList.getItems().size(); i++) {
+            if (linkText.equals(notesList.getItems().get(i).getNoteTitle())) {
+                linkFound = true;
+                noteNumber = i;
+                break;
+            }
+        }
+        if (linkFound) {
+            notesList.getSelectionModel().select(noteNumber);
+            Platform.runLater(this::updateHtml);
+        }
     }
 
     /**
@@ -190,12 +221,9 @@ public class OverviewCtrl {
         currentNote = new Note("Untitled","");
         noteContent.setText("");
         title.setText("Untitled");
-        String t = tags.getText();
-        tags.setText("#");
         save();
         clearSearchBar();
         loadNotes();
-        tags.setText(t);
         notesList.getSelectionModel().select(currentNote);
 
     }
@@ -209,7 +237,6 @@ public class OverviewCtrl {
             highlightStart = selectedText.getSelection().getStart();
             highlightEnd = selectedText.getSelection().getEnd();
         }catch(NullPointerException e){
-            System.out.println("No input control selected");
         }
     }
 
@@ -221,7 +248,6 @@ public class OverviewCtrl {
         try{
             selectedText.selectRange(highlightStart, highlightEnd);
         }catch(NullPointerException e){
-            System.out.println("No textinputcontrol to set to");
         }
     }
 
@@ -237,13 +263,6 @@ public class OverviewCtrl {
      */
     public void titleClickListener() {
         setLastClickedInput(title);
-    }
-
-    /**
-     * Sets the last clicked input to tag
-     */
-    public void tagClickListener() {
-        setLastClickedInput(tags);
     }
 
     /**
@@ -265,7 +284,7 @@ public class OverviewCtrl {
         if (currentNote == null) return;
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
-        currentNote.setTags(TagUtils.tagsToList(tags.getText()));
+        currentNote.setTags(TagUtils.findTags(noteContent.getText()));
         if (currentNote.getNoteTitle().isBlank()) {
             currentNote.setNoteTitle("Untitled");
             title.setText("Untitled"); //Make title appear as Untitled
@@ -309,8 +328,12 @@ public class OverviewCtrl {
      * Clears any text in searchBar upon call.
      */
     public void clearSearchBar() {
+        for (int i =0; i < tagsBox.getItems().size();i++){
+            tagsBox.getItems().get(i).setSelected(false);
+        }
         searchBar.clear();
         loadNotes();
+        updatTagList();
     }
 
 
@@ -320,7 +343,29 @@ public class OverviewCtrl {
     public void searchSetup() {
         items = FXCollections.observableList(searchNotes(server.getNotes(),
                 searchBar.getText(), searchConfigBox.getValue()));
+        items = tagFilter(items);
         notesList.setItems(items);
+    }
+
+    private ObservableList<Note> tagFilter(ObservableList<Note> items) {
+        ArrayList<String> filters = new ArrayList<String>();
+        ArrayList<CheckBox> tags = new ArrayList<CheckBox>(tagsBox.getItems());
+        for (int i = 0; i < tags.size(); i++) {
+            if (tags.get(i).isSelected()) {
+                filters.add(tags.get(i).getText());
+            }
+        }
+        ArrayList<Note> arr = new ArrayList<Note>(items);
+        for (int i = 0; i < arr.size(); i++) {
+            for (int j = 0; j < filters.size(); j++) {
+                if (!arr.get(i).getTags().contains(filters.get(j))) {
+                    arr.remove(i);
+                    i--;
+                }
+                break;
+            }
+        }
+        return FXCollections.observableList(arr);
     }
 
     /**
@@ -333,32 +378,28 @@ public class OverviewCtrl {
     public List<Note> searchNotes(List<Note> notes, String text, String configString){
         List<Note> filteredList = new ArrayList<Note>();
 
-        switch(configString){
-            case "Search titles & content":
-                filteredList = notes.stream()
-                        .filter(n ->
-                                n.getNoteTitle().toLowerCase().contains(text.toLowerCase()) ||
-                                        n.getNoteText().toLowerCase()
-                                                .contains(text.toLowerCase())).toList();
-                break;
+        String allChoice = language.getBundle().getString("main.searchConfig.all");
+        String titleChoice = language.getBundle().getString("main.searchConfig.title");
+        String contentChoice = language.getBundle().getString("main.searchConfig.content");
 
-            case "Search titles only":
-                filteredList = notes.stream()
-                        .filter(n ->
-                                n.getNoteTitle().toLowerCase()
-                                        .contains(text.toLowerCase())).toList();
-
-                break;
-
-            case "Search contents only":
-                filteredList = notes.stream()
-                        .filter(n ->
-                                n.getNoteText().toLowerCase()
-                                        .contains(text.toLowerCase())).toList();
-                break;
-
-            default:
-                System.out.println("SearchConfig messed up.");
+        if(configString.equals(allChoice)){
+            filteredList = notes.stream()
+                    .filter(n ->
+                            n.getNoteTitle().toLowerCase().contains(text.toLowerCase()) ||
+                                    n.getNoteText().toLowerCase()
+                                            .contains(text.toLowerCase())).toList();
+        }else if(configString.equals(titleChoice)){
+            filteredList = notes.stream()
+                    .filter(n ->
+                            n.getNoteTitle().toLowerCase()
+                                    .contains(text.toLowerCase())).toList();
+        }else if(configString.equals(contentChoice)) {
+            filteredList = notes.stream()
+                    .filter(n ->
+                            n.getNoteText().toLowerCase()
+                                    .contains(text.toLowerCase())).toList();
+        }else{
+            System.out.println("SearchConfig messed up and contains: " + configString);
         }
         return filteredList;
     }
@@ -383,11 +424,12 @@ public class OverviewCtrl {
      * Sets up the choiceBox for search to contain the required choices
      */
     public void setupSearchConfig(){
-        String[] searchConfig = {"Search titles & content",
-                                    "Search titles only",
-                                    "Search contents only"};
 
-        searchConfigBox.setValue("Search titles & content");
+        String[] searchConfig = {language.getBundle().getString("main.searchConfig.all"),
+                language.getBundle().getString("main.searchConfig.title"),
+                language.getBundle().getString("main.searchConfig.content")};
+
+        searchConfigBox.setValue(language.getBundle().getString("main.searchConfig.all"));
         searchConfigBox.getItems().addAll(searchConfig);
     }
 
@@ -401,7 +443,55 @@ public class OverviewCtrl {
             }
         });
     }
+
+
     //endregion
+
+    /**
+     * Sets up the selection box for currently available collections.
+     */
+    public void setupLanguageSelect() {
+        String[] languageConfig = {language.getBundle().getString("main.lang.english"),
+                language.getBundle().getString("main.lang.dutch"),
+                language.getBundle().getString("main.lang.russian")};
+
+        if (language.getLocale().equals(new Locale("en", "US"))) {
+            languageSelect.setValue(language.getBundle().getString("main.lang.english"));
+        } else if (language.getLocale().equals(new Locale("nl", "NL"))) {
+            languageSelect.setValue(language.getBundle().getString("main.lang.dutch"));
+        } else if (language.getLocale().equals(new Locale("ru", "RU"))) {
+            languageSelect.setValue(language.getBundle().getString("main.lang.russian"));
+        }
+
+        languageSelect.getItems().addAll(languageConfig);
+    }
+
+
+    public void swapLanguageListener(){
+        if(languageSelect.getValue().equals(language.getBundle().getString("main.lang.english"))){
+            if(!language.getLocale().equals(new Locale("en", "US"))){
+                language.swapLanguage(new Locale("en", "US"));
+                MainScreen.reload(language.getLocale());
+            }
+            language.swapLanguage(new Locale("en", "US"));
+        }else if(languageSelect.getValue()
+                .equals(language.getBundle().getString("main.lang.dutch"))){
+
+            if(!language.getLocale().equals(new Locale("nl", "NL"))){
+                language.swapLanguage(new Locale("nl", "NL"));
+                MainScreen.reload(language.getLocale());
+            }
+        }else if(languageSelect.getValue()
+                .equals(language.getBundle().getString("main.lang.russian"))){
+
+            if(!language.getLocale().equals(new Locale("ru", "RU"))){
+                language.swapLanguage(new Locale("ru", "RU"));
+                MainScreen.reload(language.getLocale());
+            }
+
+        }
+    }
+
 
     /**
      * Sets up the selection box for currently available collections.
@@ -409,11 +499,11 @@ public class OverviewCtrl {
     public void setupCollectionsSelect() {
         collectionsBox.getItems().clear();
         List<String> collections = new ArrayList<>();
-        collections.add("All");
+        collections.add(language.getBundle().getString("main.collectConfig.all"));
         // TODO add names of all collections stored in local config file.
-        collections.add("Edit Collections...");
+        collections.add(language.getBundle().getString("main.collectConfig.edit"));
         collectionsBox.getItems().addAll(collections);
-        collectionsBox.setValue("All");
+        collectionsBox.setValue(language.getBundle().getString("main.collectConfig.all"));
     }
 
     /**
@@ -436,7 +526,7 @@ public class OverviewCtrl {
         String selected = collectionsBox.getValue();
 
         try {
-            if (selected.equals("Edit Collections...")) {
+            if (selected.equals(language.getBundle().getString("main.collectConfig.edit"))) {
                 main.showCollections();
             }
             //        else if (selected.equals("All")) {
@@ -611,4 +701,23 @@ public class OverviewCtrl {
     }
 
 
+    public void  updatTagList(){
+        ArrayList<CheckBox> currentItems = new ArrayList<CheckBox>(tagsBox.getItems());
+        List<String> tags = TagUtils.findTags(noteContent.getText());
+        //TODO find tags outside this note
+        boolean UpdateNeeded = currentItems.size()!=tags.size();
+        if (!UpdateNeeded) {
+            for (int i = 0; i < currentItems.size(); i++) {
+                if (!currentItems.get(i).getText().equals(tags.get(i))) {
+                    UpdateNeeded = true;
+                }
+            }
+        }
+        if (UpdateNeeded) {
+            tagsBox.getItems().clear();
+            for (int i = 0; i < tags.size(); i++) {
+                tagsBox.getItems().add(new CheckBox(tags.get(i)));
+            }
+        }
+    }
 }

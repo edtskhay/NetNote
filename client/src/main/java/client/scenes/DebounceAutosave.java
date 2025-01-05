@@ -55,8 +55,6 @@ public class DebounceAutosave implements Runnable {
             public void run() {
                 if(noteHolder.verifyTitleSave()){
                     Platform.runLater(noteHolder::save);
-                    System.out.println("Autosave completed (debounce) at "
-                            + java.time.LocalDateTime.now());
                 }
             }
         }, timeDelay);
