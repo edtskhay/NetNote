@@ -8,7 +8,7 @@ import client.utils.TagUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import commons.Config;
+import client.Config;
 import jakarta.annotation.PreDestroy;
 import org.apache.commons.io.FileUtils;
 import com.google.inject.Injector;
@@ -454,8 +454,12 @@ public class OverviewCtrl {
                 String configJson = FileUtils.readFileToString(configFile, StandardCharsets.UTF_8);
                 config = OM.readValue(configJson, Config.class);
                 // This is more of a proof of concept, // TODO actual interaction with collections when the rest of the interface is ready
-                if(!config.hasCollectionByURL("default"))
-                    config.addCollectionByURL("default");
+                if(!config.properDefault()) {
+                    config.extremeDefaultMeasure();
+                    System.out.println("Default collection delegated improperly; " +
+                            "forced first collection as default");
+                }
+
             }
             catch(DatabindException e){
                 throw new ClassCastException("The contents of the config file do not match " +
