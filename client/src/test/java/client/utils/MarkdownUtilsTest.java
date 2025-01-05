@@ -1,6 +1,7 @@
 package client.utils;
 
 import org.junit.jupiter.api.*;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class MarkdownUtilsTest {
@@ -224,7 +225,8 @@ public class MarkdownUtilsTest {
         public void doesReturnBoth1() {
             String markdown = "This is ***really important*** information.";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
-            assertEquals("<p>This is <em><strong>really important</strong></em> information.</p>\n", resultingHtml);
+            assertEquals("<p>This is <em><strong>really important</strong></em> information.</p>\n",
+                resultingHtml);
         }
 
         @DisplayName("Returns text in bold and italics using underscores")
@@ -232,7 +234,8 @@ public class MarkdownUtilsTest {
         public void doesReturnBoth2() {
             String markdown = "This is ___really important___ information.";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
-            assertEquals("<p>This is <em><strong>really important</strong></em> information.</p>\n", resultingHtml);
+            assertEquals("<p>This is <em><strong>really important</strong></em> information.</p>\n",
+                resultingHtml);
         }
 
         @DisplayName("Returns text in bold and italics using mixed")
@@ -240,7 +243,8 @@ public class MarkdownUtilsTest {
         public void doesReturnBoth3() {
             String markdown = "This is __*really important*__ information.";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
-            assertEquals("<p>This is <strong><em>really important</em></strong> information.</p>\n", resultingHtml);
+            assertEquals("<p>This is <strong><em>really important</em></strong> information.</p>\n",
+                resultingHtml);
         }
 
         @DisplayName("Returns text in bold and italics using mixed")
@@ -248,7 +252,8 @@ public class MarkdownUtilsTest {
         public void doesReturnBoth4() {
             String markdown = "This is _**really important**_ information.";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
-            assertEquals("<p>This is <em><strong>really important</strong></em> information.</p>\n", resultingHtml);
+            assertEquals("<p>This is <em><strong>really important</strong></em> information.</p>\n",
+                resultingHtml);
         }
 
         @DisplayName("Returns text in bold and italics using mixed")
@@ -256,7 +261,9 @@ public class MarkdownUtilsTest {
         public void doesReturnBoth5() {
             String markdown = "This is _***really important**_ information.";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
-            assertEquals("<p>This is <em>*<strong>really important</strong></em> information.</p>\n", resultingHtml);
+            assertEquals(
+                "<p>This is <em>*<strong>really important</strong></em> information.</p>\n",
+                resultingHtml);
         }
 
         @DisplayName("Returns text in bold and italics using mixed")
@@ -264,7 +271,8 @@ public class MarkdownUtilsTest {
         public void doesReturnBothWithin() {
             String markdown = "This is***really important***information.";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
-            assertEquals("<p>This is<em><strong>really important</strong></em>information.</p>\n", resultingHtml);
+            assertEquals("<p>This is<em><strong>really important</strong></em>information.</p>\n",
+                resultingHtml);
         }
     }
 
@@ -284,7 +292,8 @@ public class MarkdownUtilsTest {
         public void returnsItalicsOnly() {
             String markdown = "This is **_really important_*_ information.";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
-            assertEquals("<p>This is **<em>really important</em>*_ information.</p>\n", resultingHtml);
+            assertEquals("<p>This is **<em>really important</em>*_ information.</p>\n",
+                resultingHtml);
         }
 
     }
@@ -297,58 +306,61 @@ public class MarkdownUtilsTest {
         public void returnsSingleBlockquote() {
             String markdown = "> Testing single blockquotes.";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
-            assertEquals("<blockquote>\n<p>Testing single blockquotes.</p>\n</blockquote>\n", resultingHtml);
+            assertEquals("<blockquote>\n<p>Testing single blockquotes.</p>\n</blockquote>\n",
+                resultingHtml);
         }
 
         @DisplayName("Returns a blockquote with multiple paragraphs")
         @Test
         public void returnsMultipleParagraphBlockquote() {
-            String markdown = "> Testing blockquote paragraphs 1.\n>\n> Testing blockquote paragraphs 2.";
+            String markdown =
+                "> Testing blockquote paragraphs 1.\n>\n> Testing blockquote paragraphs 2.";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <blockquote>
-                    <p>Testing blockquote paragraphs 1.</p>
-                    <p>Testing blockquote paragraphs 2.</p>
-                    </blockquote>
-                    """, resultingHtml);
+                <blockquote>
+                <p>Testing blockquote paragraphs 1.</p>
+                <p>Testing blockquote paragraphs 2.</p>
+                </blockquote>
+                """, resultingHtml);
         }
 
         @DisplayName("Returns a nested blockquote")
         @Test
         public void returnsNestedBlockquote() {
-            String markdown = "> Testing blockquote paragraphs 1.\n>\n>> Testing blockquote paragraphs 2.";
+            String markdown =
+                "> Testing blockquote paragraphs 1.\n>\n>> Testing blockquote paragraphs 2.";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <blockquote>
-                    <p>Testing blockquote paragraphs 1.</p>
-                    <blockquote>
-                    <p>Testing blockquote paragraphs 2.</p>
-                    </blockquote>
-                    </blockquote>
-                    """, resultingHtml);
+                <blockquote>
+                <p>Testing blockquote paragraphs 1.</p>
+                <blockquote>
+                <p>Testing blockquote paragraphs 2.</p>
+                </blockquote>
+                </blockquote>
+                """, resultingHtml);
         }
 
         @DisplayName("Returns a blockquote with other elements")
         @Test
         public void returnsBlockquoteWithElements() {
             String markdown = """
-                    > #### Heading 4
-                    >
-                    > - List element 1.
-                    > - List element 2.
-                    >
-                    > *Testing* blockquote with **elements**.""";
+                > #### Heading 4
+                >
+                > - List element 1.
+                > - List element 2.
+                >
+                > *Testing* blockquote with **elements**.""";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <blockquote>
-                    <h4>Heading 4</h4>
-                    <ul>
-                    <li>List element 1.</li>
-                    <li>List element 2.</li>
-                    </ul>
-                    <p><em>Testing</em> blockquote with <strong>elements</strong>.</p>
-                    </blockquote>
-                    """, resultingHtml);
+                <blockquote>
+                <h4>Heading 4</h4>
+                <ul>
+                <li>List element 1.</li>
+                <li>List element 2.</li>
+                </ul>
+                <p><em>Testing</em> blockquote with <strong>elements</strong>.</p>
+                </blockquote>
+                """, resultingHtml);
         }
     }
 
@@ -359,61 +371,61 @@ public class MarkdownUtilsTest {
         @Test
         public void returnsOrderedList1() {
             String markdown = """
-                    1. Item 1
-                    2. Item 2
-                    3. Item 3
-                    """;
+                1. Item 1
+                2. Item 2
+                3. Item 3
+                """;
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <ol>
-                    <li>Item 1</li>
-                    <li>Item 2</li>
-                    <li>Item 3</li>
-                    </ol>
-                    """, resultingHtml);
+                <ol>
+                <li>Item 1</li>
+                <li>Item 2</li>
+                <li>Item 3</li>
+                </ol>
+                """, resultingHtml);
         }
 
         @DisplayName("Returns ordered list (with initially same-number numbering)")
         @Test
         public void returnsOrderedList2() {
             String markdown = """
-                    1. Item 1
-                    1. Item 2
-                    1. Item 3
-                    """;
+                1. Item 1
+                1. Item 2
+                1. Item 3
+                """;
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <ol>
-                    <li>Item 1</li>
-                    <li>Item 2</li>
-                    <li>Item 3</li>
-                    </ol>
-                    """, resultingHtml);
+                <ol>
+                <li>Item 1</li>
+                <li>Item 2</li>
+                <li>Item 3</li>
+                </ol>
+                """, resultingHtml);
         }
 
         @DisplayName("Returns ordered list with indented items")
         @Test
         public void returnsOrderedIndentedList() {
             String markdown = """
-                    1. Item 1
-                    2. Item 2
-                        1. Indented item 1
-                        2. Indented item 2
-                    3. Item 3
-                    """;
+                1. Item 1
+                2. Item 2
+                    1. Indented item 1
+                    2. Indented item 2
+                3. Item 3
+                """;
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <ol>
-                    <li>Item 1</li>
-                    <li>Item 2
-                    <ol>
-                    <li>Indented item 1</li>
-                    <li>Indented item 2</li>
-                    </ol>
-                    </li>
-                    <li>Item 3</li>
-                    </ol>
-                    """, resultingHtml);
+                <ol>
+                <li>Item 1</li>
+                <li>Item 2
+                <ol>
+                <li>Indented item 1</li>
+                <li>Indented item 2</li>
+                </ol>
+                </li>
+                <li>Item 3</li>
+                </ol>
+                """, resultingHtml);
         }
 
         @DisplayName("Returns ordered list (bad practice, because not always supported)")
@@ -438,16 +450,16 @@ public class MarkdownUtilsTest {
         @Test
         public void doesntReturnOrderedList2() {
             String markdown = """
-                    1.Item 1
-                    2.Item 2
-                    3.Item 3
-                    """;
+                1.Item 1
+                2.Item 2
+                3.Item 3
+                """;
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <p>1.Item 1
-                    2.Item 2
-                    3.Item 3</p>
-                    """, resultingHtml);
+                <p>1.Item 1
+                2.Item 2
+                3.Item 3</p>
+                """, resultingHtml);
         }
     }
 
@@ -458,105 +470,105 @@ public class MarkdownUtilsTest {
         @Test
         public void returnsUnorderedList1() {
             String markdown = """
-                    - Item 1
-                    - Item 2
-                    - Item 3
-                    """;
+                - Item 1
+                - Item 2
+                - Item 3
+                """;
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <ul>
-                    <li>Item 1</li>
-                    <li>Item 2</li>
-                    <li>Item 3</li>
-                    </ul>
-                    """, resultingHtml);
+                <ul>
+                <li>Item 1</li>
+                <li>Item 2</li>
+                <li>Item 3</li>
+                </ul>
+                """, resultingHtml);
         }
 
         @DisplayName("Returns unordered list using stars")
         @Test
         public void returnsUnorderedList2() {
             String markdown = """
-                    * Item 1
-                    * Item 2
-                    * Item 3
-                    """;
+                * Item 1
+                * Item 2
+                * Item 3
+                """;
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <ul>
-                    <li>Item 1</li>
-                    <li>Item 2</li>
-                    <li>Item 3</li>
-                    </ul>
-                    """, resultingHtml);
+                <ul>
+                <li>Item 1</li>
+                <li>Item 2</li>
+                <li>Item 3</li>
+                </ul>
+                """, resultingHtml);
         }
 
         @DisplayName("Returns unordered list using plus's")
         @Test
         public void returnsUnorderedList3() {
             String markdown = """
-                    + Item 1
-                    + Item 2
-                    + Item 3
-                    """;
+                + Item 1
+                + Item 2
+                + Item 3
+                """;
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <ul>
-                    <li>Item 1</li>
-                    <li>Item 2</li>
-                    <li>Item 3</li>
-                    </ul>
-                    """, resultingHtml);
+                <ul>
+                <li>Item 1</li>
+                <li>Item 2</li>
+                <li>Item 3</li>
+                </ul>
+                """, resultingHtml);
         }
 
         @DisplayName("Returns unordered list with indented items")
         @Test
         public void returnsUnorderedIndentedList() {
             String markdown = """
-                    - Item 1
-                    - Item 2
-                        - Indented item 1
-                        - Indented item 2
-                    - Item 3
-                    """;
+                - Item 1
+                - Item 2
+                    - Indented item 1
+                    - Indented item 2
+                - Item 3
+                """;
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <ul>
-                    <li>Item 1</li>
-                    <li>Item 2
-                    <ul>
-                    <li>Indented item 1</li>
-                    <li>Indented item 2</li>
-                    </ul>
-                    </li>
-                    <li>Item 3</li>
-                    </ul>
-                    """, resultingHtml);
+                <ul>
+                <li>Item 1</li>
+                <li>Item 2
+                <ul>
+                <li>Indented item 1</li>
+                <li>Indented item 2</li>
+                </ul>
+                </li>
+                <li>Item 3</li>
+                </ul>
+                """, resultingHtml);
         }
 
         @DisplayName("Returns unordered list (bad practice, because actually returns 4 lists with 1 element)")
         @Test
         public void doesntReturnUnordered() {
             String markdown = """
-                    + First item
-                    * Second item
-                    - Third item
-                    + Fourth item
-                    """;
+                + First item
+                * Second item
+                - Third item
+                + Fourth item
+                """;
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <ul>
-                    <li>First item</li>
-                    </ul>
-                    <ul>
-                    <li>Second item</li>
-                    </ul>
-                    <ul>
-                    <li>Third item</li>
-                    </ul>
-                    <ul>
-                    <li>Fourth item</li>
-                    </ul>
-                    """, resultingHtml);
+                <ul>
+                <li>First item</li>
+                </ul>
+                <ul>
+                <li>Second item</li>
+                </ul>
+                <ul>
+                <li>Third item</li>
+                </ul>
+                <ul>
+                <li>Fourth item</li>
+                </ul>
+                """, resultingHtml);
         }
     }
 
@@ -567,50 +579,70 @@ public class MarkdownUtilsTest {
         @Test
         public void returnsOrderedWithUnordered() {
             String markdown = """
-                    1. Item 1
-                    2. Item 2
-                        - Indented item 1
-                        - Indented item 2
-                    3. Item 3
-                    """;
+                1. Item 1
+                2. Item 2
+                    - Indented item 1
+                    - Indented item 2
+                3. Item 3
+                """;
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <ol>
-                    <li>Item 1</li>
-                    <li>Item 2
-                    <ul>
-                    <li>Indented item 1</li>
-                    <li>Indented item 2</li>
-                    </ul>
-                    </li>
-                    <li>Item 3</li>
-                    </ol>
-                    """, resultingHtml);
+                <ol>
+                <li>Item 1</li>
+                <li>Item 2
+                <ul>
+                <li>Indented item 1</li>
+                <li>Indented item 2</li>
+                </ul>
+                </li>
+                <li>Item 3</li>
+                </ol>
+                """, resultingHtml);
         }
 
         @DisplayName("Returns unordered list with indented ordered list")
         @Test
         public void returnsUnorderedWithOrdered() {
             String markdown = """
-                    - Item 1
-                    - Item 2
-                        1. Indented item 1
-                        2. Indented item 2
-                    - Item 3
-                    """;
+                - Item 1
+                - Item 2
+                    1. Indented item 1
+                    2. Indented item 2
+                - Item 3
+                """;
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
             assertEquals("""
-                    <ul>
-                    <li>Item 1</li>
-                    <li>Item 2
-                    <ol>
-                    <li>Indented item 1</li>
-                    <li>Indented item 2</li>
-                    </ol>
-                    </li>
-                    <li>Item 3</li>
-                    </ul>
-                    """, resultingHtml);
+                <ul>
+                <li>Item 1</li>
+                <li>Item 2
+                <ol>
+                <li>Indented item 1</li>
+                <li>Indented item 2</li>
+                </ol>
+                </li>
+                <li>Item 3</li>
+                </ul>
+                """, resultingHtml);
+        }
+    }
+
+    @Nested
+    class testingCodeBlocks {
+
+        @DisplayName("Returns text with inline code block")
+        @Test
+        public void returnsInlineCode() {
+            String markdown = "Testing inline `code` blocks.";
+            String resultingHtml = MarkdownUtils.renderHtml(markdown);
+            assertEquals("<p>Testing inline <code>code</code> blocks.</p>\n", resultingHtml);
+        }
+
+        @DisplayName("Returns text with inline code block (escaping backticks)")
+        @Test
+        public void returnsInlineCode1() {
+            String markdown = "``Hello `code` in my test.``";
+            String resultingHtml = MarkdownUtils.renderHtml(markdown);
+            assertEquals("<p><code>Hello `code` in my test.</code></p>\n", resultingHtml);
         }
     }
 
