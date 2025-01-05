@@ -13,7 +13,7 @@ public class LanguageUtils {
 
     public LanguageUtils(){
         this.bundleName = "language";
-        this.locale = Locale.getDefault();
+        this.locale = new Locale("en", "US");
         this.bundle = ResourceBundle.getBundle(this.bundleName, this.locale);
     }
 
