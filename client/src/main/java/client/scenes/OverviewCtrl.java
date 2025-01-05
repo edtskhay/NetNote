@@ -10,7 +10,7 @@ import client.utils.TagUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import commons.Config;
+import client.Config;
 import jakarta.annotation.PreDestroy;
 import javafx.application.Platform;
 import javafx.stage.FileChooser;
@@ -80,7 +80,7 @@ public class OverviewCtrl {
 
     private Note currentNote; // Attribute to keep track of the currently selected note.
 
-    private Config config;
+    public Config config;
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
@@ -110,7 +110,7 @@ public class OverviewCtrl {
      * Sets up any necessary listeners or other configurations.
      */
     public void setup() {
-        readConfig();
+        config = readConfig();
         loadNotes();
         showNoteListener();
         searchBarListener();
@@ -539,20 +539,23 @@ public class OverviewCtrl {
 
     /**
      * Reads the config data structure from the user.conf file
+     * @return The current config
      * @throws IOException
      */
-    public void readConfig() {
+    public static Config readConfig() {
+        Config config;
         ObjectMapper OM = new ObjectMapper();
         File configFile = new File("./client/user.conf");
         if(FileUtils.isRegularFile(configFile)){
             try {
                 String configJson = FileUtils.readFileToString(configFile, StandardCharsets.UTF_8);
                 config = OM.readValue(configJson, Config.class);
-                // This is more of a proof of concept,
-                // TODO actual interaction with collections when the rest of the interface is ready
-                if(!config.hasCollectionByURL("default"))
-                    config.addCollectionByURL("default");
-
+                // This is more of a proof of concept, // TODO actual interaction with collections when the rest of the interface is ready
+                if(!config.properDefault()) {
+                    config.extremeDefaultMeasure();
+                    System.out.println("Default collection delegated improperly; " +
+                            "forced first collection as default");
+                }
 
             }
             catch(DatabindException e){
@@ -574,12 +577,15 @@ public class OverviewCtrl {
             }
             config = Config.create();
         }
+
+        return config;
     }
 
     /**
      * Writes config contents to file before closing the overview control
+     * @param config The config to be written
      */
-    public void writeConfig(){
+    public static void writeConfig(Config config){
         ObjectMapper OM = new ObjectMapper();
         File configFile = new File("./client/user.conf");
         try {

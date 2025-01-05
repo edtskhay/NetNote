@@ -62,16 +62,17 @@
    <center>
       <Pane prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
          <children>
-            <Button fx:id="saveBtn" layoutX="245.0" layoutY="158.0" mnemonicParsing="false" text="%collect.save" />
-            <Button fx:id="defaultBtn" layoutX="152.0" layoutY="158.0" mnemonicParsing="false" text="%collect.default" />
-            <Label layoutX="13.0" layoutY="14.0" text="%collect.title" />
-            <Label layoutX="13.0" layoutY="50.0" text="%collect.server" />
+            <Button fx:id="saveBtn" layoutX="245.0" layoutY="158.0" mnemonicParsing="false" text="Save" />
+            <Button fx:id="defaultBtn" layoutX="152.0" layoutY="158.0" mnemonicParsing="false" text="Make Default" />
+            <Label layoutX="13.0" layoutY="14.0" text="Title" />
+            <Label layoutX="13.0" layoutY="50.0" text="Server" />
             <TextField fx:id="titleTxt" layoutX="76.0" layoutY="10.0" prefHeight="25.0" prefWidth="210.0" />
             <TextField fx:id="serverTxt" layoutX="76.0" layoutY="46.0" prefHeight="25.0" prefWidth="210.0" />
             <TextField fx:id="collectionTxt" layoutX="76.0" layoutY="84.0" prefHeight="25.0" prefWidth="210.0" />
             <Label layoutX="13.0" layoutY="90.0" text="%collect.collect" />
             <Label layoutX="13.0" layoutY="126.0" text="%collect.status" />
             <Label fx:id="statusLbl" layoutX="76.0" layoutY="126.0" text="(server status)" />
+            <CheckBox fx:id="isNewCollection" layoutX="14.0" layoutY="162.0" mnemonicParsing="false" text="New" />
          </children>
       </Pane>
    </center>

@@ -33,6 +33,8 @@ public class CollectionsCtrl {
     @FXML
     private Label statusLbl;
     @FXML
+    private CheckBox isNewCollection;
+    @FXML
     private ListView<Collection> collectionsList;
 
     private ServerUtils server;
@@ -51,6 +53,18 @@ public class CollectionsCtrl {
     public CollectionsCtrl(ServerUtils server, MainCtrl main) {
         this.server = server;
         this.main = main;
+    }
+
+    private void setInitialValues() {
+        titleTxt.setText("");
+        serverTxt.setText("");
+        collectionTxt.setText("");
+        isNewCollection.setSelected(false);
+    }
+
+
+    public void saveCollection() {
+        this.setInitialValues();
     }
 
 }
