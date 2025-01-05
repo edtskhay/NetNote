@@ -521,8 +521,6 @@ public class OverviewCtrl {
                 if(!config.hasCollectionByURL("default"))
                     config.addCollectionByURL("default");
 
-                language.swapLanguage(config.getLanguage());
-
 
             }
             catch(DatabindException e){
