@@ -33,10 +33,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.ResourceBundle;
+import java.util.*;
 
 import static com.google.inject.Guice.createInjector;
 
@@ -174,8 +171,8 @@ public class OverviewCtrl {
      */
     public void updateHtml() {
         WebEngine e = webView.getEngine();
-        // TODO embed CSS formatting directly in the HTML or point to a local file
-        // e.setUserStyleSheetLocation("file:///path/to/your/formats.css");
+        e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
+                .getResource("webview.css")).toString());
 
         String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText());
         e.loadContent(resultingHtml);
