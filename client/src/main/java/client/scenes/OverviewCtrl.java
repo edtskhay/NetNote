@@ -32,9 +32,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileSystemException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -69,9 +67,9 @@ public class OverviewCtrl {
     @FXML
     private Button clearSearchButton;
     @FXML
-    private TextField tags;
-    @FXML
     private ComboBox<String> collectionsBox;
+    @FXML
+    private ListView<CheckBox> tagsBox;
 
     private final ServerUtils server;
     private final MainCtrl main;
@@ -130,6 +128,7 @@ public class OverviewCtrl {
         } else {
             setDefaultSelect();
         }
+        updatTagList();
     }
 
     //region Notes
@@ -139,7 +138,6 @@ public class OverviewCtrl {
     public void loadNotes() {
         IndexRange titleSelection=title.getSelection();
         IndexRange noteContentSelection=noteContent.getSelection();
-        IndexRange tagsSelection=tags.getSelection();
         List<Note> notes = server.getNotes();
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
@@ -148,9 +146,7 @@ public class OverviewCtrl {
             title.selectRange(titleSelection.getStart(),titleSelection.getEnd());
         if (0 != noteContentSelection.getEnd())
             noteContent.selectRange(noteContentSelection.getStart(),noteContentSelection.getEnd());
-        if (0!=tagsSelection.getEnd())
-            tags.selectRange(tagsSelection.getStart(),tagsSelection.getEnd());
-
+        updatTagList();
     }
 
     /**
@@ -163,9 +159,9 @@ public class OverviewCtrl {
                     try {
                         title.setText(note.getNoteTitle());
                         noteContent.setText(note.getNoteText());
-                        tags.setText(TagUtils.listToTags(note.getTags()));
                         updateHtml();
                         currentNote = note;
+                        updatTagList();
                     }
                     catch (NullPointerException _) {}
                 }
@@ -228,12 +224,9 @@ public class OverviewCtrl {
         currentNote = new Note("Untitled","");
         noteContent.setText("");
         title.setText("Untitled");
-        String t = tags.getText();
-        tags.setText("#");
         save();
         clearSearchBar();
         loadNotes();
-        tags.setText(t);
         notesList.getSelectionModel().select(currentNote);
 
     }
@@ -276,13 +269,6 @@ public class OverviewCtrl {
     }
 
     /**
-     * Sets the last clicked input to tag
-     */
-    public void tagClickListener() {
-        setLastClickedInput(tags);
-    }
-
-    /**
      * Setter for the most recently set textfield/area
      * @param inputControl the textfield that was accessed.
      */
@@ -301,7 +287,7 @@ public class OverviewCtrl {
         if (currentNote == null) return;
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
-        currentNote.setTags(TagUtils.tagsToList(tags.getText()));
+        currentNote.setTags(TagUtils.findTags(noteContent.getText()));
         if (currentNote.getNoteTitle().isBlank()) {
             currentNote.setNoteTitle("Untitled");
             title.setText("Untitled"); //Make title appear as Untitled
@@ -345,8 +331,12 @@ public class OverviewCtrl {
      * Clears any text in searchBar upon call.
      */
     public void clearSearchBar() {
+        for (int i =0; i < tagsBox.getItems().size();i++){
+            tagsBox.getItems().get(i).setSelected(false);
+        }
         searchBar.clear();
         loadNotes();
+        updatTagList();
     }
 
 
@@ -356,7 +346,29 @@ public class OverviewCtrl {
     public void searchSetup() {
         items = FXCollections.observableList(searchNotes(server.getNotes(),
                 searchBar.getText(), searchConfigBox.getValue()));
+        items = tagFilter(items);
         notesList.setItems(items);
+    }
+
+    private ObservableList<Note> tagFilter(ObservableList<Note> items) {
+        ArrayList<String> filters = new ArrayList<String>();
+        ArrayList<CheckBox> tags = new ArrayList<CheckBox>(tagsBox.getItems());
+        for (int i = 0; i < tags.size(); i++) {
+            if (tags.get(i).isSelected()) {
+                filters.add(tags.get(i).getText());
+            }
+        }
+        ArrayList<Note> arr = new ArrayList<Note>(items);
+        for (int i = 0; i < arr.size(); i++) {
+            for (int j = 0; j < filters.size(); j++) {
+                if (!arr.get(i).getTags().contains(filters.get(j))) {
+                    arr.remove(i);
+                    i--;
+                }
+                break;
+            }
+        }
+        return FXCollections.observableList(arr);
     }
 
     /**
@@ -686,4 +698,23 @@ public class OverviewCtrl {
     }
 
 
+    public void  updatTagList(){
+        ArrayList<CheckBox> currentItems = new ArrayList<CheckBox>(tagsBox.getItems());
+        List<String> tags = TagUtils.findTags(noteContent.getText());
+        //TODO find tags outside this note
+        boolean UpdateNeeded = currentItems.size()!=tags.size();
+        if (!UpdateNeeded) {
+            for (int i = 0; i < currentItems.size(); i++) {
+                if (!currentItems.get(i).getText().equals(tags.get(i))) {
+                    UpdateNeeded = true;
+                }
+            }
+        }
+        if (UpdateNeeded) {
+            tagsBox.getItems().clear();
+            for (int i = 0; i < tags.size(); i++) {
+                tagsBox.getItems().add(new CheckBox(tags.get(i)));
+            }
+        }
+    }
 }
