@@ -1,7 +1,10 @@
 package client.scenes;
 
+import client.ClientCollection;
+import client.Config;
 import client.MyFXML;
 import client.MyModule;
+import client.utils.ConfigUtils;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import commons.Collection;
@@ -39,6 +42,7 @@ public class CollectionsCtrl {
 
     private ServerUtils server;
     private MainCtrl main;
+    private OverviewCtrl overviewCtrl;
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
@@ -64,6 +68,14 @@ public class CollectionsCtrl {
 
 
     public void saveCollection() {
+        Config config = ConfigUtils.readConfig();
+        config.addCollection(new ClientCollection(
+                titleTxt.getText(),
+                serverTxt.getText(),
+                collectionTxt.getText(),
+                false   // the collection just added will be not default
+        ));
+        ConfigUtils.writeConfig(config);
         this.setInitialValues();
     }
 
