@@ -1,7 +1,6 @@
 package client.scenes;
 
 import client.utils.ServerUtils;
-import javafx.event.EventHandler;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;
@@ -88,21 +87,18 @@ public class MainCtrl {
      * - Ctrl + Shift + C -> open edit collections window
      */
     public void setupShortcuts() {
-        overviewScene.addEventFilter(KeyEvent.KEY_PRESSED, new EventHandler<KeyEvent>() {
-            @Override
-            public void handle(KeyEvent keyEvent) {
-                searchShortcut(keyEvent);
-                newNoteShortcut(keyEvent);
-                nextNoteShortcut(keyEvent);
-                prevNoteShortcut(keyEvent);
-                deleteNoteShortcut(keyEvent);
-                refreshShortcut(keyEvent);
-                saveShortcut(keyEvent);
-                editCollectionsShortcut(keyEvent);
-                // TODO switch to next/previous available collection:
-                // - Ctrl + Shift + L -> switch to next available collection
-                // - Ctrl + Shift + K -> switch to the previous available collection
-            }
+        overviewScene.addEventFilter(KeyEvent.KEY_PRESSED, keyEvent -> {
+            searchShortcut(keyEvent);
+            newNoteShortcut(keyEvent);
+            nextNoteShortcut(keyEvent);
+            prevNoteShortcut(keyEvent);
+            deleteNoteShortcut(keyEvent);
+            refreshShortcut(keyEvent);
+            saveShortcut(keyEvent);
+            editCollectionsShortcut(keyEvent);
+            // TODO switch to next/previous available collection:
+            // - Ctrl + Shift + L -> switch to next available collection
+            // - Ctrl + Shift + K -> switch to the previous available collection
         });
     }
 
