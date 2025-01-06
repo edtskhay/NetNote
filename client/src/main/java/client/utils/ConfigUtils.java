@@ -25,14 +25,16 @@ public class ConfigUtils {
         if(FileUtils.isRegularFile(configFile)){
             try {
                 String configJson = FileUtils.readFileToString(configFile, StandardCharsets.UTF_8);
-                config = OM.readValue(configJson, Config.class);
-                // This is more of a proof of concept, // TODO actual interaction with collections when the rest of the interface is ready
-                if(!config.properDefault()) {
-                    config.extremeDefaultMeasure();
-                    System.out.println("Default collection delegated improperly; " +
-                            "forced first collection as default");
+                if (!configJson.isEmpty()) {
+                    config = OM.readValue(configJson, Config.class);
+                    // This is more of a proof of concept, // TODO actual interaction with collections when the rest of the interface is ready
+                    if (!config.properDefault()) {
+                        config.extremeDefaultMeasure();
+                        System.out.println("Default collection delegated improperly; " +
+                                "forced first collection as default");
+                    }
                 }
-
+                else config = Config.create();
             }
             catch(DatabindException e){
                 throw new ClassCastException("The contents of the config file do not match " +
