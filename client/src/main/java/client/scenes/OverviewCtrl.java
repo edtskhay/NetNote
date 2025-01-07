@@ -185,14 +185,21 @@ public class OverviewCtrl {
      * Selects the next note in the list (if any).
      */
     public void goToNextNote() {
-        notesList.getSelectionModel().selectNext();
+        int index = notesList.getSelectionModel().getSelectedIndex();
+        int lastIndex = notesList.getItems().indexOf(notesList.getItems().getLast());
+        if (index != lastIndex) {
+            notesList.getSelectionModel().selectNext();
+        }
     }
 
     /**
      * Selects the previous note in the list (if any).
      */
     public void goToPreviousNote() {
-        notesList.getSelectionModel().selectPrevious();
+        int index = notesList.getSelectionModel().getSelectedIndex();
+        if (index != 0) {
+            notesList.getSelectionModel().selectPrevious();
+        }
     }
 
     /**
