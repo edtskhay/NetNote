@@ -213,6 +213,27 @@ public class OverviewCtrl {
     }
 
     /**
+     * Selects the next note in the list (if any).
+     */
+    public void goToNextNote() {
+        int index = notesList.getSelectionModel().getSelectedIndex();
+        int lastIndex = notesList.getItems().indexOf(notesList.getItems().getLast());
+        if (index != lastIndex) {
+            notesList.getSelectionModel().selectNext();
+        }
+    }
+
+    /**
+     * Selects the previous note in the list (if any).
+     */
+    public void goToPreviousNote() {
+        int index = notesList.getSelectionModel().getSelectedIndex();
+        if (index != 0) {
+            notesList.getSelectionModel().selectPrevious();
+        }
+    }
+
+    /**
      * When add button is clicked,
      * create a new note, with default "Untitled" title.
      * We'll figure out how to rename later.
@@ -306,14 +327,21 @@ public class OverviewCtrl {
      * Deletes currently selected note.
      */
     public void delete() {
-        server.deletNoteByIdx(currentNote.getNoteId());
-        currentNote = null;
-        noteContent.setText("");
-        title.setText("");
-        save();
-        clearSearchBar();
-        loadNotes();
-        notesList.getSelectionModel().select(currentNote);
+        if (currentNote != null) {
+            server.deletNoteByIdx(currentNote.getNoteId());
+            currentNote = null;
+            noteContent.setText("");
+            title.setText("");
+            save();
+            clearSearchBar();
+            loadNotes();
+            notesList.getSelectionModel().select(currentNote);
+        } else {
+            Alert alert = new Alert(Alert.AlertType.WARNING,
+                    "A note must be selected in order to delete.");
+            alert.showAndWait()
+                    .filter(response -> response == ButtonType.OK);
+        }
     }
 
     /**
@@ -412,6 +440,13 @@ public class OverviewCtrl {
                 .addListener((observable, oldValue, newValue) -> {
                     System.out.println("searchBar changed from " + oldValue + " to " + newValue);
                 });
+    }
+
+    /**
+     * Sets input focus to the search bar.
+     */
+    public void focusOnSearch() {
+        searchBar.requestFocus();
     }
 
     public void uploadFile() {
