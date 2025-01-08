@@ -20,4 +20,9 @@ public record ClientCollection(String name, String primaryURL, String secondaryU
     public ClientCollection partialCopy(boolean isDefault) {
         return new ClientCollection(name, primaryURL, secondaryURL, isDefault);
     }
+
+    @Override
+    public String toString() {
+        return name;
+    }
 }
