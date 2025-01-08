@@ -5,7 +5,7 @@
 | Location :   | DW PC1 Cubicle 11                                                                        |
 | Chair        | Anna                                                                                     |
 | Minute Taker | Alessia                                                                                  |
-| Attendees :  | Alessia Diks, Anna Savchyna, Edward Tskhay, Mike Fedder, Yaraslau Seriaha, Nir Menachemi |
+| Attendees :  | Alessia Diks, Anna Savchyna, Edward Tskhay, Mike Fedder, Yaraslau Seriaha |
 
 Agenda Items :
 
