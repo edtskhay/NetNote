@@ -15,8 +15,7 @@ public class Collection {
     private final String secondaryURL;
     @OneToMany
     private List<Note> notes;
-    @ElementCollection
-    private List<String> tags;
+
 
     /**
      * Empty collection constructor; do not use
@@ -33,7 +32,6 @@ public class Collection {
     public Collection(String secondaryURL) {
         this.secondaryURL = secondaryURL;
         this.notes = new ArrayList<>();
-        this.tags = new ArrayList<>();
     }
 
     /**
@@ -85,21 +83,5 @@ public class Collection {
         else {
             this.addNote(note);
         }
-    }
-
-    /**
-     * standart get
-     * @return the list of tags
-     */
-    public List<String> getTags() {
-        return tags;
-    }
-
-    /**
-     * standart set
-     * @param tags list of tags to store
-     */
-    public void setTags(List<String> tags) {
-        this.tags=tags;
     }
 }
