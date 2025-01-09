@@ -102,36 +102,6 @@ public class CollectionController {
         }
     }
 
-    /**
-     * given a name of collection it will return a list of all it's tags
-     * @param name the name of the collaction
-     * @return the tags that exist in the collection
-     */
-    public List<String> getTagsFromCollection(String name){
-        return getCollection(name).getTags();
-    }
-
-    /**
-     * this method cheak the tags in every single note
-     * it makes sure all the tags are stored once in the collaction's list
-     * @param noteName
-     */
-    @PostMapping("/update/{name}")
-    public void updateCollectionTags(@PathVariable("name") String noteName){
-        Collection collection = null;// getCollectionByNote(noteName);
-        List<Note> notes = collection.getNotes();
-        List<String> tags = new ArrayList<String>();
-        for (int i = 0; i < notes.size(); i++) {
-            for (int j = 0; j < notes.get(i).getTags().size(); j++) {
-                if (!tags.contains(notes.get(i).getTags().get(j))) {
-                    tags.add(notes.get(i).getTags().get(j));
-                }
-            }
-        }
-        collection.setTags(tags);
-        collectionService.saveCollection(collection);
-    }
-
 
     /**
      * Method for creating a collection
