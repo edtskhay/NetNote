@@ -1,9 +1,6 @@
 package commons;
 
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,8 +9,11 @@ import java.util.List;
 public class Collection {
 
     @Id
-    private final String secondaryURL;
-    @OneToMany
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long collectionId;
+    @Column(unique = true)
+    private String name;
+    @OneToMany(mappedBy = "collection")
     private List<Note> notes;
     @ElementCollection
     private List<String> tags;
@@ -28,10 +28,10 @@ public class Collection {
     /**
      * Collection constructor; name must be unique per server
      *
-     * @param secondaryURL Serverside collection name
+     * @param name Collection name
      */
-    public Collection(String secondaryURL) {
-        this.secondaryURL = secondaryURL;
+    public Collection(String name) {
+        this.name = name;
         this.notes = new ArrayList<>();
         this.tags = new ArrayList<>();
     }
@@ -41,8 +41,8 @@ public class Collection {
      *
      * @return The URL
      */
-    public String getURL() {
-        return this.secondaryURL;
+    public String getName() {
+        return this.name;
     }
 
     /**

@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 @RestController
-@RequestMapping("collections")
+@RequestMapping("api/collections")
 public class CollectionController {
 
     private final CollectionService collectionService;
@@ -42,6 +42,16 @@ public class CollectionController {
     public CollectionController(CollectionService collectionService) {
         this.collectionService = collectionService;
     }
+
+    /**
+     * Returns all collections in the database, intended for debugging
+     * @return All collections stored
+     */
+    @GetMapping(path = { "", "/" })
+    public List<Collection> getAll() {
+        return collectionService.getAll();
+    }
+
 
     /**
      * Method for checking the current collection status in a user-readable format
@@ -143,7 +153,7 @@ public class CollectionController {
     @PostMapping("/create/{name}")
     public Collection createCollection(@PathVariable("name") String name) {
         if (!collectionService.exists(name)) {
-            var collection = new Collection(name);
+            Collection collection = new Collection(name);
             collectionService.saveCollection(collection);
             return collection;
         }
@@ -158,6 +168,7 @@ public class CollectionController {
      *
      * @param name The name of the collection
      */
+    @DeleteMapping("/{name}")
     public void deleteCollection(@PathVariable("name") String name) {
         try {
             collectionService.deleteByName(name);

@@ -13,6 +13,9 @@ public class Note {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long noteId;
+    @ManyToOne
+    @JoinColumn(name="COLLECTION_ID")
+    private Collection collection;
     @Column(unique = true)
     private String noteTitle;
     private String noteText;
@@ -59,6 +62,14 @@ public class Note {
 
     public void setNoteId(Long noteId) {
         this.noteId = noteId;
+    }
+
+    public void setCollection(Collection collection){
+        this.collection = collection;
+    }
+
+    public Collection getCollection(){
+        return this.collection;
     }
 
     /**

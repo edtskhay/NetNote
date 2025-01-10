@@ -4,6 +4,7 @@ import commons.Collection;
 import org.springframework.stereotype.Service;
 import server.database.CollectionRepository;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 
 @Service
@@ -28,7 +29,11 @@ public class CollectionService {
      * @throws NoSuchElementException Otherwise
      */
     public Collection getByName(String collectionName) throws NoSuchElementException {
-        return collectionRepository.findById(collectionName).orElseThrow();
+        return collectionRepository.findCollectionByName(collectionName).orElseThrow();
+    }
+
+    public Collection getByID(Long collectionID) {
+        return collectionRepository.findCollectionByCollectionId(collectionID).orElseThrow();
     }
 
     /**
@@ -58,4 +63,14 @@ public class CollectionService {
     public void saveCollection(Collection collection) {
         collectionRepository.save(collection);
     }
+
+    /**
+     * Returns all collections stored
+     *
+     * @return All collections in the database
+     */
+    public List<Collection> getAll() {
+        return collectionRepository.findAll();
+    }
+
 }

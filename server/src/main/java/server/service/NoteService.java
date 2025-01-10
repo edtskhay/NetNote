@@ -1,5 +1,6 @@
 package server.service;
 
+import commons.Collection;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import commons.Note;
@@ -13,7 +14,6 @@ import java.util.NoSuchElementException;
 @Service
 public class NoteService {
 
-
     @Autowired
     NoteRepository noteRepo;
 
@@ -25,11 +25,11 @@ public class NoteService {
         return noteRepo.findById(id).orElseThrow();
     }
 
-    public Note addNote(Note note){
-        if ( note.getNoteId()!=null&&
-                noteRepo.findById(note.getNoteId()).isPresent()&&
+    public Note addNote(Note note) {
+        if (note.getNoteId() != null &&
+                noteRepo.findById(note.getNoteId()).isPresent() &&
                 (!note.getNoteTitle().equals(
-                noteRepo.findById(note.getNoteId()).get().getNoteTitle()))) {
+                        noteRepo.findById(note.getNoteId()).get().getNoteTitle()))) {
             String newTitle = note.getNoteTitle();
             String oldTitle = noteRepo.findById(note.getNoteId()).get().getNoteTitle();
             noteRepo.save(note);
@@ -37,18 +37,19 @@ public class NoteService {
             ArrayList<Note> notes = new ArrayList<>(noteRepo.findAll());
             for (int i = 0; i < notes.size(); i++) {
                 noteRepo.save(LinkUtils.findReplace(notes.get(i),
-                        "[["+oldTitle+"]]",
-                        "[["+newTitle+"]]"));
+                        "[[" + oldTitle + "]]",
+                        "[[" + newTitle + "]]"));
             }
 
-            }
-        else {
+        } else {
             noteRepo.save(note);
         }
         return noteRepo.getById(note.getNoteId());
     }
 
-    public void deleteById(Long id) { noteRepo.deleteById(id); }
+    public void deleteById(Long id) {
+        noteRepo.deleteById(id);
+    }
 
     public void updateNote(Note note) {
         noteRepo.save(note);
@@ -56,11 +57,18 @@ public class NoteService {
 
     /**
      * get a note by it's name
+     *
      * @param name name of the note
      * @return note with that name if there is one
      * @throws NoSuchElementException if there is no note with that name
      */
-    public  Note getByName(String name) throws NoSuchElementException {
+    public Note getByName(String name) throws NoSuchElementException {
         return noteRepo.findByNoteTitle(name).orElseThrow();
+    }
+
+    public void transferNote(Long id, Collection collection) {
+        Note note = noteRepo.getNoteByNoteId(id).orElseThrow();
+        note.setCollection(collection);
+        noteRepo.save(note);
     }
 }
