@@ -17,6 +17,7 @@ import javafx.stage.FileChooser;
 import org.apache.commons.io.FileUtils;
 import com.google.inject.Injector;
 import commons.Note;
+import commons.Collection;
 import jakarta.inject.Inject;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -120,6 +121,9 @@ public class OverviewCtrl {
         setupLanguageSelect();
         collectionsSelectListener();
 
+        if (server.getCollections().isEmpty()){
+            createDefaultCollection(); // TODO implement separation between client-side and server-side collection names
+        }
         if (server.getNotes().isEmpty()) {
             addNote(); //if the server is empty and client opens, make a default note.
         } else {
@@ -310,7 +314,7 @@ public class OverviewCtrl {
             currentNote.setNoteTitle("Untitled");
             title.setText("Untitled"); //Make title appear as Untitled
         }
-        currentNote = server.addNote(currentNote); //Now method targets currentNote
+        currentNote = server.addNote(currentNote, "default"); //Now method targets currentNote
         updateHtml();
         loadNotes();
         searchSetup();
@@ -570,6 +574,14 @@ public class OverviewCtrl {
         } catch (NullPointerException e) {
             // Thrown when Overview window is reloaded after closing Collections window.
         }
+    }
+
+    /**
+     * Creates the default collection and posts it to the server
+     */
+    public void createDefaultCollection(){
+        Collection defaultCollection = new Collection("default");
+        server.addCollection(defaultCollection);
     }
 
     /**
