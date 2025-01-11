@@ -17,14 +17,11 @@ public class Collection {
     private List<Note> notes;
     @ElementCollection
     private List<String> tags;
-    private boolean isDefault;
 
     /**
      * Empty collection constructor; do not use
      */
-    public Collection() {
-        throw new IllegalArgumentException();
-    }
+    public Collection() {}
 
     /**
      * Collection constructor; name must be unique per server

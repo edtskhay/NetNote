@@ -147,13 +147,12 @@ public class CollectionController {
      * Method for creating a collection
      * Be careful: not safe! Check the name before passing it
      *
-     * @param name The name of the collection
+     * @param collection The collection to be added
      * @return The collection object
      */
-    @PostMapping("/create/{name}")
-    public Collection createCollection(@PathVariable("name") String name) {
-        if (!collectionService.exists(name)) {
-            Collection collection = new Collection(name);
+    @PostMapping("/add")
+    public Collection addCollection(@RequestBody Collection collection) {
+        if (!collectionService.exists(collection.getName())) {
             collectionService.saveCollection(collection);
             return collection;
         }

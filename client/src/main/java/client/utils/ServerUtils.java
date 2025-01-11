@@ -25,6 +25,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 
+import commons.Collection;
 import commons.Note;
 import org.glassfish.jersey.client.ClientConfig;
 
@@ -53,6 +54,21 @@ public class ServerUtils {
                 .request(APPLICATION_JSON) //
                 .get(new GenericType<List<Note>>() {
                 });
+    }
+
+    public List<Collection> getCollections() {
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/collections")
+                .request(APPLICATION_JSON)
+                .get(new GenericType<List<Collection>>(){
+                });
+    }
+
+    public void addCollection(Collection collection){
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/collections/add")
+                .request(APPLICATION_JSON)
+                .post(Entity.entity(collection, APPLICATION_JSON), Collection.class);
     }
 
     /**

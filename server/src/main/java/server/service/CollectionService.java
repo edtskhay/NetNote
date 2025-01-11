@@ -73,8 +73,4 @@ public class CollectionService {
         return collectionRepository.findAll();
     }
 
-    public Collection getDefault() {
-        return collectionRepository.findCollectionByDefault(true).orElseThrow();
-    }
-
 }

@@ -33,18 +33,6 @@ public class NoteController {
         catch (NoSuchElementException _) { return new Note(); }
     }
 
-    @PostMapping
-    public Note addNote(@RequestBody Note note) {
-        Collection defaultCollection = collectionService.getDefault();
-        try {
-            return noteService.addNote(note, defaultCollection);
-        }
-        catch (Exception e) {
-            note.nextTitleNumber();
-            return addNote(note);
-        }
-    }
-
     @PostMapping("/{collectionName}")
     public Note addNote(@RequestBody Note note, @PathVariable String collectionName) {
         Collection collection = collectionService.getByName(collectionName);
@@ -52,7 +40,6 @@ public class NoteController {
             return noteService.addNote(note, collection);
         }
         catch (Exception e) {
-            System.out.println(e.getMessage());
             note.nextTitleNumber();
             return addNote(note, collectionName);
         }
