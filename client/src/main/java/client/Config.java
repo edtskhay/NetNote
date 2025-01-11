@@ -9,18 +9,25 @@ import java.util.Objects;
 
 public class Config {
 
-    private List<ClientCollection> collections;
+    private List<Collection> collections;
     private Locale locale;
+    private int defaultCollection;
+
     public Config() {}
 
     public static Config create(){
         Config c = new Config();
         c.collections = new ArrayList<>();
         c.locale = new Locale("en", "US");
+        c.defaultCollection = 0;
         return c;
     }
 
-    public List<ClientCollection> getCollections() {
+    public Collection getDefaultCollection() {
+        return collections.get(defaultCollection);
+    }
+
+    public List<Collection> getCollections() {
         return collections;
     }
 
@@ -34,34 +41,35 @@ public class Config {
 
 
 
-    public void setCollections(List<ClientCollection> collections) {
+    public void setCollections(List<Collection> collections) {
         this.collections = collections;
     }
 
-    public void addCollection(ClientCollection collection) {
+    public void addCollection(Collection collection) {
         this.collections.add(collection);
     }
 
-    public boolean hasCollection(ClientCollection someCollection){
-        for (ClientCollection collection: collections)
+    public boolean hasCollection(Collection someCollection){
+        for (Collection collection: collections)
             if (collection.equals(someCollection))
                 return true;
         return false;
     }
 
-    public ClientCollection returnCollectionByURL(String someURL) {
-        for (ClientCollection collection : collections) {
-            if (collection.fullURL().equals(someURL)) {
+    public Collection returnCollectionByURL(String someURL) {
+        for (Collection collection : collections) {
+            if (collection.getName().equals(someURL)) {
                 return collection;
             }
         }
         throw new IllegalArgumentException();
     }
 
-    public boolean hasCollectionByURL(String someURL){
-        for (String url: collections.stream().map(ClientCollection::fullURL).toList())
-            if (url.equals(someURL))
+    public boolean hasCollectionByName(String name){
+        for (int i = 0; i < getCollections().size(); i++) {
+            if (collections.get(i).getName().equals(name))
                 return true;
+        }
         return false;
     }
 
@@ -69,11 +77,11 @@ public class Config {
      * Deletes a collection by its URL,
      * throws an IllegalArgumentException if no such collection is found
      *
-     * @param someURL The URL of the collection to be deleted
+     * @param name The URL of the collection to be deleted
      */
-    public void deleteCollectionByURL(String someURL) {
-        for (ClientCollection collection : collections) {
-            if (collection.fullURL().equals(someURL)){
+    public void deleteCollectionByName(String name) {
+        for (Collection collection : collections) {
+            if (collection.getName().equals(name)){
                 collections.remove(collection);
                 return;
             }
@@ -87,8 +95,8 @@ public class Config {
      *
      * @param someCollection The collection to be deleted
      */
-    public void deleteCollection(ClientCollection someCollection){
-        for (ClientCollection collection: collections){
+    public void deleteCollection(Collection someCollection){
+        for (Collection collection: collections){
             if (collection.equals(someCollection)){
                 collections.remove(collection);
                 return;
@@ -119,24 +127,5 @@ public class Config {
         }
         res += " ]";
         return res;
-    }
-
-    /**
-     * This is a thing for making the first available collection the default one;
-     * I intended this for when we have more/less than 1 default collection,
-     * but ideally should never be called
-     */
-    public void extremeDefaultMeasure() {
-        if (collections.isEmpty()) {
-            return;
-        }
-        List<ClientCollection> newCollections = new ArrayList<>();
-
-        ClientCollection first = collections.getFirst();
-        newCollections.add(first.partialCopy(true));
-        for (int i = 1; i < collections.size(); i++) {
-            newCollections.add(collections.get(i).partialCopy(false));
-        }
-        collections = newCollections;
     }
 }
