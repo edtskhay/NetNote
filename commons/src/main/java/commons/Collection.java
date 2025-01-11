@@ -70,14 +70,6 @@ public class Collection {
         this.notes.remove(note);
     }
 
-    public boolean isDefault(){
-        return isDefault;
-    }
-
-    public void setDefault(boolean isDefault){
-        this.isDefault = isDefault;
-    }
-
     /**
      * If the collection has the note, it gets removed;
      * otherwise, the note id added to the collection
