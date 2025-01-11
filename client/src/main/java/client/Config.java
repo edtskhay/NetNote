@@ -11,8 +11,6 @@ public class Config {
 
     private List<ClientCollection> collections;
     private Locale locale;
-    private int defaultCollectionNumber = 0;
-
     public Config() {}
 
     public static Config create(){
@@ -33,57 +31,8 @@ public class Config {
         return locale;
     }
 
-    /**
-     * Checks if the default collection is configured properly
-     * @return True iff there exists one default collection
-     */
-    public boolean properDefault() {
-        int defaults = 0;
-        for (ClientCollection collection : collections) {
-            if (collection.defaultCollection()) {
-                defaultCollectionNumber = collections.indexOf(collection);
-                defaults++;
-                if (defaults > 1) {
-                    return false;
-                }
-            }
-        }
-        if (defaults == 0) {
-            return false;
-        }
-        return true;
-    }
 
-    /**
-     * Getter for the default collection
-     * @return The collection marked as default
-     */
-    public ClientCollection returnDefaultCollection() {
-        ClientCollection defaultCollection = collections.get(defaultCollectionNumber);
-        if (defaultCollection.defaultCollection()) {
-            return defaultCollection;
-        }
-        else {
-            if (properDefault()) {
-                return collections.get(defaultCollectionNumber);
-            }
-            else {
-                throw new IndexOutOfBoundsException("Duplicate defaults");
-            }
-        }
-    }
 
-    public void setDefaultCollectionByURL(String someURL) {
-        if (this.hasCollectionByURL(someURL)) {
-            ArrayList<ClientCollection> collections1 = new ArrayList<>(collections);
-            ClientCollection newDefault = returnCollectionByURL(someURL);
-            collections1.set(defaultCollectionNumber, collections.get(defaultCollectionNumber).partialCopy(false));
-            defaultCollectionNumber = collections.indexOf(newDefault);
-            collections1.set(defaultCollectionNumber, newDefault.partialCopy(true));
-            collections = collections1;
-        }
-        else throw new IllegalArgumentException();
-    }
 
     public void setCollections(List<ClientCollection> collections) {
         this.collections = collections;
