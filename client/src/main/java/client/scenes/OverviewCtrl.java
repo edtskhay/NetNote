@@ -79,6 +79,7 @@ public class OverviewCtrl {
     private Note currentNote; // Attribute to keep track of the currently selected note.
 
     private Config config;
+    private Collection defaultCollection;
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
@@ -241,6 +242,7 @@ public class OverviewCtrl {
      */
     public void addNote() {
         currentNote = new Note("Untitled","");
+        currentNote.setCollection(defaultCollection);
         noteContent.setText("");
         title.setText("Untitled");
         save();
@@ -311,7 +313,7 @@ public class OverviewCtrl {
             currentNote.setNoteTitle("Untitled");
             title.setText("Untitled"); //Make title appear as Untitled
         }
-        currentNote = server.addNote(currentNote, "default"); //Now method targets currentNote
+        currentNote = server.addNote(currentNote); //Now method targets currentNote
         updateHtml();
         loadNotes();
         searchSetup();
@@ -321,7 +323,7 @@ public class OverviewCtrl {
         }
 
         textSelectSetter(lastClickedText);
-
+        ConfigUtils.writeConfig(config);
     }
 
     /**
@@ -577,7 +579,7 @@ public class OverviewCtrl {
      * Creates the default collection and posts it to the server
      */
     public void createDefaultCollection(){
-        Collection defaultCollection = new Collection("default");
+        defaultCollection = new Collection("default");
         server.addCollection(defaultCollection);
     }
 

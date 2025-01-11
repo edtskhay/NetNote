@@ -13,7 +13,12 @@ public class Config {
     private Locale locale;
     private int defaultCollection;
 
-    public Config() {}
+    public Config() {
+        defaultCollection = 0;
+        collections = new ArrayList<Collection>();
+        collections.add(new Collection("default"));
+        locale = new Locale("en", "US");
+    }
 
     public static Config create(){
         Config c = new Config();
@@ -23,7 +28,10 @@ public class Config {
         return c;
     }
 
-    public Collection getDefaultCollection() {
+    public int getDefaultCollection() {
+        return defaultCollection;
+    }
+    public Collection getDefaultCollectionASColection() {
         return collections.get(defaultCollection);
     }
 

@@ -75,12 +75,11 @@ public class ServerUtils {
      * this method reccives a note and post it to the server
      *
      * @param note the note to save
-     * @param collectionName The name of the collection to add the note to
      * @return the note being saved
      */
-    public Note addNote(Note note, String collectionName) {
+    public Note addNote(Note note) {
         return ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/notes/add/" + collectionName) //
+                .target(SERVER).path("api/notes/add/" + note.getCollection().getName()) //
                 .request(APPLICATION_JSON) //
                 .post(Entity.entity(note, APPLICATION_JSON), Note.class);
     }

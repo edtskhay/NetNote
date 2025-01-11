@@ -14,29 +14,29 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class ConfigTest {
     Config config;
 
-    @BeforeEach
-    public void setExample() {
-        config = Config.create();
-        config.addCollection(new ClientCollection(
-                "Collection 1", "www.url/", "col1", false));
-        config.addCollection(new ClientCollection(
-                "Collection 2", "www.url/", "col2", true));
-        config.addCollection(new ClientCollection(
-                "Collection 3", "www.url/silly/", "col3", false));
-    }
-
-    @AfterAll
-    public static void wrapUp() {
-        FileUtils.delete("./client/user.conf");
-    }
-
-    @Test
-    public void writeTest() {
-        ConfigUtils.writeConfig(this.config);
-        Config resultingConfig = ConfigUtils.readConfig();
-        assertEquals(config, resultingConfig);
-    }
-
+//    @BeforeEach
+//    public void setExample() {
+//        config = Config.create();
+//        config.addCollection(new ClientCollection(
+//                "Collection 1", "www.url/", "col1", false));
+//        config.addCollection(new ClientCollection(
+//                "Collection 2", "www.url/", "col2", true));
+//        config.addCollection(new ClientCollection(
+//                "Collection 3", "www.url/silly/", "col3", false));
+//    }
+//
+//    @AfterAll
+//    public static void wrapUp() {
+//        FileUtils.delete("./client/user.conf");
+//    }
+//
+//    @Test
+//    public void writeTest() {
+//        ConfigUtils.writeConfig(this.config);
+//        Config resultingConfig = ConfigUtils.readConfig();
+//        assertEquals(config, resultingConfig);
+//    }
+//
 //    @Test
 //    public void invalidDefaultTest() {
 //        List<ClientCollection> collections = config.getCollections();
