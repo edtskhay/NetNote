@@ -53,7 +53,7 @@ public class DebounceAutosave implements Runnable {
         debounceTimer.schedule(new TimerTask(){
             @Override
             public void run() {
-                if(noteHolder.verifyTitleSave()){
+                if(noteHolder.verifyTitleSave()  && !noteHolder.getTitleEditing()){
                     Platform.runLater(noteHolder::save);
                 }
             }

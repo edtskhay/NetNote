@@ -91,6 +91,8 @@ public class OverviewCtrl {
     private int highlightStart;
     private int highlightEnd;
 
+    private boolean titleEditing;
+
     /**
      * Constructor for OverviewCtrl:
      * Injects dependency w/ Primary stage
@@ -111,11 +113,13 @@ public class OverviewCtrl {
      * Sets up any necessary listeners or other configurations.
      */
     public void setup() {
+        this.titleEditing = false;
         config = readConfig();
         loadNotes();
         showNoteListener();
         searchBarListener();
         setupSearchConfig();
+        titleListener();
         searchConfigBoxListener();
         setupCollectionsSelect();
         setupLanguageSelect();
@@ -150,6 +154,8 @@ public class OverviewCtrl {
         updatTagList();
     }
 
+
+
     /**
      * Adds listener to ListView to show the info of the currently
      * selected note.
@@ -167,6 +173,32 @@ public class OverviewCtrl {
                     catch (NullPointerException _) {}
                 }
         );
+    }
+
+    public void titleListener(){
+        title.focusedProperty().addListener((observable, oldValue, newValue) -> {
+            if(!newValue){
+                if (title.getText().isEmpty()) {
+
+                    reportEmptyTitle();
+                    title.requestFocus();
+                } else {
+                    titleEditing = newValue;
+                    save();
+                }
+            }else{
+                titleEditing = newValue;
+
+            }
+        }
+        );
+    }
+
+    public void reportEmptyTitle(){
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Input Error");
+        alert.setHeaderText("Title field cannot be left empty.");
+        alert.showAndWait();
     }
 
 
@@ -249,7 +281,8 @@ public class OverviewCtrl {
         save();
         clearSearchBar();
         loadNotes();
-        notesList.getSelectionModel().select(currentNote);
+        notesList.requestFocus();
+        notesList.getSelectionModel().selectLast();
 
     }
 
@@ -304,6 +337,7 @@ public class OverviewCtrl {
      * Saves the current note to the server.
      */
     public void save() {
+
         textSelectSaver(lastClickedText);
 
         if (currentNote == null) return;
@@ -332,14 +366,36 @@ public class OverviewCtrl {
      */
     public void delete() {
         if (currentNote != null) {
-            server.deletNoteByIdx(currentNote.getNoteId());
-            currentNote = null;
-            noteContent.setText("");
-            title.setText("");
-            save();
-            clearSearchBar();
-            loadNotes();
-            notesList.getSelectionModel().select(currentNote);
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+            alert.setTitle("Note deletion");
+            alert.setHeaderText("You are about to delete: '" + currentNote.getNoteTitle() + "'");
+            alert.setContentText("This action is irreversible. Proceed?");
+
+            Optional<ButtonType> result = alert.showAndWait();
+
+            if(result.isPresent() && result.get() == ButtonType.OK){
+                int index = notesList.getSelectionModel().getSelectedIndex();
+                server.deletNoteByIdx(currentNote.getNoteId());
+                currentNote = null;
+                noteContent.setText("");
+                title.setText("");
+                save();
+                clearSearchBar();
+                loadNotes();
+                notesList.requestFocus();
+
+
+                System.out.println(index);
+
+                if(index > 0){
+                    notesList.getSelectionModel().select(index - 1);
+                }else{
+                    notesList.getSelectionModel().select(index);
+                }
+
+            }else{
+                notesList.getSelectionModel().select(currentNote);
+            }
         } else {
             Alert alert = new Alert(Alert.AlertType.WARNING,
                     "A note must be selected in order to delete.");
@@ -766,5 +822,9 @@ public class OverviewCtrl {
                 tagsBox.getItems().add(new CheckBox(tags.get(i)));
             }
         }
+    }
+
+    public boolean getTitleEditing(){
+        return this.titleEditing;
     }
 }
