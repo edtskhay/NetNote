@@ -17,6 +17,7 @@ public class Collection {
     private List<Note> notes;
     @ElementCollection
     private List<String> tags;
+    private boolean isDefault;
 
     /**
      * Empty collection constructor; do not use
@@ -70,6 +71,14 @@ public class Collection {
      */
     public void deleteNote(Note note) {
         this.notes.remove(note);
+    }
+
+    public boolean isDefault(){
+        return isDefault;
+    }
+
+    public void setDefault(boolean isDefault){
+        this.isDefault = isDefault;
     }
 
     /**

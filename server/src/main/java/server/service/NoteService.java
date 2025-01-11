@@ -25,7 +25,8 @@ public class NoteService {
         return noteRepo.findById(id).orElseThrow();
     }
 
-    public Note addNote(Note note) {
+    public Note addNote(Note note, Collection collection) {
+        note.setCollection(collection);
         if (note.getNoteId() != null &&
                 noteRepo.findById(note.getNoteId()).isPresent() &&
                 (!note.getNoteTitle().equals(
@@ -68,6 +69,7 @@ public class NoteService {
 
     public void transferNote(Long id, Collection collection) {
         Note note = noteRepo.getNoteByNoteId(id).orElseThrow();
+        noteRepo.deleteById(id);
         note.setCollection(collection);
         noteRepo.save(note);
     }
