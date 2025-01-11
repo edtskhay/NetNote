@@ -39,7 +39,8 @@ public class CollectionController {
     /**
      * Constructor for the Collection controller
      *
-     * @param collectionService The service for the connection with the repository (Auto-injected)
+     * @param collectionService The service for the connection with the collections repository (Auto-injected)
+     * @param noteService The service for the connection with the notes repository (Auto-injected)
      */
     public CollectionController(CollectionService collectionService, NoteService noteService) {
         this.collectionService = collectionService;

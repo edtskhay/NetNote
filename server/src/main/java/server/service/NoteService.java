@@ -74,7 +74,6 @@ public class NoteService {
      */
     public void transferNote(Long id, Collection collection) {
         Note note = noteRepo.getNoteByNoteId(id).orElseThrow();
-        noteRepo.deleteById(id);
         note.setCollection(collection);
         noteRepo.save(note);
     }
