@@ -583,7 +583,29 @@ public class OverviewCtrl {
         server.addCollection(defaultCollection);
     }
 
+    public void saveCollection(String title){
+        if (config.hasCollection(new Collection(title))) {
+            currentNote.setCollection(config.getCollectionByName(title));
+        }
+        else {
+            Collection c = new Collection(title);
+            currentNote.setCollection(c);
+            server.addCollection(c);
+            config.addCollection(c);
+        }
+    }
 
+    public void makeCollectionDefault(String title){
+        if (config.hasCollection(new Collection(title))) {
+            defaultCollection = config.getCollectionByName(title);
+        }
+        else {
+            defaultCollection = new Collection(title);
+            server.addCollection(defaultCollection);
+            config.addCollection(defaultCollection);
+        }
+        currentNote.setCollection(defaultCollection);
+    }
 
     /**
      * Returns whether the note should be saved.

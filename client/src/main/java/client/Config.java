@@ -11,10 +11,8 @@ public class Config {
 
     private List<Collection> collections;
     private Locale locale;
-    private int defaultCollection;
 
     public Config() {
-        defaultCollection = 0;
         collections = new ArrayList<Collection>();
         collections.add(new Collection("default"));
         locale = new Locale("en", "US");
@@ -24,16 +22,9 @@ public class Config {
         Config c = new Config();
         c.collections = new ArrayList<>();
         c.locale = new Locale("en", "US");
-        c.defaultCollection = 0;
         return c;
     }
 
-    public int getDefaultCollection() {
-        return defaultCollection;
-    }
-    public Collection getDefaultCollectionASColection() {
-        return collections.get(defaultCollection);
-    }
 
     public List<Collection> getCollections() {
         return collections;
@@ -62,6 +53,18 @@ public class Config {
             if (collection.equals(someCollection))
                 return true;
         return false;
+    }
+
+    /**
+     * if a collection with that name exist return it else return null
+     * @param name
+     * @return the collection with said name
+     */
+    public Collection getCollectionByName(String name){
+        for (Collection collection: collections)
+            if (collection.getName().equals(name))
+                return collection;
+        return null;
     }
 
     public Collection returnCollectionByURL(String someURL) {

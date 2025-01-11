@@ -222,5 +222,15 @@ public class MainCtrl {
         }
     }
 
+    public void saveCollection(String title){
+        overviewCtrl.saveCollection(title);
+        collectionStage.close();
+    }
+    public void makeCollectionDefault(String title){
+        overviewCtrl.makeCollectionDefault(title);
+        collectionStage.close();
+    }
+
+
     //endregion
 }
