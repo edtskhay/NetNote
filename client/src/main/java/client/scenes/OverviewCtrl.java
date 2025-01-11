@@ -122,6 +122,9 @@ public class OverviewCtrl {
         if (server.getCollections().isEmpty()){
             createDefaultCollection(); // TODO implement separation between client-side and server-side collection names
         }
+        else {
+            defaultCollection = server.getCollections().get(0);
+        }
         if (server.getNotes().isEmpty()) {
             addNote(); //if the server is empty and client opens, make a default note.
         } else {
