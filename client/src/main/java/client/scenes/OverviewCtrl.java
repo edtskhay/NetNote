@@ -314,7 +314,7 @@ public class OverviewCtrl {
             currentNote.setNoteTitle("Untitled");
             title.setText("Untitled"); //Make title appear as Untitled
         }
-        currentNote = server.addNote(currentNote); //Now method targets currentNote
+        currentNote = server.addNote(currentNote, "default"); //Now method targets currentNote
         updateHtml();
         loadNotes();
         searchSetup();
