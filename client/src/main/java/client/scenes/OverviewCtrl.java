@@ -129,6 +129,7 @@ public class OverviewCtrl {
         }
         updatTagList();
         searchSetup();
+        setDefaultSelect();
     }
 
     //region Notes
