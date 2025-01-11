@@ -67,10 +67,24 @@ public class NoteService {
         return noteRepo.findByNoteTitle(name).orElseThrow();
     }
 
+    /**
+     * Transfers the note to a specified collection
+     * @param id ID of the note to be transferred
+     * @param collection Destination collection
+     */
     public void transferNote(Long id, Collection collection) {
         Note note = noteRepo.getNoteByNoteId(id).orElseThrow();
         noteRepo.deleteById(id);
         note.setCollection(collection);
         noteRepo.save(note);
+    }
+
+    /**
+     * Returns all notes in a specified collection
+     * @param collection The collection to get the notes for
+     * @return All notes belonging to the collection
+     */
+    public List<Note> getAllNotesForCollection(Collection collection) {
+        return noteRepo.getNotesByCollection(collection);
     }
 }

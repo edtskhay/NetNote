@@ -1,6 +1,7 @@
 package server.service;
 
 import commons.Collection;
+import commons.Note;
 import org.springframework.stereotype.Service;
 import server.database.CollectionRepository;
 

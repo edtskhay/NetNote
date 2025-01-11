@@ -5,6 +5,7 @@ import commons.Note;
 import jakarta.persistence.PostUpdate;
 import org.springframework.web.bind.annotation.*;
 import server.service.CollectionService;
+import server.service.NoteService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.NoSuchElementException;
 public class CollectionController {
 
     private final CollectionService collectionService;
+    private final NoteService noteService;
 
     private enum Status {
         EXISTS("The collection exists"),
@@ -39,8 +41,9 @@ public class CollectionController {
      *
      * @param collectionService The service for the connection with the repository (Auto-injected)
      */
-    public CollectionController(CollectionService collectionService) {
+    public CollectionController(CollectionService collectionService, NoteService noteService) {
         this.collectionService = collectionService;
+        this.noteService = noteService;
     }
 
     /**
@@ -129,7 +132,7 @@ public class CollectionController {
     @PostMapping("/update/{name}")
     public void updateCollectionTags(@PathVariable("name") String noteName){
         Collection collection = null;// getCollectionByNote(noteName);
-        List<Note> notes = collection.getNotes();
+        List<Note> notes = noteService.getAllNotesForCollection(collection);
         List<String> tags = new ArrayList<String>();
         for (int i = 0; i < notes.size(); i++) {
             for (int j = 0; j < notes.get(i).getTags().size(); j++) {

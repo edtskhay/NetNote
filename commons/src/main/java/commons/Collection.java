@@ -13,8 +13,6 @@ public class Collection {
     private Long collectionId;
     @Column(unique = true)
     private String name;
-    @OneToMany(mappedBy = "collection")
-    private List<Note> notes;
     @ElementCollection
     private List<String> tags;
 
@@ -30,7 +28,6 @@ public class Collection {
      */
     public Collection(String name) {
         this.name = name;
-        this.notes = new ArrayList<>();
         this.tags = new ArrayList<>();
     }
 
@@ -41,48 +38,6 @@ public class Collection {
      */
     public String getName() {
         return this.name;
-    }
-
-    /**
-     * Getter for notes
-     *
-     * @return notes
-     */
-    public List<Note> getNotes() {
-        return notes;
-    }
-
-    /**
-     * Adds note to the collection
-     *
-     * @param note The note to be added
-     */
-    public void addNote(Note note) {
-        this.notes.add(note);
-    }
-
-    /**
-     * Deletes the note from the collection
-     *
-     * @param note The note to be deleted
-     */
-    public void deleteNote(Note note) {
-        this.notes.remove(note);
-    }
-
-    /**
-     * If the collection has the note, it gets removed;
-     * otherwise, the note id added to the collection
-     *
-     * @param note The note
-     */
-    public void moveNote(Note note) {
-        if (this.notes.contains(note)) {
-            this.deleteNote(note);
-        }
-        else {
-            this.addNote(note);
-        }
     }
 
     /**
