@@ -33,7 +33,7 @@ public class NoteController {
         catch (NoSuchElementException _) { return new Note(); }
     }
 
-    @PostMapping("/{collectionName}")
+    @PostMapping("/add/{collectionName}")
     public Note addNote(@RequestBody Note note, @PathVariable String collectionName) {
         Collection collection = collectionService.getByName(collectionName);
         try {

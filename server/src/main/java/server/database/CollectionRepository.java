@@ -13,4 +13,6 @@ public interface CollectionRepository extends JpaRepository<Collection, String> 
     void removeByNotes(List<Note> notes);
     Optional<Collection> findCollectionByCollectionId(Long id);
     Optional<Collection> findCollectionByName(String name);
+    void deleteByName(String name);
+    boolean existsByName(String name);
 }

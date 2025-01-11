@@ -43,7 +43,7 @@ public class CollectionService {
      * @return True if exists, false otherwise
      */
     public boolean exists(String collectionName) {
-        return collectionRepository.existsById(collectionName);
+        return collectionRepository.existsByName(collectionName);
     }
 
     /**
@@ -52,7 +52,7 @@ public class CollectionService {
      * @param collectionName The name of the collection
      */
     public void deleteByName(String collectionName) {
-        collectionRepository.deleteById(collectionName);
+        collectionRepository.deleteByName(collectionName);
     }
 
     /**
