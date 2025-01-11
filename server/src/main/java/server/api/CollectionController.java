@@ -5,16 +5,18 @@ import commons.Note;
 import jakarta.persistence.PostUpdate;
 import org.springframework.web.bind.annotation.*;
 import server.service.CollectionService;
+import server.service.NoteService;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
 @RestController
-@RequestMapping("collections")
+@RequestMapping("api/collections")
 public class CollectionController {
 
     private final CollectionService collectionService;
+    private final NoteService noteService;
 
     private enum Status {
         EXISTS("The collection exists"),
@@ -37,11 +39,23 @@ public class CollectionController {
     /**
      * Constructor for the Collection controller
      *
-     * @param collectionService The service for the connection with the repository (Auto-injected)
+     * @param collectionService The service for the connection with the collections repository (Auto-injected)
+     * @param noteService The service for the connection with the notes repository (Auto-injected)
      */
-    public CollectionController(CollectionService collectionService) {
+    public CollectionController(CollectionService collectionService, NoteService noteService) {
         this.collectionService = collectionService;
+        this.noteService = noteService;
     }
+
+    /**
+     * Returns all collections in the database, intended for debugging
+     * @return All collections stored
+     */
+    @GetMapping(path = { "", "/" })
+    public List<Collection> getAll() {
+        return collectionService.getAll();
+    }
+
 
     /**
      * Method for checking the current collection status in a user-readable format
@@ -119,7 +133,7 @@ public class CollectionController {
     @PostMapping("/update/{name}")
     public void updateCollectionTags(@PathVariable("name") String noteName){
         Collection collection = null;// getCollectionByNote(noteName);
-        List<Note> notes = collection.getNotes();
+        List<Note> notes = noteService.getAllNotesForCollection(collection);
         List<String> tags = new ArrayList<String>();
         for (int i = 0; i < notes.size(); i++) {
             for (int j = 0; j < notes.get(i).getTags().size(); j++) {
@@ -137,13 +151,12 @@ public class CollectionController {
      * Method for creating a collection
      * Be careful: not safe! Check the name before passing it
      *
-     * @param name The name of the collection
+     * @param collection The collection to be added
      * @return The collection object
      */
-    @PostMapping("/create/{name}")
-    public Collection createCollection(@PathVariable("name") String name) {
-        if (!collectionService.exists(name)) {
-            var collection = new Collection(name);
+    @PostMapping("/add")
+    public Collection addCollection(@RequestBody Collection collection) {
+        if (!collectionService.exists(collection.getName())) {
             collectionService.saveCollection(collection);
             return collection;
         }
@@ -158,6 +171,7 @@ public class CollectionController {
      *
      * @param name The name of the collection
      */
+    @DeleteMapping("/{name}")
     public void deleteCollection(@PathVariable("name") String name) {
         try {
             collectionService.deleteByName(name);

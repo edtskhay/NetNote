@@ -25,6 +25,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 
+import commons.Collection;
 import commons.Note;
 import org.glassfish.jersey.client.ClientConfig;
 
@@ -55,15 +56,31 @@ public class ServerUtils {
                 });
     }
 
+    public List<Collection> getCollections() {
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/collections")
+                .request(APPLICATION_JSON)
+                .get(new GenericType<List<Collection>>(){
+                });
+    }
+
+    public void addCollection(Collection collection){
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/collections/add")
+                .request(APPLICATION_JSON)
+                .post(Entity.entity(collection, APPLICATION_JSON), Collection.class);
+    }
+
     /**
      * this method reccives a note and post it to the server
      *
      * @param note the note to save
+     * @param collectionName The name of the collection to add the note to
      * @return the note being saved
      */
-    public Note addNote(Note note) {
+    public Note addNote(Note note, String collectionName) {
         return ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/notes") //
+                .target(SERVER).path("api/notes/add/" + collectionName) //
                 .request(APPLICATION_JSON) //
                 .post(Entity.entity(note, APPLICATION_JSON), Note.class);
     }

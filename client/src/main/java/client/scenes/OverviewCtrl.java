@@ -14,6 +14,7 @@ import javafx.stage.FileChooser;
 import org.apache.commons.io.FileUtils;
 import com.google.inject.Injector;
 import commons.Note;
+import commons.Collection;
 import jakarta.inject.Inject;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -117,6 +118,9 @@ public class OverviewCtrl {
         setupLanguageSelect();
         collectionsSelectListener();
 
+        if (server.getCollections().isEmpty()){
+            createDefaultCollection(); // TODO implement separation between client-side and server-side collection names
+        }
         if (server.getNotes().isEmpty()) {
             addNote(); //if the server is empty and client opens, make a default note.
         } else {
@@ -307,7 +311,7 @@ public class OverviewCtrl {
             currentNote.setNoteTitle("Untitled");
             title.setText("Untitled"); //Make title appear as Untitled
         }
-        currentNote = server.addNote(currentNote); //Now method targets currentNote
+        currentNote = server.addNote(currentNote, "default"); //Now method targets currentNote
         updateHtml();
         loadNotes();
         searchSetup();
@@ -568,6 +572,78 @@ public class OverviewCtrl {
             // Thrown when Overview window is reloaded after closing Collections window.
         }
     }
+
+    /**
+     * Creates the default collection and posts it to the server
+     */
+    public void createDefaultCollection(){
+        Collection defaultCollection = new Collection("default");
+        server.addCollection(defaultCollection);
+    }
+
+    /**
+     * Reads the config data structure from the user.conf file
+     * @return The current config
+     * @throws IOException
+     */
+    public static Config readConfig() {
+        Config config;
+        ObjectMapper OM = new ObjectMapper();
+        File configFile = new File("./client/user.conf");
+        if(FileUtils.isRegularFile(configFile)){
+            try {
+                String configJson = FileUtils.readFileToString(configFile, StandardCharsets.UTF_8);
+                config = OM.readValue(configJson, Config.class);
+                // This is more of a proof of concept, // TODO actual interaction with collections when the rest of the interface is ready
+                if(!config.properDefault()) {
+                    config.extremeDefaultMeasure();
+                    System.out.println("Default collection delegated improperly; " +
+                            "forced first collection as default");
+                }
+
+            }
+            catch(DatabindException e){
+                throw new ClassCastException("The contents of the config file do not match " +
+                        "with the data structure, this is really bad");
+            }
+            catch(IOException e){
+                System.out.println("Error: " + e.getMessage() +
+                        ". Proceeding with undefined config");
+                config = Config.create();
+            }
+        }
+        else{
+            try {
+                FileUtils.touch(configFile);
+            }
+            catch(IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            config = Config.create();
+        }
+
+        return config;
+    }
+
+    /**
+     * Writes config contents to file before closing the overview control
+     * @param config The config to be written
+     */
+    public static void writeConfig(Config config){
+        ObjectMapper OM = new ObjectMapper();
+        File configFile = new File("./client/user.conf");
+        try {
+            String configAsJson = OM.writeValueAsString(config);
+            FileUtils.write(configFile, configAsJson, StandardCharsets.UTF_8);
+        }
+        catch(JsonProcessingException e){
+            throw new ClassCastException("Error translating config to json, this is really bad");
+        }
+        catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     /**
      * Returns whether the note should be saved.
      * @return true if it should be saved, false otherwise.
