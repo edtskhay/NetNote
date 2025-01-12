@@ -155,14 +155,12 @@ public class OverviewCtrl {
      * Loads & displays all notes from DB to ListView.
      */
     public void loadNotes() {
-<<<<<<< client/src/main/java/client/scenes/OverviewCtrl.java
 
-        List<Note> notes = server.getNotes();
-=======
+
+
         IndexRange titleSelection=title.getSelection();
         IndexRange noteContentSelection=noteContent.getSelection();
         List<Note> notes = getNotesInCollection();
->>>>>>> client/src/main/java/client/scenes/OverviewCtrl.java
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
 
@@ -335,7 +333,7 @@ public class OverviewCtrl {
      * We'll figure out how to rename later.
      */
     public void addNote() {
-        System.out.println(server.isServerAvailable());
+
         currentNote = new Note("Untitled","");
         currentNote.setCollection(defaultCollection);
         noteContent.setText("");
@@ -400,7 +398,7 @@ public class OverviewCtrl {
      */
     public void setLastClickedInput(TextInputControl inputControl) {
         lastClickedText = inputControl;
-        System.out.println("Last clicked: " + inputControl.getClass().getName());
+
     }
 
     /**
@@ -444,7 +442,8 @@ public class OverviewCtrl {
                 currentNote.setNoteTitle("Untitled");
                 title.setText("Untitled"); //Make title appear as Untitled
             }
-            currentNote = server.addNote(currentNote, "default"); //Now method targets currentNote
+
+            currentNote = server.addNote(currentNote); //Now method targets currentNote
             updateHtml();
             loadNotes();
             searchSetup();
@@ -452,6 +451,10 @@ public class OverviewCtrl {
             if (title.getSelection().equals(new IndexRange(0,0))){
                 title.setText(currentNote.getNoteTitle());
             }
+
+            textSelectSetter(lastClickedText);
+            ConfigUtils.writeConfig(config);
+
 
             textSelectSetter(lastClickedText);
 
@@ -462,21 +465,6 @@ public class OverviewCtrl {
             alert.setContentText(language.getBundle().getString("error.server.add"));
             alert.showAndWait();
         }
-<<<<<<< client/src/main/java/client/scenes/OverviewCtrl.java
-
-=======
-        currentNote = server.addNote(currentNote); //Now method targets currentNote
-        updateHtml();
-        loadNotes();
-        searchSetup();
-
-        if (title.getSelection().equals(new IndexRange(0,0))){
-            title.setText(currentNote.getNoteTitle());
-        }
-
-        textSelectSetter(lastClickedText);
-        ConfigUtils.writeConfig(config);
->>>>>>> client/src/main/java/client/scenes/OverviewCtrl.java
     }
 
     /**
@@ -516,7 +504,7 @@ public class OverviewCtrl {
                     clearSearchBar();
                     loadNotes();
                     notesList.requestFocus();
-                    System.out.println(index);
+
 
                     if (index > 0) {
                         notesList.getSelectionModel().select(index - 1);
