@@ -606,6 +606,25 @@ public class OverviewCtrl {
     }
 
     public ArrayList<Note> getNotesInCollection(){
+        collectionsBox.setCellFactory(listView -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle(null);
+                }
+                else {
+                    setText(item);
+                    if (item.equals(defaultCollection.getName())) {
+                        setStyle("-fx-font-weight: bold;");
+                    } else {
+                        setStyle("-fx-font-weight: normal;");
+                    }
+                }
+            }
+        });
+
         ArrayList<Note> notes = new ArrayList<>(server.getNotes());
         ArrayList<Note> result = new ArrayList<>();
         String selected = collectionsBox.getValue();
@@ -738,8 +757,7 @@ public class OverviewCtrl {
 
     public void  updatTagList(){
         ArrayList<CheckBox> currentItems = new ArrayList<CheckBox>(tagsBox.getItems());
-        List<String> tags = TagUtils.findTags(noteContent.getText());
-        //TODO find tags outside this note
+        List<String> tags = TagUtils.findTags(getNotesInCollection());
         boolean UpdateNeeded = currentItems.size()!=tags.size();
         if (!UpdateNeeded) {
             for (int i = 0; i < currentItems.size(); i++) {
