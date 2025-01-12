@@ -603,6 +603,7 @@ public class OverviewCtrl {
             config.addCollection(c);
         }
         setupCollectionsSelect();
+        save();
     }
 
     public ArrayList<Note> getNotesInCollection(){
@@ -652,6 +653,7 @@ public class OverviewCtrl {
         }
         currentNote.setCollection(defaultCollection);
         setupCollectionsSelect();
+        save();
     }
 
     /**
