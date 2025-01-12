@@ -36,6 +36,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
+
 import static com.google.inject.Guice.createInjector;
 
 public class OverviewCtrl {
@@ -92,6 +93,9 @@ public class OverviewCtrl {
     private int highlightEnd;
 
     private boolean titleEditing;
+    private boolean contentEditing;
+    
+    private int previousIndex;
 
     /**
      * Constructor for OverviewCtrl:
@@ -113,7 +117,9 @@ public class OverviewCtrl {
      * Sets up any necessary listeners or other configurations.
      */
     public void setup() {
-        this.titleEditing = false;
+        previousIndex = -1;
+
+        titleEditing = false;
         config = readConfig();
         loadNotes();
         showNoteListener();
@@ -154,7 +160,10 @@ public class OverviewCtrl {
         updatTagList();
     }
 
-
+    public void setTextFields(Note note){
+        title.setText(note.getNoteTitle());
+        noteContent.setText(note.getNoteText());
+    }
 
     /**
      * Adds listener to ListView to show the info of the currently
@@ -164,11 +173,17 @@ public class OverviewCtrl {
         notesList.getSelectionModel().selectedItemProperty().addListener(
                 (observableValue, n, note) -> {
                     try {
-                        title.setText(note.getNoteTitle());
-                        noteContent.setText(note.getNoteText());
-                        updateHtml();
+                        int newIndex = notesList.getSelectionModel().getSelectedIndex();
                         currentNote = note;
+
+                        if(newIndex != -1  && newIndex != previousIndex){
+                            previousIndex = newIndex;
+                            setTextFields(note);
+                        }
+
+                        updateHtml();
                         updatTagList();
+
                     }
                     catch (NullPointerException _) {}
                 }
@@ -286,6 +301,7 @@ public class OverviewCtrl {
 
     }
 
+
     /**
      * Saves any highlights made by the user in the most recent textfield.
      * @param selectedText the most recently selected textfield.
@@ -341,6 +357,7 @@ public class OverviewCtrl {
         textSelectSaver(lastClickedText);
 
         if (currentNote == null) return;
+
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
         currentNote.setTags(TagUtils.findTags(noteContent.getText()));
