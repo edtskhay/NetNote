@@ -222,5 +222,9 @@ public class MainCtrl {
         }
     }
 
+    public Stage getPrimaryStage(){
+        return this.primaryStage;
+    }
+
     //endregion
 }
