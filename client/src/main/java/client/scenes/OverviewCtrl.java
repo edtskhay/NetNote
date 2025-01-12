@@ -65,6 +65,8 @@ public class OverviewCtrl {
     private ComboBox<String> collectionsBox;
     @FXML
     private ListView<CheckBox> tagsBox;
+    @FXML
+    private Label currentNoteCollection;
 
     private final ServerUtils server;
     private final MainCtrl main;
@@ -165,6 +167,7 @@ public class OverviewCtrl {
                         noteContent.setText(note.getNoteText());
                         updateHtml();
                         currentNote = note;
+                        currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
                         updatTagList();
                     }
                     catch (NullPointerException _) {}
@@ -248,6 +251,7 @@ public class OverviewCtrl {
     public void addNote() {
         currentNote = new Note("Untitled","");
         currentNote.setCollection(defaultCollection);
+        currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
         noteContent.setText("");
         title.setText("Untitled");
         save();
@@ -309,7 +313,6 @@ public class OverviewCtrl {
      */
     public void save() {
         textSelectSaver(lastClickedText);
-
         if (currentNote == null) return;
         currentNote.setNoteText(noteContent.getText());
         currentNote.setNoteTitle(title.getText());
@@ -603,6 +606,7 @@ public class OverviewCtrl {
             config.addCollection(c);
         }
         setupCollectionsSelect();
+        currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
         save();
     }
 
@@ -653,6 +657,7 @@ public class OverviewCtrl {
         }
         currentNote.setCollection(defaultCollection);
         setupCollectionsSelect();
+        currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
         save();
     }
 
