@@ -11,7 +11,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import client.Config;
-import jakarta.annotation.PreDestroy;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.stage.FileChooser;
@@ -30,7 +29,6 @@ import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 import javafx.scene.control.TextField;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.File;
 import java.io.IOException;
@@ -135,7 +133,8 @@ public class OverviewCtrl {
         collectionsSelectListener();
 
         if (server.getCollections().isEmpty()){
-            createDefaultCollection(); // TODO implement separation between client-side and server-side collection names
+            createDefaultCollection();
+            // TODO implement separation between client-side and server-side collection names
         }
         if (server.getNotes().isEmpty()) {
             addNote(); //if the server is empty and client opens, make a default note.
@@ -158,12 +157,15 @@ public class OverviewCtrl {
         updatTagList();
     }
 
+    /**
+     * Used by reload button.
+     */
     public void reloadNotes(){
         if(server.isServerAvailable()){
             loadNotes();
 
             Notifications notificationBuilder = Notifications.create();
-            notificationBuilder.title("Notes successfully reloaded");
+            notificationBuilder.title(language.getBundle().getString("notif.reload"));
             notificationBuilder.graphic(null);
             notificationBuilder.hideAfter(Duration.seconds(1));
             notificationBuilder.position(Pos.BOTTOM_RIGHT);
@@ -171,13 +173,17 @@ public class OverviewCtrl {
             notificationBuilder.show();
         }else{
             Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Server Connection Error");
-            alert.setHeaderText("Failed to reload notes due to server error.");
-            alert.setContentText("Could not update note list.");
+            alert.setTitle(language.getBundle().getString("error.server.title"));
+            alert.setHeaderText(language.getBundle().getString("error.server.header"));
+            alert.setContentText(language.getBundle().getString("error.server.reload"));
             alert.showAndWait();
         }
     }
 
+    /**
+     * Sets note textfields to what is selected in listview
+     * @param note
+     */
     public void setTextFields(Note note){
         title.setText(note.getNoteTitle());
         noteContent.setText(note.getNoteText());
@@ -208,6 +214,9 @@ public class OverviewCtrl {
         );
     }
 
+    /**
+     * Listener for title textfield.
+     */
     public void titleListener(){
         title.focusedProperty().addListener((observable, oldValue, newValue) -> {
             if(!newValue){
@@ -227,10 +236,16 @@ public class OverviewCtrl {
         );
     }
 
+    /**
+     * Creates an error box informing user that title cannot be left empty
+     */
     public void reportEmptyTitle(){
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Input Error");
-        alert.setHeaderText("Title field cannot be left empty.");
+        alert.setTitle(language.getBundle().getString("error.title.title"));
+        alert.setHeaderText(language.getBundle().getString("error.title.header"));
+        alert.setContentText(language.getBundle().getString("error.title.text"));
+        ((Button) alert.getDialogPane().lookupButton(ButtonType.OK))
+                .setText(language.getBundle().getString("conf.ok"));
         alert.showAndWait();
     }
 
@@ -319,7 +334,7 @@ public class OverviewCtrl {
         notesList.getSelectionModel().selectLast();
 
         Notifications notificationBuilder = Notifications.create();
-        notificationBuilder.title("Note added successfully");
+        notificationBuilder.title(language.getBundle().getString("notif.added"));
         notificationBuilder.graphic(null);
         notificationBuilder.hideAfter(Duration.seconds(1));
         notificationBuilder.position(Pos.BOTTOM_RIGHT);
@@ -375,14 +390,26 @@ public class OverviewCtrl {
         System.out.println("Last clicked: " + inputControl.getClass().getName());
     }
 
+    /**
+     * Is accessed by manual save button.
+     */
     public void saveButtonAction(){
         if(server.isServerAvailable()){
+
             save();
+
+            Notifications notificationBuilder = Notifications.create();
+            notificationBuilder.title(language.getBundle().getString("notif.saved"));
+            notificationBuilder.graphic(null);
+            notificationBuilder.hideAfter(Duration.seconds(1));
+            notificationBuilder.position(Pos.BOTTOM_RIGHT);
+            notificationBuilder.owner(main.getPrimaryStage());
+            notificationBuilder.show();
         }else{
             Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Server Connection Error");
-            alert.setHeaderText("Failed to save note due to server error.");
-            alert.setContentText("Manual save on " + currentNote.getNoteTitle() + " can not be performed.");
+            alert.setTitle(language.getBundle().getString("error.server.title"));
+            alert.setHeaderText(language.getBundle().getString("error.server.header"));
+            alert.setContentText(language.getBundle().getString("error.server.save"));
             alert.showAndWait();
         }
     }
@@ -417,9 +444,9 @@ public class OverviewCtrl {
 
         }else{
             Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Server Connection Error");
-            alert.setHeaderText("Failed to add note due to server error.");
-            alert.setContentText("New note has not been added.");
+            alert.setTitle(language.getBundle().getString("error.server.title"));
+            alert.setHeaderText(language.getBundle().getString("error.server.header"));
+            alert.setContentText(language.getBundle().getString("error.server.add"));
             alert.showAndWait();
         }
 
@@ -430,28 +457,31 @@ public class OverviewCtrl {
      */
     public void delete() {
         if (server.isServerAvailable()) {
-
             if (currentNote != null) {
                 Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-                alert.setTitle("Note deletion");
-                alert.setHeaderText("You are about to delete: '" + currentNote.getNoteTitle() + "'");
-                alert.setContentText("This action is irreversible. Proceed?");
-
+                alert.setTitle(language.getBundle().getString("conf.del.title"));
+                alert.setHeaderText(language.getBundle()
+                        .getString("conf.del.header")+ " '" + currentNote.getNoteTitle() + "'");
+                alert.setContentText(language.getBundle()
+                        .getString("conf.del.text"));
+                ((Button) alert.getDialogPane().lookupButton(ButtonType.OK))
+                        .setText(language.getBundle().getString("conf.ok"));
+                ((Button) alert.getDialogPane().lookupButton(ButtonType.CANCEL))
+                        .setText(language.getBundle().getString("conf.cancel"));
                 Optional<ButtonType> result = alert.showAndWait();
 
                 if (result.isPresent() && result.get() == ButtonType.OK) {
                     int index = notesList.getSelectionModel().getSelectedIndex();
                     server.deletNoteByIdx(currentNote.getNoteId());
-
                     Notifications notificationBuilder = Notifications.create();
-                    notificationBuilder.title(currentNote.getNoteTitle() + " deleted successfully");
+                    notificationBuilder.title(currentNote
+                            .getNoteTitle() + " " + language.getBundle().getString("notif.del"));
                     notificationBuilder.graphic(null);
                     notificationBuilder.hideAfter(Duration.seconds(1));
                     notificationBuilder.position(Pos.BOTTOM_RIGHT);
                     notificationBuilder.owner(main.getPrimaryStage());
 
                     notificationBuilder.show();
-
                     currentNote = null;
                     noteContent.setText("");
                     title.setText("");
@@ -459,15 +489,17 @@ public class OverviewCtrl {
                     clearSearchBar();
                     loadNotes();
                     notesList.requestFocus();
-
-
                     System.out.println(index);
 
                     if (index > 0) {
                         notesList.getSelectionModel().select(index - 1);
-                    } else {
+                    } else if(index == 0){
+                        notesList.getSelectionModel().select(0);
+                    }else{
                         notesList.getSelectionModel().select(index);
                     }
+                    noteContent.setText(currentNote.getNoteText());
+                    title.setText(currentNote.getNoteTitle());
 
                 } else {
                     notesList.getSelectionModel().select(currentNote);
@@ -480,9 +512,9 @@ public class OverviewCtrl {
             }
         } else {
             Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Server Connection Error");
-            alert.setHeaderText("Failed to delete note due to server error.");
-            alert.setContentText(currentNote.getNoteTitle() + " has not been deleted.");
+            alert.setTitle(language.getBundle().getString("error.server.title"));
+            alert.setHeaderText(language.getBundle().getString("error.server.header"));
+            alert.setContentText(language.getBundle().getString("error.server.del"));
             alert.showAndWait();
         }
     }
