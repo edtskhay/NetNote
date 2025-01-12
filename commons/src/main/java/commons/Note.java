@@ -21,6 +21,8 @@ public class Note {
     private String noteText;
     @ElementCollection
     private List<String> tags;
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "note")
+    private List<EmbedFile> files;
 
     public Note() {}
 
@@ -29,11 +31,13 @@ public class Note {
         this.noteTitle = noteTitle;
         this.noteText = noteText;
         this.tags = new ArrayList<>();
+        this.files = new ArrayList<>();
     }
     public Note(String noteTitle, String noteText) {
         this.noteTitle = noteTitle;
         this.noteText = noteText;
         this.tags = new ArrayList<>();
+        this.files = new ArrayList<>();
     }
 
     public String toString(){
@@ -86,18 +90,27 @@ public class Note {
         this.tags = tags;
     }
 
+    public List<EmbedFile> getFiles() {
+        return files;
+    }
+
+    public void addFile(EmbedFile file) {
+        files.add(file);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Note note = (Note) o;
         return Objects.equals(noteId, note.noteId) && Objects.equals(noteTitle, note.noteTitle)
-                && Objects.equals(noteText, note.noteText) && Objects.equals(tags, note.tags);
+                && Objects.equals(noteText, note.noteText) && Objects.equals(tags, note.tags)
+                && Objects.equals(files, note.files);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(noteId, noteTitle, noteText,tags);
+        return Objects.hash(noteId, noteTitle, noteText,tags, files);
     }
 
     /**

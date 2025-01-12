@@ -8,9 +8,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import client.Config;
-import jakarta.annotation.PreDestroy;
 import javafx.application.Platform;
+import javafx.geometry.Pos;
 import javafx.stage.FileChooser;
+import javafx.util.Duration;
 import org.apache.commons.io.FileUtils;
 import com.google.inject.Injector;
 import commons.Note;
@@ -25,13 +26,14 @@ import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 import javafx.scene.control.TextField;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+
+import org.controlsfx.control.Notifications;
 
 import static com.google.inject.Guice.createInjector;
 
@@ -91,6 +93,11 @@ public class OverviewCtrl {
     private int highlightStart;
     private int highlightEnd;
 
+    private boolean titleEditing;
+    private boolean contentEditing;
+
+    private int previousIndex;
+
     /**
      * Constructor for OverviewCtrl:
      * Injects dependency w/ Primary stage
@@ -111,18 +118,26 @@ public class OverviewCtrl {
      * Sets up any necessary listeners or other configurations.
      */
     public void setup() {
+
+        previousIndex = -1;
+
+        titleEditing = false;
+
         config = ConfigUtils.readConfig();
+
         loadNotes();
         showNoteListener();
         searchBarListener();
         setupSearchConfig();
+        titleListener();
         searchConfigBoxListener();
         setupCollectionsSelect();
         setupLanguageSelect();
         collectionsSelectListener();
 
         if (server.getCollections().isEmpty()){
-            createDefaultCollection(); // TODO implement separation between client-side and server-side collection names
+            createDefaultCollection();
+            // TODO implement separation between client-side and server-side collection names
         }
         else {
             defaultCollection = server.getCollections().get(0);
@@ -142,17 +157,48 @@ public class OverviewCtrl {
      * Loads & displays all notes from DB to ListView.
      */
     public void loadNotes() {
+
+
+
         IndexRange titleSelection=title.getSelection();
         IndexRange noteContentSelection=noteContent.getSelection();
         List<Note> notes = getNotesInCollection();
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
 
-        if (0 != titleSelection.getEnd())
-            title.selectRange(titleSelection.getStart(),titleSelection.getEnd());
-        if (0 != noteContentSelection.getEnd())
-            noteContent.selectRange(noteContentSelection.getStart(),noteContentSelection.getEnd());
         updatTagList();
+    }
+
+    /**
+     * Used by reload button.
+     */
+    public void reloadNotes(){
+        if(server.isServerAvailable()){
+            loadNotes();
+
+            Notifications notificationBuilder = Notifications.create();
+            notificationBuilder.title(language.getBundle().getString("notif.reload"));
+            notificationBuilder.graphic(null);
+            notificationBuilder.hideAfter(Duration.seconds(1.75));
+            notificationBuilder.position(Pos.BOTTOM_RIGHT);
+            notificationBuilder.owner(main.getPrimaryStage());
+            notificationBuilder.show();
+        }else{
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle(language.getBundle().getString("error.server.title"));
+            alert.setHeaderText(language.getBundle().getString("error.server.header"));
+            alert.setContentText(language.getBundle().getString("error.server.reload"));
+            alert.showAndWait();
+        }
+    }
+
+    /**
+     * Sets note textfields to what is selected in listview
+     * @param note
+     */
+    public void setTextFields(Note note){
+        title.setText(note.getNoteTitle());
+        noteContent.setText(note.getNoteText());
     }
 
     /**
@@ -163,16 +209,57 @@ public class OverviewCtrl {
         notesList.getSelectionModel().selectedItemProperty().addListener(
                 (observableValue, n, note) -> {
                     try {
-                        title.setText(note.getNoteTitle());
-                        noteContent.setText(note.getNoteText());
-                        updateHtml();
+                        int newIndex = notesList.getSelectionModel().getSelectedIndex();
                         currentNote = note;
+
+                        if(newIndex != -1  && newIndex != previousIndex){
+                            previousIndex = newIndex;
+                            setTextFields(note);
+                        }
+
+                        updateHtml();
                         currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
                         updatTagList();
+
                     }
                     catch (NullPointerException _) {}
                 }
         );
+    }
+
+    /**
+     * Listener for title textfield.
+     */
+    public void titleListener(){
+        title.focusedProperty().addListener((observable, oldValue, newValue) -> {
+            if(!newValue){
+                if (title.getText().isEmpty()) {
+
+                    reportEmptyTitle();
+                    title.requestFocus();
+                } else {
+                    titleEditing = newValue;
+                    save();
+                }
+            }else{
+                titleEditing = newValue;
+
+            }
+        }
+        );
+    }
+
+    /**
+     * Creates an error box informing user that title cannot be left empty
+     */
+    public void reportEmptyTitle(){
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(language.getBundle().getString("error.title.title"));
+        alert.setHeaderText(language.getBundle().getString("error.title.header"));
+        alert.setContentText(language.getBundle().getString("error.title.text"));
+        ((Button) alert.getDialogPane().lookupButton(ButtonType.OK))
+                .setText(language.getBundle().getString("conf.ok"));
+        alert.showAndWait();
     }
 
 
@@ -249,6 +336,7 @@ public class OverviewCtrl {
      * We'll figure out how to rename later.
      */
     public void addNote() {
+
         currentNote = new Note("Untitled","");
         currentNote.setCollection(defaultCollection);
         currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
@@ -257,9 +345,19 @@ public class OverviewCtrl {
         save();
         clearSearchBar();
         loadNotes();
-        notesList.getSelectionModel().select(currentNote);
+        notesList.requestFocus();
+        notesList.getSelectionModel().selectLast();
+
+        Notifications notificationBuilder = Notifications.create();
+        notificationBuilder.title(language.getBundle().getString("notif.added"));
+        notificationBuilder.graphic(null);
+        notificationBuilder.hideAfter(Duration.seconds(1.75));
+        notificationBuilder.position(Pos.BOTTOM_RIGHT);
+        notificationBuilder.owner(main.getPrimaryStage());
+        notificationBuilder.show();
 
     }
+
 
     /**
      * Saves any highlights made by the user in the most recent textfield.
@@ -304,56 +402,144 @@ public class OverviewCtrl {
      */
     public void setLastClickedInput(TextInputControl inputControl) {
         lastClickedText = inputControl;
-        System.out.println("Last clicked: " + inputControl.getClass().getName());
+
     }
 
+    /**
+     * Is accessed by manual save button.
+     */
+    public void saveButtonAction(){
+        if(server.isServerAvailable()){
 
+            save();
+
+            Notifications notificationBuilder = Notifications.create();
+            notificationBuilder.title(language.getBundle().getString("notif.saved"));
+            notificationBuilder.graphic(null);
+            notificationBuilder.hideAfter(Duration.seconds(1.75));
+            notificationBuilder.position(Pos.BOTTOM_RIGHT);
+            notificationBuilder.owner(main.getPrimaryStage());
+            notificationBuilder.show();
+        }else{
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle(language.getBundle().getString("error.server.title"));
+            alert.setHeaderText(language.getBundle().getString("error.server.header"));
+            alert.setContentText(language.getBundle().getString("error.server.save"));
+            alert.showAndWait();
+        }
+    }
     /**
      * Saves the current note to the server.
      */
     public void save() {
-        textSelectSaver(lastClickedText);
-        if (currentNote == null) return;
-        currentNote.setNoteText(noteContent.getText());
-        currentNote.setNoteTitle(title.getText());
-        currentNote.setTags(TagUtils.findTags(noteContent.getText()));
-        if (currentNote.getNoteTitle().isBlank()) {
-            currentNote.setNoteTitle("Untitled");
-            title.setText("Untitled"); //Make title appear as Untitled
-        }
-        currentNote = server.addNote(currentNote); //Now method targets currentNote
-        updateHtml();
-        loadNotes();
-        searchSetup();
 
-        if (title.getSelection().equals(new IndexRange(0,0))){
-            title.setText(currentNote.getNoteTitle());
-        }
+        if(server.isServerAvailable()){
 
-        textSelectSetter(lastClickedText);
-        ConfigUtils.writeConfig(config);
+            textSelectSaver(lastClickedText);
+
+            if (currentNote == null) return;
+
+            currentNote.setNoteText(noteContent.getText());
+            currentNote.setNoteTitle(title.getText());
+            currentNote.setTags(TagUtils.findTags(noteContent.getText()));
+            if (currentNote.getNoteTitle().isBlank()) {
+                currentNote.setNoteTitle("Untitled");
+                title.setText("Untitled"); //Make title appear as Untitled
+            }
+
+            currentNote = server.addNote(currentNote); //Now method targets currentNote
+            updateHtml();
+            loadNotes();
+            searchSetup();
+
+            if (title.getSelection().equals(new IndexRange(0,0))){
+                title.setText(currentNote.getNoteTitle());
+            }
+
+            textSelectSetter(lastClickedText);
+            ConfigUtils.writeConfig(config);
+
+
+            textSelectSetter(lastClickedText);
+
+        }else{
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle(language.getBundle().getString("error.server.title"));
+            alert.setHeaderText(language.getBundle().getString("error.server.header"));
+            alert.setContentText(language.getBundle().getString("error.server.add"));
+            alert.showAndWait();
+        }
     }
 
     /**
      * Deletes currently selected note.
      */
     public void delete() {
-        if (currentNote != null) {
-            server.deletNoteByIdx(currentNote.getNoteId());
-            currentNote = null;
-            noteContent.setText("");
-            title.setText("");
-            save();
-            clearSearchBar();
-            loadNotes();
-            notesList.getSelectionModel().select(currentNote);
+        if (server.isServerAvailable()) {
+            if (currentNote != null) {
+                Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+                alert.setTitle(language.getBundle().getString("conf.del.title"));
+                alert.setHeaderText(language.getBundle()
+                        .getString("conf.del.header")+ " '" + currentNote.getNoteTitle() + "'");
+                alert.setContentText(language.getBundle()
+                        .getString("conf.del.text"));
+                ((Button) alert.getDialogPane().lookupButton(ButtonType.OK))
+                        .setText(language.getBundle().getString("conf.ok"));
+                ((Button) alert.getDialogPane().lookupButton(ButtonType.CANCEL))
+                        .setText(language.getBundle().getString("conf.cancel"));
+                Optional<ButtonType> result = alert.showAndWait();
+
+                if (result.isPresent() && result.get() == ButtonType.OK) {
+                    int index = notesList.getSelectionModel().getSelectedIndex();
+                    server.deletNoteByIdx(currentNote.getNoteId());
+                    Notifications notificationBuilder = Notifications.create();
+                    notificationBuilder.title(currentNote
+                            .getNoteTitle() + " " + language.getBundle().getString("notif.del"));
+                    notificationBuilder.graphic(null);
+                    notificationBuilder.hideAfter(Duration.seconds(1.75));
+                    notificationBuilder.position(Pos.BOTTOM_RIGHT);
+                    notificationBuilder.owner(main.getPrimaryStage());
+
+                    notificationBuilder.show();
+                    currentNote = null;
+                    noteContent.setText("");
+                    title.setText("");
+                    save();
+                    clearSearchBar();
+                    loadNotes();
+                    notesList.requestFocus();
+
+
+                    if (index > 0) {
+                        notesList.getSelectionModel().select(index - 1);
+                    } else if(index == 0){
+                        notesList.getSelectionModel().select(0);
+                    }else{
+                        notesList.getSelectionModel().select(index);
+                    }
+                    if(currentNote != null){
+                        noteContent.setText(currentNote.getNoteText());
+                        title.setText(currentNote.getNoteTitle());
+                    }
+
+                } else {
+                    notesList.getSelectionModel().select(currentNote);
+                }
+            } else {
+                Alert alert = new Alert(Alert.AlertType.WARNING,
+                        "A note must be selected in order to delete.");
+                alert.showAndWait()
+                        .filter(response -> response == ButtonType.OK);
+            }
         } else {
-            Alert alert = new Alert(Alert.AlertType.WARNING,
-                    "A note must be selected in order to delete.");
-            alert.showAndWait()
-                    .filter(response -> response == ButtonType.OK);
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle(language.getBundle().getString("error.server.title"));
+            alert.setHeaderText(language.getBundle().getString("error.server.header"));
+            alert.setContentText(language.getBundle().getString("error.server.del"));
+            alert.showAndWait();
         }
     }
+
 
     /**
      * Upon launch,
@@ -779,5 +965,9 @@ public class OverviewCtrl {
                 tagsBox.getItems().add(new CheckBox(tags.get(i)));
             }
         }
+    }
+
+    public boolean getTitleEditing(){
+        return this.titleEditing;
     }
 }
