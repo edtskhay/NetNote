@@ -177,7 +177,7 @@ public class OverviewCtrl {
             Notifications notificationBuilder = Notifications.create();
             notificationBuilder.title(language.getBundle().getString("notif.reload"));
             notificationBuilder.graphic(null);
-            notificationBuilder.hideAfter(Duration.seconds(1));
+            notificationBuilder.hideAfter(Duration.seconds(1.75));
             notificationBuilder.position(Pos.BOTTOM_RIGHT);
             notificationBuilder.owner(main.getPrimaryStage());
             notificationBuilder.show();
@@ -347,7 +347,7 @@ public class OverviewCtrl {
         Notifications notificationBuilder = Notifications.create();
         notificationBuilder.title(language.getBundle().getString("notif.added"));
         notificationBuilder.graphic(null);
-        notificationBuilder.hideAfter(Duration.seconds(1));
+        notificationBuilder.hideAfter(Duration.seconds(1.75));
         notificationBuilder.position(Pos.BOTTOM_RIGHT);
         notificationBuilder.owner(main.getPrimaryStage());
         notificationBuilder.show();
@@ -412,7 +412,7 @@ public class OverviewCtrl {
             Notifications notificationBuilder = Notifications.create();
             notificationBuilder.title(language.getBundle().getString("notif.saved"));
             notificationBuilder.graphic(null);
-            notificationBuilder.hideAfter(Duration.seconds(1));
+            notificationBuilder.hideAfter(Duration.seconds(1.75));
             notificationBuilder.position(Pos.BOTTOM_RIGHT);
             notificationBuilder.owner(main.getPrimaryStage());
             notificationBuilder.show();
@@ -492,7 +492,7 @@ public class OverviewCtrl {
                     notificationBuilder.title(currentNote
                             .getNoteTitle() + " " + language.getBundle().getString("notif.del"));
                     notificationBuilder.graphic(null);
-                    notificationBuilder.hideAfter(Duration.seconds(1));
+                    notificationBuilder.hideAfter(Duration.seconds(1.75));
                     notificationBuilder.position(Pos.BOTTOM_RIGHT);
                     notificationBuilder.owner(main.getPrimaryStage());
 
@@ -513,8 +513,10 @@ public class OverviewCtrl {
                     }else{
                         notesList.getSelectionModel().select(index);
                     }
-                    noteContent.setText(currentNote.getNoteText());
-                    title.setText(currentNote.getNoteTitle());
+                    if(currentNote != null){
+                        noteContent.setText(currentNote.getNoteText());
+                        title.setText(currentNote.getNoteTitle());
+                    }
 
                 } else {
                     notesList.getSelectionModel().select(currentNote);
