@@ -21,7 +21,7 @@ import server.exceptions.StorageFileNotFoundException;
 import server.service.StorageService;
 
 @Controller
-@RequestMapping("api/files")
+@RequestMapping("api/localfiles")
 public class FileUploadController {
 
     private final StorageService storageService;

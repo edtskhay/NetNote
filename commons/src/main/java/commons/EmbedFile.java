@@ -1,0 +1,64 @@
+package commons;
+
+import jakarta.persistence.*;
+
+import java.util.Arrays;
+import java.util.Objects;
+
+@Entity
+public class EmbedFile {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long fileId;
+    private String fileName;
+    private byte[] file;
+    @ManyToOne
+    @JoinColumn(name="NOTE_TITLE", nullable = false)
+    private Note note;
+    @ManyToOne
+    @JoinColumn(name = "COLLECTION_NAME", nullable = false)
+    private Collection collection;
+
+    public EmbedFile() {}
+
+    public EmbedFile(String fileName, byte[] file, Note note, Collection collection) {
+        this.fileName = fileName;
+        this.file = file;
+        this.note = note;
+        this.collection = collection;
+    }
+
+    public String getFileName() {
+        return fileName;
+    }
+
+    public byte[] getFile() {
+        return file;
+    }
+
+    public Note getNote() {
+        return note;
+    }
+
+    public Collection getCollection() {
+        return collection;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        EmbedFile embedFile = (EmbedFile) o;
+        return Objects.equals(fileId, embedFile.fileId) &&
+                Objects.equals(fileName, embedFile.fileName) &&
+                Objects.deepEquals(file, embedFile.file) &&
+                Objects.equals(note, embedFile.note) &&
+                Objects.equals(collection, embedFile.collection);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(fileId, fileName, Arrays.hashCode(file), note, collection);
+    }
+}

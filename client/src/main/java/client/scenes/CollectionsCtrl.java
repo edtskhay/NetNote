@@ -67,4 +67,13 @@ public class CollectionsCtrl {
         this.setInitialValues();
     }
 
+    public void save(){
+        main.saveCollection(titleTxt.getText());
+    }
+
+    public void makeDefault() {
+        main.makeCollectionDefault(titleTxt.getText());
+    }
+
+
 }
