@@ -222,6 +222,11 @@ public class MainCtrl {
         }
     }
 
+
+    public Stage getPrimaryStage(){
+        return this.primaryStage;
+    }
+
     public void saveCollection(String title){
         overviewCtrl.saveCollection(title);
         collectionStage.close();
@@ -230,7 +235,6 @@ public class MainCtrl {
         overviewCtrl.makeCollectionDefault(title);
         collectionStage.close();
     }
-
 
     //endregion
 }
