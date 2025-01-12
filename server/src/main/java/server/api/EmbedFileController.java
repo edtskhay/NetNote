@@ -23,18 +23,18 @@ public class EmbedFileController {
         return fileService.getAll();
     }
 
-    @GetMapping("/{collectionName}/{noteTitle}/{filename:.+}")
-    public ResponseEntity<EmbedFile> getByNote(@PathVariable String collection,
+    @GetMapping("collections/{collectionName}/notes/{noteTitle}/files/{filename:.+}")
+    public ResponseEntity<EmbedFile> getByNote(@PathVariable String collectionName,
                                                  @PathVariable String noteTitle,
                                                  @PathVariable String filename) {
-        EmbedFile file = fileService.getByNote(noteTitle, collection, filename);
+        EmbedFile file = fileService.getByNote(noteTitle, collectionName, filename);
         return ResponseEntity.ok(file);
     }
 
-    @GetMapping("/{collectionName}/{noteTitle}")
-    public ResponseEntity<List<EmbedFile>> getAllByNote(@PathVariable String collection,
+    @GetMapping("collections/{collectionName}/notes/{noteTitle}")
+    public ResponseEntity<List<EmbedFile>> getAllByNote(@PathVariable String collectionName,
                                                         @PathVariable String noteTitle) {
-        List<EmbedFile> files = fileService.getAllByNote(noteTitle, collection);
+        List<EmbedFile> files = fileService.getAllByNote(noteTitle, collectionName);
         return ResponseEntity.ok(files);
     }
 
