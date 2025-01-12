@@ -28,7 +28,7 @@ public class PeriodicAutosave implements Runnable {
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
-            if(noteHolder.verifyContentTitleSave()){
+            if(noteHolder.verifyContentTitleSave() && !noteHolder.getTitleEditing()){
                 Platform.runLater(noteHolder::save);
             }
         }
