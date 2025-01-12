@@ -69,7 +69,7 @@
          <children>
             <Pane prefHeight="40.0" prefWidth="335.0" style="-fx-border-color: gray;">
                <children>
-                  <Button layoutX="286.0" layoutY="7.0" mnemonicParsing="false" onAction="#save" prefHeight="25.0" prefWidth="55.0" text="%main.save" />
+                  <Button layoutX="286.0" layoutY="7.0" mnemonicParsing="false" onAction="#saveButtonAction" prefHeight="25.0" prefWidth="55.0" text="%main.save" />
                   <TextField fx:id="title" layoutX="14.0" layoutY="7.0" onKeyTyped="#titleTypeDetect" onMouseClicked="#titleClickListener" prefHeight="25.0" prefWidth="265.0" promptText="%main.titlePrompt" />
                </children>
             </Pane>

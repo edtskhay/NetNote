@@ -159,15 +159,23 @@ public class OverviewCtrl {
     }
 
     public void reloadNotes(){
-        loadNotes();
+        if(server.isServerAvailable()){
+            loadNotes();
 
-        Notifications notificationBuilder = Notifications.create();
-        notificationBuilder.title("Notes successfully reloaded");
-        notificationBuilder.graphic(null);
-        notificationBuilder.hideAfter(Duration.seconds(1));
-        notificationBuilder.position(Pos.BOTTOM_RIGHT);
-        notificationBuilder.owner(main.getPrimaryStage());
-        notificationBuilder.show();
+            Notifications notificationBuilder = Notifications.create();
+            notificationBuilder.title("Notes successfully reloaded");
+            notificationBuilder.graphic(null);
+            notificationBuilder.hideAfter(Duration.seconds(1));
+            notificationBuilder.position(Pos.BOTTOM_RIGHT);
+            notificationBuilder.owner(main.getPrimaryStage());
+            notificationBuilder.show();
+        }else{
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Server Connection Error");
+            alert.setHeaderText("Failed to reload notes due to server error.");
+            alert.setContentText("Could not update note list.");
+            alert.showAndWait();
+        }
     }
 
     public void setTextFields(Note note){
@@ -300,6 +308,7 @@ public class OverviewCtrl {
      * We'll figure out how to rename later.
      */
     public void addNote() {
+        System.out.println(server.isServerAvailable());
         currentNote = new Note("Untitled","");
         noteContent.setText("");
         title.setText("Untitled");
@@ -366,33 +375,53 @@ public class OverviewCtrl {
         System.out.println("Last clicked: " + inputControl.getClass().getName());
     }
 
-
+    public void saveButtonAction(){
+        if(server.isServerAvailable()){
+            save();
+        }else{
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Server Connection Error");
+            alert.setHeaderText("Failed to save note due to server error.");
+            alert.setContentText("Manual save on " + currentNote.getNoteTitle() + " can not be performed.");
+            alert.showAndWait();
+        }
+    }
     /**
      * Saves the current note to the server.
      */
     public void save() {
 
-        textSelectSaver(lastClickedText);
+        if(server.isServerAvailable()){
 
-        if (currentNote == null) return;
+            textSelectSaver(lastClickedText);
 
-        currentNote.setNoteText(noteContent.getText());
-        currentNote.setNoteTitle(title.getText());
-        currentNote.setTags(TagUtils.findTags(noteContent.getText()));
-        if (currentNote.getNoteTitle().isBlank()) {
-            currentNote.setNoteTitle("Untitled");
-            title.setText("Untitled"); //Make title appear as Untitled
+            if (currentNote == null) return;
+
+            currentNote.setNoteText(noteContent.getText());
+            currentNote.setNoteTitle(title.getText());
+            currentNote.setTags(TagUtils.findTags(noteContent.getText()));
+            if (currentNote.getNoteTitle().isBlank()) {
+                currentNote.setNoteTitle("Untitled");
+                title.setText("Untitled"); //Make title appear as Untitled
+            }
+            currentNote = server.addNote(currentNote, "default"); //Now method targets currentNote
+            updateHtml();
+            loadNotes();
+            searchSetup();
+
+            if (title.getSelection().equals(new IndexRange(0,0))){
+                title.setText(currentNote.getNoteTitle());
+            }
+
+            textSelectSetter(lastClickedText);
+
+        }else{
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Server Connection Error");
+            alert.setHeaderText("Failed to add note due to server error.");
+            alert.setContentText("New note has not been added.");
+            alert.showAndWait();
         }
-        currentNote = server.addNote(currentNote, "default"); //Now method targets currentNote
-        updateHtml();
-        loadNotes();
-        searchSetup();
-
-        if (title.getSelection().equals(new IndexRange(0,0))){
-            title.setText(currentNote.getNoteTitle());
-        }
-
-        textSelectSetter(lastClickedText);
 
     }
 
@@ -400,56 +429,64 @@ public class OverviewCtrl {
      * Deletes currently selected note.
      */
     public void delete() {
-        if (currentNote != null) {
-            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-            alert.setTitle("Note deletion");
-            alert.setHeaderText("You are about to delete: '" + currentNote.getNoteTitle() + "'");
-            alert.setContentText("This action is irreversible. Proceed?");
+        if (server.isServerAvailable()) {
 
-            Optional<ButtonType> result = alert.showAndWait();
+            if (currentNote != null) {
+                Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+                alert.setTitle("Note deletion");
+                alert.setHeaderText("You are about to delete: '" + currentNote.getNoteTitle() + "'");
+                alert.setContentText("This action is irreversible. Proceed?");
 
-            if(result.isPresent() && result.get() == ButtonType.OK){
-                int index = notesList.getSelectionModel().getSelectedIndex();
-                server.deletNoteByIdx(currentNote.getNoteId());
+                Optional<ButtonType> result = alert.showAndWait();
 
-                Notifications notificationBuilder = Notifications.create();
-                notificationBuilder.title(currentNote.getNoteTitle() + " deleted successfully");
-                notificationBuilder.graphic(null);
-                notificationBuilder.hideAfter(Duration.seconds(1));
-                notificationBuilder.position(Pos.BOTTOM_RIGHT);
-                notificationBuilder.owner(main.getPrimaryStage());
+                if (result.isPresent() && result.get() == ButtonType.OK) {
+                    int index = notesList.getSelectionModel().getSelectedIndex();
+                    server.deletNoteByIdx(currentNote.getNoteId());
 
-                notificationBuilder.show();
+                    Notifications notificationBuilder = Notifications.create();
+                    notificationBuilder.title(currentNote.getNoteTitle() + " deleted successfully");
+                    notificationBuilder.graphic(null);
+                    notificationBuilder.hideAfter(Duration.seconds(1));
+                    notificationBuilder.position(Pos.BOTTOM_RIGHT);
+                    notificationBuilder.owner(main.getPrimaryStage());
 
-                currentNote = null;
-                noteContent.setText("");
-                title.setText("");
-                save();
-                clearSearchBar();
-                loadNotes();
-                notesList.requestFocus();
+                    notificationBuilder.show();
+
+                    currentNote = null;
+                    noteContent.setText("");
+                    title.setText("");
+                    save();
+                    clearSearchBar();
+                    loadNotes();
+                    notesList.requestFocus();
 
 
+                    System.out.println(index);
 
+                    if (index > 0) {
+                        notesList.getSelectionModel().select(index - 1);
+                    } else {
+                        notesList.getSelectionModel().select(index);
+                    }
 
-                System.out.println(index);
-
-                if(index > 0){
-                    notesList.getSelectionModel().select(index - 1);
-                }else{
-                    notesList.getSelectionModel().select(index);
+                } else {
+                    notesList.getSelectionModel().select(currentNote);
                 }
-
-            }else{
-                notesList.getSelectionModel().select(currentNote);
+            } else {
+                Alert alert = new Alert(Alert.AlertType.WARNING,
+                        "A note must be selected in order to delete.");
+                alert.showAndWait()
+                        .filter(response -> response == ButtonType.OK);
             }
         } else {
-            Alert alert = new Alert(Alert.AlertType.WARNING,
-                    "A note must be selected in order to delete.");
-            alert.showAndWait()
-                    .filter(response -> response == ButtonType.OK);
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Server Connection Error");
+            alert.setHeaderText("Failed to delete note due to server error.");
+            alert.setContentText(currentNote.getNoteTitle() + " has not been deleted.");
+            alert.showAndWait();
         }
     }
+
 
     /**
      * Upon launch,
