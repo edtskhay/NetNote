@@ -3,10 +3,7 @@ package client.scenes;
 import client.MainScreen;
 import client.MyFXML;
 import client.MyModule;
-import client.utils.LanguageUtils;
-import client.utils.MarkdownUtils;
-import client.utils.ServerUtils;
-import client.utils.TagUtils;
+import client.utils.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -81,7 +78,8 @@ public class OverviewCtrl {
 
     private Note currentNote; // Attribute to keep track of the currently selected note.
 
-    public Config config;
+    private Config config;
+    private Collection defaultCollection;
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
@@ -111,7 +109,7 @@ public class OverviewCtrl {
      * Sets up any necessary listeners or other configurations.
      */
     public void setup() {
-        config = readConfig();
+        config = ConfigUtils.readConfig();
         loadNotes();
         showNoteListener();
         searchBarListener();
@@ -124,12 +122,17 @@ public class OverviewCtrl {
         if (server.getCollections().isEmpty()){
             createDefaultCollection(); // TODO implement separation between client-side and server-side collection names
         }
+        else {
+            defaultCollection = server.getCollections().get(0);
+        }
         if (server.getNotes().isEmpty()) {
             addNote(); //if the server is empty and client opens, make a default note.
         } else {
             setDefaultSelect();
         }
         updatTagList();
+        searchSetup();
+        setDefaultSelect();
     }
 
     //region Notes
@@ -139,7 +142,7 @@ public class OverviewCtrl {
     public void loadNotes() {
         IndexRange titleSelection=title.getSelection();
         IndexRange noteContentSelection=noteContent.getSelection();
-        List<Note> notes = server.getNotes();
+        List<Note> notes = getNotesInCollection();
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
 
@@ -244,6 +247,7 @@ public class OverviewCtrl {
      */
     public void addNote() {
         currentNote = new Note("Untitled","");
+        currentNote.setCollection(defaultCollection);
         noteContent.setText("");
         title.setText("Untitled");
         save();
@@ -314,7 +318,7 @@ public class OverviewCtrl {
             currentNote.setNoteTitle("Untitled");
             title.setText("Untitled"); //Make title appear as Untitled
         }
-        currentNote = server.addNote(currentNote, "default"); //Now method targets currentNote
+        currentNote = server.addNote(currentNote); //Now method targets currentNote
         updateHtml();
         loadNotes();
         searchSetup();
@@ -324,7 +328,7 @@ public class OverviewCtrl {
         }
 
         textSelectSetter(lastClickedText);
-
+        ConfigUtils.writeConfig(config);
     }
 
     /**
@@ -373,7 +377,7 @@ public class OverviewCtrl {
      * Sets up for possible input from user in searchBar.
      */
     public void searchSetup() {
-        items = FXCollections.observableList(searchNotes(server.getNotes(),
+        items = FXCollections.observableList(searchNotes(getNotesInCollection(),
                 searchBar.getText(), searchConfigBox.getValue()));
         items = tagFilter(items);
         notesList.setItems(items);
@@ -537,12 +541,15 @@ public class OverviewCtrl {
      */
     public void setupCollectionsSelect() {
         collectionsBox.getItems().clear();
-        List<String> collections = new ArrayList<>();
-        collections.add(language.getBundle().getString("main.collectConfig.all"));
-        // TODO add names of all collections stored in local config file.
-        collections.add(language.getBundle().getString("main.collectConfig.edit"));
-        collectionsBox.getItems().addAll(collections);
-        collectionsBox.setValue(language.getBundle().getString("main.collectConfig.all"));
+        collectionsBox.getItems().add(
+                language.getBundle().getString("main.collectConfig.all"));
+        for (int i = 0; i<config.getCollections().size(); i++) {
+            collectionsBox.getItems().add(config.getCollections().get(i).getName());
+        }
+        collectionsBox.getItems().add(
+                language.getBundle().getString("main.collectConfig.edit"));
+        collectionsBox.setValue(
+                language.getBundle().getString("main.collectConfig.all"));
     }
 
     /**
@@ -568,6 +575,7 @@ public class OverviewCtrl {
             if (selected.equals(language.getBundle().getString("main.collectConfig.edit"))) {
                 main.showCollections();
             }
+            searchSetup();
             //        else if (selected.equals("All")) {
             //            // TODO implement 'all' feature.
             //        }
@@ -580,71 +588,51 @@ public class OverviewCtrl {
      * Creates the default collection and posts it to the server
      */
     public void createDefaultCollection(){
-        Collection defaultCollection = new Collection("default");
+        defaultCollection = new Collection("default");
         server.addCollection(defaultCollection);
     }
 
-    /**
-     * Reads the config data structure from the user.conf file
-     * @return The current config
-     * @throws IOException
-     */
-    public static Config readConfig() {
-        Config config;
-        ObjectMapper OM = new ObjectMapper();
-        File configFile = new File("./client/user.conf");
-        if(FileUtils.isRegularFile(configFile)){
-            try {
-                String configJson = FileUtils.readFileToString(configFile, StandardCharsets.UTF_8);
-                config = OM.readValue(configJson, Config.class);
-                // This is more of a proof of concept, // TODO actual interaction with collections when the rest of the interface is ready
-                if(!config.properDefault()) {
-                    config.extremeDefaultMeasure();
-                    System.out.println("Default collection delegated improperly; " +
-                            "forced first collection as default");
-                }
-
-            }
-            catch(DatabindException e){
-                throw new ClassCastException("The contents of the config file do not match " +
-                        "with the data structure, this is really bad");
-            }
-            catch(IOException e){
-                System.out.println("Error: " + e.getMessage() +
-                        ". Proceeding with undefined config");
-                config = Config.create();
-            }
+    public void saveCollection(String title){
+        if (config.hasCollection(new Collection(title))) {
+            currentNote.setCollection(config.getCollectionByName(title));
         }
-        else{
-            try {
-                FileUtils.touch(configFile);
-            }
-            catch(IOException e) {
-                throw new UncheckedIOException(e);
-            }
-            config = Config.create();
+        else {
+            Collection c = new Collection(title);
+            currentNote.setCollection(c);
+            server.addCollection(c);
+            config.addCollection(c);
         }
-
-        return config;
+        setupCollectionsSelect();
     }
 
-    /**
-     * Writes config contents to file before closing the overview control
-     * @param config The config to be written
-     */
-    public static void writeConfig(Config config){
-        ObjectMapper OM = new ObjectMapper();
-        File configFile = new File("./client/user.conf");
-        try {
-            String configAsJson = OM.writeValueAsString(config);
-            FileUtils.write(configFile, configAsJson, StandardCharsets.UTF_8);
+    public ArrayList<Note> getNotesInCollection(){
+        ArrayList<Note> notes = new ArrayList<>(server.getNotes());
+        ArrayList<Note> result = new ArrayList<>();
+        String selected = collectionsBox.getValue();
+        if (selected==null){
+            selected="1";
         }
-        catch(JsonProcessingException e){
-            throw new ClassCastException("Error translating config to json, this is really bad");
+        for (int i = 0; i < notes.size(); i++) {
+            if (selected.equals(notes.get(i).getCollection().getName())
+            ||(selected.equals(language.getBundle().getString("main.collectConfig.all"))
+            &&config.hasCollection(notes.get(i).getCollection()))){
+                result.add(notes.get(i));
+            }
         }
-        catch (IOException e) {
-            throw new UncheckedIOException(e);
+        return result;
+    }
+
+    public void makeCollectionDefault(String title){
+        if (config.hasCollection(new Collection(title))) {
+            defaultCollection = config.getCollectionByName(title);
         }
+        else {
+            defaultCollection = new Collection(title);
+            server.addCollection(defaultCollection);
+            config.addCollection(defaultCollection);
+        }
+        currentNote.setCollection(defaultCollection);
+        setupCollectionsSelect();
     }
 
     /**
