@@ -791,9 +791,9 @@ public class OverviewCtrl {
             server.addCollection(c);
             config.addCollection(c);
         }
-        setupCollectionsSelect();
         currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
         save();
+        setupCollectionsSelect();
     }
 
     public ArrayList<Note> getNotesInCollection(){
@@ -824,8 +824,9 @@ public class OverviewCtrl {
         }
         for (int i = 0; i < notes.size(); i++) {
             if (selected.equals(notes.get(i).getCollection().getName())
-            ||(selected.equals(language.getBundle().getString("main.collectConfig.all"))
-            &&config.hasCollection(notes.get(i).getCollection()))){
+            ||((selected.equals(language.getBundle().getString("main.collectConfig.all"))
+            || selected.equals(language.getBundle().getString("main.collectConfig.edit"))
+            &&config.hasCollection(notes.get(i).getCollection())))){
                 result.add(notes.get(i));
             }
         }
@@ -842,9 +843,9 @@ public class OverviewCtrl {
             config.addCollection(defaultCollection);
         }
         currentNote.setCollection(defaultCollection);
-        setupCollectionsSelect();
         currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
         save();
+        setupCollectionsSelect();
     }
 
     /**
