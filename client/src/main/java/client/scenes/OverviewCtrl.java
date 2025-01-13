@@ -67,6 +67,8 @@ public class OverviewCtrl {
     private ComboBox<String> collectionsBox;
     @FXML
     private ListView<CheckBox> tagsBox;
+    @FXML
+    private Label currentNoteCollection;
 
     private final ServerUtils server;
     private final MainCtrl main;
@@ -93,7 +95,7 @@ public class OverviewCtrl {
 
     private boolean titleEditing;
     private boolean contentEditing;
-    
+
     private int previousIndex;
 
     /**
@@ -216,6 +218,7 @@ public class OverviewCtrl {
                         }
 
                         updateHtml();
+                        currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
                         updatTagList();
 
                     }
@@ -336,6 +339,7 @@ public class OverviewCtrl {
 
         currentNote = new Note("Untitled","");
         currentNote.setCollection(defaultCollection);
+        currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
         noteContent.setText("");
         title.setText("Untitled");
         save();
@@ -788,9 +792,30 @@ public class OverviewCtrl {
             config.addCollection(c);
         }
         setupCollectionsSelect();
+        currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
+        save();
     }
 
     public ArrayList<Note> getNotesInCollection(){
+        collectionsBox.setCellFactory(listView -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle(null);
+                }
+                else {
+                    setText(item);
+                    if (item.equals(defaultCollection.getName())) {
+                        setStyle("-fx-font-weight: bold;");
+                    } else {
+                        setStyle("-fx-font-weight: normal;");
+                    }
+                }
+            }
+        });
+
         ArrayList<Note> notes = new ArrayList<>(server.getNotes());
         ArrayList<Note> result = new ArrayList<>();
         String selected = collectionsBox.getValue();
@@ -818,6 +843,8 @@ public class OverviewCtrl {
         }
         currentNote.setCollection(defaultCollection);
         setupCollectionsSelect();
+        currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
+        save();
     }
 
     /**
@@ -923,8 +950,7 @@ public class OverviewCtrl {
 
     public void  updatTagList(){
         ArrayList<CheckBox> currentItems = new ArrayList<CheckBox>(tagsBox.getItems());
-        List<String> tags = TagUtils.findTags(noteContent.getText());
-        //TODO find tags outside this note
+        List<String> tags = TagUtils.findTags(getNotesInCollection());
         boolean UpdateNeeded = currentItems.size()!=tags.size();
         if (!UpdateNeeded) {
             for (int i = 0; i < currentItems.size(); i++) {
