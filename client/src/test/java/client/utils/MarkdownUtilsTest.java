@@ -18,6 +18,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -30,6 +34,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -44,6 +52,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -56,6 +68,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -70,6 +86,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -83,11 +103,19 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>");
             assertEquals("<h6>cat</h6>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -102,6 +130,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -115,6 +147,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
     }
@@ -127,12 +163,15 @@ public class MarkdownUtilsTest {
         public void doesntReturnHeading1() {
             String markdown = "#cat";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
-            assertEquals("<p><span style=\"display: inline-block; padding: 5px 10px; border-radius: 10px; background: linear-gradient(to bottom, #f0f0f0, #d0d0d0); border: 1px solid #999; font-size: 14px; font-family: Arial, sans-serif; color: #333; text-align: center;" +
-                    " box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);" +
-                    "\">cat</span></p>\n"+"<script>\n" +
+            assertEquals("<p><span style=\"display: inline-block; padding: 5px 10px; border-radius: 10px; background: linear-gradient(to bottom, #f0f0f0, #d0d0d0); border: 1px solid #999; font-size: 14px; font-family: Arial, sans-serif; color: #333; text-align: center; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);\"onclick=\"handleTagClick('cat')\">cat</span></p>\n" +
+                    "<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script><script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -142,15 +181,15 @@ public class MarkdownUtilsTest {
         public void doesntReturnHeading2() {
             String markdown = "##cat";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
-            assertEquals("<p>#<span style=\"display: inline-block; padding: 5px 10px;" +
-                    " border-radius: 10px; background: linear-gradient" +
-                    "(to bottom, #f0f0f0, #d0d0d0); border: 1px solid #999;" +
-                    " font-size: 14px; font-family: Arial, sans-serif; color: #333;" +
-                    " text-align: center; box-shadow:" +
-                    " inset 0 1px 2px rgba(0, 0, 0, 0.1);\">cat</span></p>\n"+"<script>\n" +
+            assertEquals("<p>#<span style=\"display: inline-block; padding: 5px 10px; border-radius: 10px; background: linear-gradient(to bottom, #f0f0f0, #d0d0d0); border: 1px solid #999; font-size: 14px; font-family: Arial, sans-serif; color: #333; text-align: center; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);\"onclick=\"handleTagClick('cat')\">cat</span></p>\n" +
+                    "<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script><script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -160,15 +199,15 @@ public class MarkdownUtilsTest {
         public void doesntReturnHeading6() {
             String markdown = "######cat";
             String resultingHtml = MarkdownUtils.renderHtml(markdown);
-            assertEquals("<p>#####<span style=\"display: inline-block;" +
-                    " padding: 5px 10px; border-radius: 10px; background: " +
-                    "linear-gradient(to bottom, #f0f0f0, #d0d0d0); border: 1px solid #999;" +
-                    " font-size: 14px; font-family: Arial, sans-serif; color: #333; text-align: " +
-                    "center; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);\">cat</span></p>\n"
-                    +"<script>\n" +
+            assertEquals("<p>#####<span style=\"display: inline-block; padding: 5px 10px; border-radius: 10px; background: linear-gradient(to bottom, #f0f0f0, #d0d0d0); border: 1px solid #999; font-size: 14px; font-family: Arial, sans-serif; color: #333; text-align: center; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);\"onclick=\"handleTagClick('cat')\">cat</span></p>\n" +
+                    "<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script><script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -186,6 +225,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -198,6 +241,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -216,6 +263,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -228,6 +279,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -242,6 +297,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -254,6 +313,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -268,6 +331,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -280,6 +347,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -298,6 +369,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -310,6 +385,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -324,6 +403,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -336,6 +419,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -350,6 +437,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -368,6 +459,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -381,6 +476,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -396,6 +495,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -409,6 +512,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -424,6 +531,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -437,6 +548,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -456,6 +571,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -469,6 +588,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -489,6 +612,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -507,6 +634,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -528,6 +659,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -557,6 +692,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
     }
@@ -584,6 +723,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -606,6 +749,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -637,6 +784,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -660,6 +811,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -680,6 +835,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -708,6 +867,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -731,6 +894,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -753,6 +920,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -784,6 +955,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -814,6 +989,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
@@ -849,6 +1028,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -879,6 +1062,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
     }
@@ -897,6 +1084,10 @@ public class MarkdownUtilsTest {
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
                     "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
+                    "}\n" +
                     "</script>", resultingHtml);
         }
 
@@ -910,6 +1101,10 @@ public class MarkdownUtilsTest {
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
                     "    window.crtl.linkClick(linkText);\n" +
+                    "}\n" +
+                    "</script>"+"<script>\n" +
+                    "function handleTagClick(linkText) {\n" +
+                    "    window.crtl.TagClick(linkText);\n" +
                     "}\n" +
                     "</script>", resultingHtml);
         }
