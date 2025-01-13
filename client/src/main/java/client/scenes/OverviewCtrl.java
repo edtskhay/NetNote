@@ -62,7 +62,7 @@ public class OverviewCtrl {
     private ComboBox<String> languageSelect;
 
     @FXML
-    private Button clearSearchButton;
+    private Button clearTags;
     @FXML
     private ComboBox<String> collectionsBox;
     @FXML
@@ -560,6 +560,13 @@ public class OverviewCtrl {
         searchBar.clear();
         loadNotes();
         updatTagList();
+    }
+
+    public void clearTags(){
+        for (int i = 0; i < tagsBox.getItems().size(); i++){
+            tagsBox.getItems().get(i).setSelected(false);
+        }
+        searchSetup();
     }
 
 
