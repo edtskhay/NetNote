@@ -308,6 +308,18 @@ public class OverviewCtrl {
             Platform.runLater(this::updateHtml);
         }
     }
+    /**
+     * a function to call when you click a tag to deselect/selcet it
+     * @param tagText name of the note to deselect/selcet
+     */
+    public void TagClick(String tagText) {
+        for (int i = 0; i < tagsBox.getItems().size(); i++) {
+            if (tagsBox.getItems().get(i).getText().equals(tagText)){
+                tagsBox.getItems().get(i).fire();
+            }
+        }
+    }
+
 
     /**
      * Selects the next note in the list (if any).
