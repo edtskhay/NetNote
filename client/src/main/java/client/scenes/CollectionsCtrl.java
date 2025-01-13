@@ -15,23 +15,23 @@ import static com.google.inject.Guice.createInjector;
 public class CollectionsCtrl {
 
     @FXML
-    private Button addBtn;
+    private Button addButton;
     @FXML
-    private Button removeBtn;
+    private Button removeButton;
     @FXML
-    private Button refreshBtn;
+    private Button refreshButton;
     @FXML
-    private Button defaultBtn;
+    private Button defaultButton;
     @FXML
-    private Button saveBtn;
+    private Button saveButton;
     @FXML
-    private TextField titleTxt;
+    private TextField titleText;
     @FXML
-    private TextField serverTxt;
+    private TextField serverText;
     @FXML
-    private TextField collectionTxt;
+    private TextField serverNameText;
     @FXML
-    private Label statusLbl;
+    private Label statusLabel;
     @FXML
     private CheckBox isNewCollection;
     @FXML
@@ -56,23 +56,37 @@ public class CollectionsCtrl {
     }
 
     private void setInitialValues() {
-        titleTxt.setText("");
-        serverTxt.setText("");
-        collectionTxt.setText("");
+        titleText.setText("");
+        serverText.setText("");
+        serverNameText.setText("");
         isNewCollection.setSelected(false);
     }
 
 
-    public void saveCollection() {
-        this.setInitialValues();
-    }
+    public void add() {}
 
     public void save(){
-        main.saveCollection(titleTxt.getText());
+        main.saveCollection(titleText.getText());
     }
 
     public void makeDefault() {
-        main.makeCollectionDefault(titleTxt.getText());
+        main.makeCollectionDefault(titleText.getText());
+    }
+
+    public void remove() {
+
+    }
+
+    public void onTitleType(){
+
+    }
+
+    public void onServerType(){
+
+    }
+
+    public void onServerNameType(){
+
     }
 
 
