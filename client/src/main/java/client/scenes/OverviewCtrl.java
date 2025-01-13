@@ -10,6 +10,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import client.Config;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
 import javafx.util.Duration;
 import org.apache.commons.io.FileUtils;
@@ -59,7 +64,7 @@ public class OverviewCtrl {
     private ChoiceBox<String> searchConfigBox;
 
     @FXML
-    private ComboBox<String> languageSelect;
+    private ComboBox<HBox> languageSelect;
 
     @FXML
     private Button clearSearchButton;
@@ -157,7 +162,7 @@ public class OverviewCtrl {
     public void loadNotes() {
 
 
-
+        
         IndexRange titleSelection=title.getSelection();
         IndexRange noteContentSelection=noteContent.getSelection();
         List<Note> notes = getNotesInCollection();
@@ -673,22 +678,72 @@ public class OverviewCtrl {
     }
 
 
+    public ImageView generateImage(String url, int width, int height){
+        ImageView imageView = new ImageView(url);
+        imageView.setFitWidth(width);
+        imageView.setFitHeight(width);
+
+        return imageView;
+    }
+
+    public HBox generateHBox(String languageCode){
+        Label label = new Label(getLanguageLabel(languageCode));
+        label.setTextFill(Color.BLACK);
+        label.setFont(new Font(12));
+        String fileName = getLanguageIcon(languageCode);
+        HBox hbox = new HBox(generateImage(fileName, 21, 8), label);
+        hbox.setAlignment(Pos.CENTER_LEFT);
+        hbox.setSpacing(5);
+
+        return hbox;
+
+    }
+
+    public String getLanguageLabel(String languageCode){
+        switch(languageCode){
+            case "en":
+                return language.getBundle().getString("main.lang.english");
+            case "nl":
+                return language.getBundle().getString("main.lang.dutch");
+            case "ru":
+                return language.getBundle().getString("main.lang.russian");
+            default:
+                return language.getBundle().getString("main.lang.english");
+        }
+
+    }
+
+    public String getLanguageIcon(String languageCode){
+        switch(languageCode){
+            case "en":
+                return "client/scenes/icons/united-states.png";
+            case "nl":
+                return "client/scenes/icons/netherlands.png";
+            case "ru":
+                return "client/scenes/icons/russia.png";
+            default:
+                return "client/scenes/icons/united-states.png";
+        }
+    }
     //endregion
 
     /**
      * Sets up the selection box for currently available collections.
      */
     public void setupLanguageSelect() {
-        String[] languageConfig = {language.getBundle().getString("main.lang.english"),
-                language.getBundle().getString("main.lang.dutch"),
-                language.getBundle().getString("main.lang.russian")};
+
+        HBox[] languageConfig = {
+                generateHBox("en"),
+                generateHBox("nl"),
+                generateHBox("ru")
+        };
 
         if (language.getLocale().equals(new Locale("en", "US"))) {
-            languageSelect.setValue(language.getBundle().getString("main.lang.english"));
+            languageSelect.setValue(generateHBox("en"));
         } else if (language.getLocale().equals(new Locale("nl", "NL"))) {
-            languageSelect.setValue(language.getBundle().getString("main.lang.dutch"));
+            languageSelect.setValue(generateHBox("nl"));
         } else if (language.getLocale().equals(new Locale("ru", "RU"))) {
-            languageSelect.setValue(language.getBundle().getString("main.lang.russian"));
+            languageSelect.setValue(generateHBox("ru"));
         }
 
         languageSelect.getItems().addAll(languageConfig);
@@ -696,22 +751,30 @@ public class OverviewCtrl {
 
 
     public void swapLanguageListener(){
-        if(languageSelect.getValue().equals(language.getBundle().getString("main.lang.english"))){
+        Optional<Label> label = languageSelect.getValue().getChildren()
+                .stream().filter(node -> node instanceof Label)
+                .map(node -> (Label)node).findFirst();
+
+        String selectedLang = language.getBundle().getString("main.lang.english");
+        if(label.isPresent()){
+            selectedLang = label.get().getText();
+        }
+
+        if(selectedLang.equals(language.getBundle().getString("main.lang.english"))){
             if(!language.getLocale().equals(new Locale("en", "US"))){
                 language.swapLanguage(new Locale("en", "US"));
                 MainScreen.reload(language.getLocale());
             }
             language.swapLanguage(new Locale("en", "US"));
-        }else if(languageSelect.getValue()
+        }else if(selectedLang
                 .equals(language.getBundle().getString("main.lang.dutch"))){
 
             if(!language.getLocale().equals(new Locale("nl", "NL"))){
                 language.swapLanguage(new Locale("nl", "NL"));
                 MainScreen.reload(language.getLocale());
             }
-        }else if(languageSelect.getValue()
+        }else if(selectedLang
                 .equals(language.getBundle().getString("main.lang.russian"))){
-
             if(!language.getLocale().equals(new Locale("ru", "RU"))){
                 language.swapLanguage(new Locale("ru", "RU"));
                 MainScreen.reload(language.getLocale());
