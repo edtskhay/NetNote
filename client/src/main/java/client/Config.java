@@ -137,6 +137,7 @@ public class Config {
                 res += ", ";
         }
         res += " ]";
+        res += "\n " + locale.getLanguage();
         return res;
     }
 }
