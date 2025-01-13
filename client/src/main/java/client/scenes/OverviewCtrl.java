@@ -127,6 +127,7 @@ public class OverviewCtrl {
         titleEditing = false;
 
         config = ConfigUtils.readConfig();
+        this.language.swapLanguage(config.getLanguage());
 
         loadNotes();
         showNoteListener();
@@ -763,7 +764,13 @@ public class OverviewCtrl {
         if(selectedLang.equals(language.getBundle().getString("main.lang.english"))){
             if(!language.getLocale().equals(new Locale("en", "US"))){
                 language.swapLanguage(new Locale("en", "US"));
+
+                config.setLanguage(language.getBundle().getLocale());
+                System.out.println(config.getLanguage());
+                ConfigUtils.writeConfig(config);
+
                 MainScreen.reload(language.getLocale());
+
             }
             language.swapLanguage(new Locale("en", "US"));
         }else if(selectedLang
@@ -771,16 +778,28 @@ public class OverviewCtrl {
 
             if(!language.getLocale().equals(new Locale("nl", "NL"))){
                 language.swapLanguage(new Locale("nl", "NL"));
+                config.setLanguage(language.getBundle().getLocale());
+
+                System.out.println(config.getLanguage());
+                ConfigUtils.writeConfig(config);
+
                 MainScreen.reload(language.getLocale());
             }
         }else if(selectedLang
                 .equals(language.getBundle().getString("main.lang.russian"))){
             if(!language.getLocale().equals(new Locale("ru", "RU"))){
                 language.swapLanguage(new Locale("ru", "RU"));
+
+                config.setLanguage(language.getBundle().getLocale());
+                System.out.println(config.getLanguage());
+                ConfigUtils.writeConfig(config);
+
                 MainScreen.reload(language.getLocale());
             }
 
         }
+
+
     }
 
 
