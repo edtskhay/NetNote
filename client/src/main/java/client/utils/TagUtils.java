@@ -1,6 +1,9 @@
 package client.utils;
 
+import commons.Note;
+
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Scanner;
 
@@ -56,5 +59,13 @@ public class TagUtils {
 
         }
         return result;
+    }
+
+    public static List<String> findTags(ArrayList<Note> notes) {
+        List<String> result = new ArrayList<>();
+        for (int i = 0; i < notes.size(); i++) {
+            result.addAll(findTags(notes.get(i).getNoteText()));
+        }
+        return new ArrayList<>(new HashSet<>(result));
     }
 }

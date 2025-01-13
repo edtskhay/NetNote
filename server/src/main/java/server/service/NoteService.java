@@ -17,6 +17,10 @@ public class NoteService {
     @Autowired
     NoteRepository noteRepo;
 
+    public NoteService(NoteRepository noteRepo) {
+        this.noteRepo = noteRepo;
+    }
+
     public List<Note> getAll() {
         return noteRepo.findAll();
     }

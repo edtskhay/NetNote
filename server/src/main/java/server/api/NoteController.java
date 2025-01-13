@@ -1,5 +1,6 @@
 package server.api;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.service.CollectionService;
 import server.service.NoteService;
@@ -23,21 +24,21 @@ public class NoteController {
     }
 
     @GetMapping(path = { "", "/" })
-    public List<Note> getAll() {
-        return noteService.getAll();
+    public ResponseEntity<List<Note>> getAll() {
+        return ResponseEntity.ok(noteService.getAll());
     }
 
     @GetMapping("/{id}")
-    public Note getById(@PathVariable("id") Long id) {
-        try { return noteService.getById(id); }
-        catch (NoSuchElementException _) { return new Note(); }
+    public ResponseEntity<Note> getById(@PathVariable("id") Long id) {
+        try { return ResponseEntity.ok(noteService.getById(id)); }
+        catch (NoSuchElementException _) { return ResponseEntity.badRequest().build(); }
     }
 
     @PostMapping("/add/{collectionName}")
-    public Note addNote(@RequestBody Note note, @PathVariable String collectionName) {
+    public ResponseEntity<Note> addNote(@RequestBody Note note, @PathVariable String collectionName) {
         Collection collection = collectionService.getByName(collectionName);
         try {
-            return noteService.addNote(note, collection);
+            return ResponseEntity.ok(noteService.addNote(note, collection));
         }
         catch (Exception e) {
             note.nextTitleNumber();
@@ -51,9 +52,9 @@ public class NoteController {
     }
 
     @PatchMapping
-    public Note updateNote(@RequestBody Note note) {
+    public ResponseEntity<Note> updateNote(@RequestBody Note note) {
         noteService.updateNote(note);
-        return note;
+        return ResponseEntity.ok(note);
     }
 
     @PostMapping("/transfer/{id}/{collectionName}")
