@@ -316,6 +316,8 @@ public class OverviewCtrl {
         for (int i = 0; i < tagsBox.getItems().size(); i++) {
             if (tagsBox.getItems().get(i).getText().equals(tagText)){
                 tagsBox.getItems().get(i).fire();
+                searchSetup();
+                return;
             }
         }
     }
