@@ -271,7 +271,7 @@ public class OverviewCtrl {
         e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
                 .getResource("webview.css")).toString());
 
-        String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText());
+        String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText(),server);
         e.loadContent(resultingHtml);
 
         // wait for the page loading to complete
@@ -454,6 +454,7 @@ public class OverviewCtrl {
 
             if (title.getSelection().equals(new IndexRange(0,0))){
                 title.setText(currentNote.getNoteTitle());
+                noteContent.setText(currentNote.getNoteText());
             }
 
             textSelectSetter(lastClickedText);
@@ -586,8 +587,8 @@ public class OverviewCtrl {
                 if (!arr.get(i).getTags().contains(filters.get(j))) {
                     arr.remove(i);
                     i--;
+                    break;
                 }
-                break;
             }
         }
         return FXCollections.observableList(arr);
@@ -962,7 +963,9 @@ public class OverviewCtrl {
         if (UpdateNeeded) {
             tagsBox.getItems().clear();
             for (int i = 0; i < tags.size(); i++) {
-                tagsBox.getItems().add(new CheckBox(tags.get(i)));
+                CheckBox c = new CheckBox(tags.get(i));
+                c.setOnAction(actionEvent -> searchSetup());
+                tagsBox.getItems().add(c);
             }
         }
     }

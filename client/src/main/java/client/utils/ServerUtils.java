@@ -23,6 +23,7 @@ import java.io.InputStreamReader;
 import java.net.ConnectException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.List;
 
 import commons.Collection;
@@ -54,6 +55,16 @@ public class ServerUtils {
                 .request(APPLICATION_JSON) //
                 .get(new GenericType<List<Note>>() {
                 });
+    }
+
+    public boolean hasNote(String title) {
+        List<Note> notes = getNotes();
+        for (int i = 0; i < notes.size(); i++) {
+            if (notes.get(i).getNoteTitle().equals(title)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public List<Collection> getCollections() {
