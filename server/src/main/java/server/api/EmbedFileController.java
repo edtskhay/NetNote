@@ -40,12 +40,6 @@ public class EmbedFileController {
 
     @PostMapping("/add")
     public ResponseEntity<EmbedFile> addFile(@RequestBody EmbedFile file) {
-        // Note: I tried testing this out, but kept getting an error related to the dependencies between
-        // EmbedFile and Collection, saying that the collection needs to be saved to the DB before
-        // saving the file to the DB. (The exact error was: Not-null property references a transient value
-        // - transient instance must be saved before current operation).
-        // Perhaps it's because, for some reason, any collection received from the DB has a null ID, which
-        // I don't think is supposed to happen(?).
         fileService.addFile(file);
         return ResponseEntity.ok(file);
     }

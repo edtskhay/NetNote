@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import commons.Collection;
+import commons.EmbedFile;
 import commons.Note;
 import org.glassfish.jersey.client.ClientConfig;
 
@@ -107,6 +108,17 @@ public class ServerUtils {
                 .delete(Note.class);
 				//credit to the goat chatGPT,
 				// for replacing "api/notes"+idx with "api/notes/"+idx
+    }
+
+    /**
+     * Adds a file to the DB.
+     * @param file The file to add
+     */
+    public void addEmbeddedFile(EmbedFile file) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/files/add")
+                .request(APPLICATION_JSON)
+                .post(Entity.entity(file, APPLICATION_JSON), EmbedFile.class);
     }
 
     public boolean isServerAvailable() {
