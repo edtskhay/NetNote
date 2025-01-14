@@ -33,6 +33,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
+import org.controlsfx.control.ListActionView;
 import org.controlsfx.control.Notifications;
 
 import static com.google.inject.Guice.createInjector;
@@ -971,7 +972,29 @@ public class OverviewCtrl {
             tagsBox.getItems().clear();
             for (int i = 0; i < tags.size(); i++) {
                 CheckBox c = new CheckBox(tags.get(i));
-                c.setOnAction(actionEvent -> searchSetup());
+                c.setOnAction(actionEvent -> {searchSetup();eliminateIreleventTags();});
+                tagsBox.getItems().add(c);
+            }
+        }
+    }
+
+    private void eliminateIreleventTags() {
+        List<String> relevantTags = TagUtils.findTags(new ArrayList<>(notesList.getItems()));
+        for (int i = 0; i < tagsBox.getItems().size(); i++) {
+            if (!tagsBox.getItems().get(i).isSelected()
+            && !relevantTags.contains(tagsBox.getItems().get(i).getText())) {
+                tagsBox.getItems().remove(i);
+                i--;
+            }
+        }
+        List<String> currentTags = new ArrayList<>();
+        for (int i = 0; i < tagsBox.getItems().size(); i++) {
+            currentTags.add(tagsBox.getItems().get(i).getText());
+        }
+        for (int i = 0; i<relevantTags.size(); i++) {
+            if (!currentTags.contains(relevantTags.get(i))) {
+                CheckBox c = new CheckBox(relevantTags.get(i));
+                c.setOnAction(actionEvent -> {searchSetup();eliminateIreleventTags();});
                 tagsBox.getItems().add(c);
             }
         }
