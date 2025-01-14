@@ -28,11 +28,10 @@ import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 import javafx.scene.control.TextField;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
+import java.io.*;
 import java.util.*;
 
+import org.apache.commons.io.FileUtils;
 import org.controlsfx.control.Notifications;
 
 import static com.google.inject.Guice.createInjector;
@@ -670,7 +669,7 @@ public class OverviewCtrl {
         if (selectedFile != null) {
             String name = selectedFile.getName();
             try {
-                byte[] content = Files.readAllBytes(selectedFile.toPath());
+                byte[] content = FileUtils.readFileToByteArray(selectedFile);
                 Collection c = currentNote.getCollection();
                 EmbedFile file = new EmbedFile(name, content, currentNote, c);
                 server.addEmbeddedFile(file);

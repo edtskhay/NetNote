@@ -1,6 +1,8 @@
 package commons;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -12,6 +14,7 @@ public class EmbedFile {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long fileId;
     private String fileName;
+    @JdbcTypeCode(SqlTypes.BLOB)
     private byte[] file;
     @ManyToOne
     @JoinColumn(name="NOTE_ID", nullable = false)
