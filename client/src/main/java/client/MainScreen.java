@@ -3,6 +3,7 @@ package client;
 import client.scenes.CollectionsCtrl;
 import client.scenes.MainCtrl;
 import client.scenes.OverviewCtrl;
+import client.utils.ConfigUtils;
 import client.utils.LanguageUtils;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
@@ -50,7 +51,7 @@ public class MainScreen extends Application {
             ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
             LanguageUtils languageUtils = INJECTOR.getInstance(LanguageUtils.class);
             ResourceBundle languageBundle = ResourceBundle
-                    .getBundle("language", languageUtils.getLocale());
+                    .getBundle("language", ConfigUtils.readConfig().getLanguage());
 
             if (!serverUtils.isServerAvailable()) {
                 String msg = "Server needs to be started before the client,"
