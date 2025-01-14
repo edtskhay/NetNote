@@ -14,12 +14,13 @@ public class EmbedFile {
     private String fileName;
     private byte[] file;
     @ManyToOne
-    @JoinColumn(name="NOTE_TITLE", nullable = false)
+    @JoinColumn(name="NOTE_ID", nullable = false)
     private Note note;
     @ManyToOne
-    @JoinColumn(name = "COLLECTION_NAME", nullable = false)
+    @JoinColumn(name = "COLLECTION_ID", nullable = false)
     private Collection collection;
 
+    @SuppressWarnings("unused")
     public EmbedFile() {}
 
     public EmbedFile(String fileName, byte[] file, Note note, Collection collection) {
@@ -28,6 +29,8 @@ public class EmbedFile {
         this.note = note;
         this.collection = collection;
     }
+
+    public Long getFileId() { return fileId; }
 
     public String getFileName() {
         return fileName;

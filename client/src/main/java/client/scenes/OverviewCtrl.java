@@ -4,20 +4,16 @@ import client.MainScreen;
 import client.MyFXML;
 import client.MyModule;
 import client.utils.*;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DatabindException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import client.Config;
+import commons.EmbedFile;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
 import javafx.util.Duration;
-import org.apache.commons.io.FileUtils;
 import com.google.inject.Injector;
 import commons.Note;
 import commons.Collection;
@@ -34,8 +30,7 @@ import javafx.scene.control.TextField;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.*;
 
 import org.controlsfx.control.Notifications;
@@ -666,10 +661,22 @@ public class OverviewCtrl {
         searchBar.requestFocus();
     }
 
+    /**
+     * Uploads the selected file to DB.
+     */
     public void uploadFile() {
         FileChooser fileChooser = new FileChooser();
         File selectedFile = fileChooser.showOpenDialog(null);
-        System.out.println(selectedFile);
+        if (selectedFile != null) {
+            String name = selectedFile.getName();
+            try {
+                byte[] content = Files.readAllBytes(selectedFile.toPath());
+                Collection c = currentNote.getCollection();
+                EmbedFile file = new EmbedFile(name, content, currentNote, c);
+                server.addEmbeddedFile(file);
+                System.out.println(selectedFile);
+            } catch (IOException _) {}
+        }
     }
 
     /**

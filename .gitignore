@@ -45,6 +45,7 @@ out/
 
 ### Artefacts ###
 /h2-database.mv.db
+/h2-database.trace.db
 client/user.conf
 
 ### Uploaded Files ###

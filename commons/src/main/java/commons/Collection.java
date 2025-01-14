@@ -32,6 +32,10 @@ public class Collection {
         this.tags = new ArrayList<>();
     }
 
+    public Long getCollectionId() { return collectionId; }
+
+    public void setCollectionId(Long id) { collectionId = id; }
+
     /**
      * Getter for the URL
      *
