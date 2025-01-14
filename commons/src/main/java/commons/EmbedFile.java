@@ -1,6 +1,8 @@
 package commons;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -12,14 +14,16 @@ public class EmbedFile {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long fileId;
     private String fileName;
+    @JdbcTypeCode(SqlTypes.BLOB)
     private byte[] file;
     @ManyToOne
-    @JoinColumn(name="NOTE_TITLE", nullable = false)
+    @JoinColumn(name="NOTE_ID", nullable = false)
     private Note note;
     @ManyToOne
-    @JoinColumn(name = "COLLECTION_NAME", nullable = false)
+    @JoinColumn(name = "COLLECTION_ID", nullable = false)
     private Collection collection;
 
+    @SuppressWarnings("unused")
     public EmbedFile() {}
 
     public EmbedFile(String fileName, byte[] file, Note note, Collection collection) {
@@ -28,6 +32,8 @@ public class EmbedFile {
         this.note = note;
         this.collection = collection;
     }
+
+    public Long getFileId() { return fileId; }
 
     public String getFileName() {
         return fileName;
