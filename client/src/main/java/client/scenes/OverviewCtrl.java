@@ -467,11 +467,6 @@ public class OverviewCtrl {
             loadNotes();
             searchSetup();
 
-            if (title.getSelection().equals(new IndexRange(0,0))){
-                title.setText(currentNote.getNoteTitle());
-                noteContent.setText(currentNote.getNoteText());
-            }
-
             textSelectSetter(lastClickedText);
             ConfigUtils.writeConfig(config);
 
@@ -582,6 +577,7 @@ public class OverviewCtrl {
             tagsBox.getItems().get(i).setSelected(false);
         }
         searchSetup();
+        updatTagList();
     }
 
 
