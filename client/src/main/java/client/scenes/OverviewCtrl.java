@@ -185,7 +185,6 @@ public class OverviewCtrl {
 
         boolean emptyCollection = getNotesInCollection().isEmpty();
         boolean noSelection = (notesList.getSelectionModel().isEmpty());
-        System.out.println(noSelection);
 
         editingArea.setVisible(!emptyCollection && !noSelection);
 
@@ -276,7 +275,17 @@ public class OverviewCtrl {
 
                     reportEmptyTitle();
                     title.requestFocus();
-                } else {
+                }if(notesList.getItems().stream()
+                        .anyMatch(note -> note.getNoteTitle().equals(title.getText()))){
+
+                    titleEditing = newValue;
+
+                    save();
+
+                    title.setText(notesList.getItems().get(previousIndex).getNoteTitle());
+                    notesList.getSelectionModel().select(previousIndex);
+
+                }else {
                     titleEditing = newValue;
                     save();
                 }
