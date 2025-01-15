@@ -94,7 +94,7 @@ public class EmbedFileController {
      * @param newName new filename
      * @return file with new name
      */
-    @PatchMapping("/{fileId}/rename/{newName}")
+    @PostMapping("/{fileId}/rename/{newName}")
     public ResponseEntity<EmbedFile> renameFile(@PathVariable Long fileId, @PathVariable String newName) {
         EmbedFile updatedFile = fileService.renameFile(fileId, newName);
         return ResponseEntity.ok(updatedFile);
