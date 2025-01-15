@@ -372,7 +372,7 @@ public class OverviewCtrl {
         for (int i = 0; i < tagsBox.getItems().size(); i++) {
             if (tagsBox.getItems().get(i).getText().equals(tagText)){
                 tagsBox.getItems().get(i).fire();
-                searchSetup();
+                //searchSetup();
                 return;
             }
         }
@@ -929,6 +929,7 @@ public class OverviewCtrl {
                 main.showCollections();
             }
             searchSetup();
+            clearTags();
             //        else if (selected.equals("All")) {
             //            // TODO implement 'all' feature.
             //        }
@@ -1131,13 +1132,29 @@ public class OverviewCtrl {
             }
         }
         if (UpdateNeeded) {
+            ArrayList<String> activated = new ArrayList<>();
+            for (int i = 0; i < tagsBox.getItems().size(); i++) {
+                if (tagsBox.getItems().get(i).isSelected()){
+                    activated.add(tagsBox.getItems().get(i).getText());
+                }
+            }
+
             tagsBox.getItems().clear();
             for (int i = 0; i < tags.size(); i++) {
                 CheckBox c = new CheckBox(tags.get(i));
                 c.setOnAction(actionEvent -> {searchSetup();eliminateIreleventTags();});
                 tagsBox.getItems().add(c);
             }
+
+            for (int i = 0; i < activated.size(); i++) {
+                for (int j = 0; j < tagsBox.getItems().size(); j++) {
+                    if (tagsBox.getItems().get(j).getText().equals(activated.get(i))) {
+                        tagsBox.getItems().get(j).setSelected(true);
+                    }
+                }
+            }
         }
+        eliminateIreleventTags();
     }
 
     private void eliminateIreleventTags() {
