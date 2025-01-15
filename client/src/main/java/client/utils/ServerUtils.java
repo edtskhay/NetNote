@@ -58,6 +58,16 @@ public class ServerUtils {
                 });
     }
 
+    public Note getNoteByTitle(String title) {
+        List<Note> notes = getNotes();
+        for (Note note : notes) {
+            if (note.getNoteTitle().equals(title)) {
+                return note;
+            }
+        }
+        return null;
+    }
+
     public boolean hasNote(String title) {
         List<Note> notes = getNotes();
         for (int i = 0; i < notes.size(); i++) {

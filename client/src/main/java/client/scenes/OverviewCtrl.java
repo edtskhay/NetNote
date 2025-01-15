@@ -467,11 +467,6 @@ public class OverviewCtrl {
             loadNotes();
             searchSetup();
 
-            if (title.getSelection().equals(new IndexRange(0,0))){
-                title.setText(currentNote.getNoteTitle());
-                noteContent.setText(currentNote.getNoteText());
-            }
-
             textSelectSetter(lastClickedText);
             ConfigUtils.writeConfig(config);
 
@@ -582,6 +577,7 @@ public class OverviewCtrl {
             tagsBox.getItems().get(i).setSelected(false);
         }
         searchSetup();
+        updatTagList();
     }
 
 
@@ -893,6 +889,7 @@ public class OverviewCtrl {
     }
 
     public void saveCollection(String title){
+        currentNote = server.getNoteByTitle(this.title.getText());
         if (config.hasCollection(new Collection(title))) {
             currentNote.setCollection(config.getCollectionByName(title));
         }
@@ -902,9 +899,9 @@ public class OverviewCtrl {
             server.addCollection(c);
             config.addCollection(c);
         }
-        setupCollectionsSelect();
         currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
         save();
+        setupCollectionsSelect();
     }
 
     public ArrayList<Note> getNotesInCollection(){
@@ -935,8 +932,10 @@ public class OverviewCtrl {
         }
         for (int i = 0; i < notes.size(); i++) {
             if (selected.equals(notes.get(i).getCollection().getName())
-            ||(selected.equals(language.getBundle().getString("main.collectConfig.all"))
-            &&config.hasCollection(notes.get(i).getCollection()))){
+            ||((selected.equals(language.getBundle().getString("main.collectConfig.all"))
+            || selected.equals(language.getBundle().getString("main.collectConfig.edit"))
+            &&config.hasCollectionByName(notes.get(i).getCollection())))){
+
                 result.add(notes.get(i));
             }
         }
@@ -944,6 +943,7 @@ public class OverviewCtrl {
     }
 
     public void makeCollectionDefault(String title){
+        currentNote = server.getNoteByTitle(this.title.getText());
         if (config.hasCollection(new Collection(title))) {
             defaultCollection = config.getCollectionByName(title);
         }
@@ -953,9 +953,9 @@ public class OverviewCtrl {
             config.addCollection(defaultCollection);
         }
         currentNote.setCollection(defaultCollection);
-        setupCollectionsSelect();
         currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
         save();
+        setupCollectionsSelect();
     }
 
     /**
@@ -1067,6 +1067,9 @@ public class OverviewCtrl {
             for (int i = 0; i < currentItems.size(); i++) {
                 if (!currentItems.get(i).getText().equals(tags.get(i))) {
                     UpdateNeeded = true;
+                    if (currentItems.get(i).isSelected()){
+                        return;
+                    }
                 }
             }
         }
