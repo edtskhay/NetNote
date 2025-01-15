@@ -140,4 +140,8 @@ public class Config {
         res += "\n " + locale.getLanguage();
         return res;
     }
+
+    public boolean hasCollectionByName(Collection collection) {
+        return true;
+    }
 }
