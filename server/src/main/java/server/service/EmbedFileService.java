@@ -35,4 +35,10 @@ public class EmbedFileService {
     public void addFile(EmbedFile file) {
         fileRepo.save(file);
     }
+
+    /**
+     * Deletes file with specified ID.
+     * @param fileId file ID
+     */
+    public void deleteFile(Long fileId) { fileRepo.deleteById(fileId); }
 }

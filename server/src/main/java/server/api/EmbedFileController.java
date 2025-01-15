@@ -43,4 +43,13 @@ public class EmbedFileController {
         fileService.addFile(file);
         return ResponseEntity.ok(file);
     }
+
+    /**
+     * Deletes file with specified ID.
+     * @param fileId file ID
+     */
+    @DeleteMapping("/delete/{fileId}")
+    public void deleteFile(@PathVariable Long fileId) {
+        fileService.deleteFile(fileId);
+    }
 }
