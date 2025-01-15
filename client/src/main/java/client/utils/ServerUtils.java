@@ -131,6 +131,17 @@ public class ServerUtils {
                 .post(Entity.entity(file, APPLICATION_JSON), EmbedFile.class);
     }
 
+    /**
+     * Deletes file with specified ID.
+     * @param fileID file ID
+     */
+    public void deleteEmbeddedFile(Long fileID) {
+        ClientBuilder.newClient(new ClientConfig()) //
+                .target(SERVER).path("api/files/delete/" + fileID) //
+                .request(APPLICATION_JSON) //
+                .delete(EmbedFile.class);
+    }
+
     public boolean isServerAvailable() {
         try {
             ClientBuilder.newClient(new ClientConfig()) //
