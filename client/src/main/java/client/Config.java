@@ -54,6 +54,12 @@ public class Config {
                 return true;
         return false;
     }
+    public boolean hasCollectionByName(Collection someCollection){
+        for (Collection collection: collections)
+            if (collection.getName().equals(someCollection.getName()))
+                return true;
+        return false;
+    }
 
     /**
      * if a collection with that name exist return it else return null
@@ -141,7 +147,5 @@ public class Config {
         return res;
     }
 
-    public boolean hasCollectionByName(Collection collection) {
-        return true;
-    }
+
 }

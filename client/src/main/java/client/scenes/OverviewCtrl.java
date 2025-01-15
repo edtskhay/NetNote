@@ -32,6 +32,7 @@ import java.io.*;
 import java.util.*;
 
 import org.apache.commons.io.FileUtils;
+import org.controlsfx.control.ListActionView;
 import org.controlsfx.control.Notifications;
 
 import static com.google.inject.Guice.createInjector;
@@ -61,7 +62,7 @@ public class OverviewCtrl {
     private ComboBox<HBox> languageSelect;
 
     @FXML
-    private Button clearSearchButton;
+    private Button clearTags;
     @FXML
     private ComboBox<String> collectionsBox;
     @FXML
@@ -159,7 +160,6 @@ public class OverviewCtrl {
     public void loadNotes() {
 
 
-        
         IndexRange titleSelection=title.getSelection();
         IndexRange noteContentSelection=noteContent.getSelection();
         List<Note> notes = getNotesInCollection();
@@ -271,7 +271,7 @@ public class OverviewCtrl {
         e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
                 .getResource("webview.css")).toString());
 
-        String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText());
+        String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText(),server);
         e.loadContent(resultingHtml);
 
         // wait for the page loading to complete
@@ -316,7 +316,7 @@ public class OverviewCtrl {
         for (int i = 0; i < tagsBox.getItems().size(); i++) {
             if (tagsBox.getItems().get(i).getText().equals(tagText)){
                 tagsBox.getItems().get(i).fire();
-                searchSetup();
+                //searchSetup();
                 return;
             }
         }
@@ -466,10 +466,6 @@ public class OverviewCtrl {
             loadNotes();
             searchSetup();
 
-            if (title.getSelection().equals(new IndexRange(0,0))){
-                title.setText(currentNote.getNoteTitle());
-            }
-
             textSelectSetter(lastClickedText);
             ConfigUtils.writeConfig(config);
 
@@ -575,6 +571,14 @@ public class OverviewCtrl {
         updatTagList();
     }
 
+    public void clearTags(){
+        for (int i = 0; i < tagsBox.getItems().size(); i++){
+            tagsBox.getItems().get(i).setSelected(false);
+        }
+        searchSetup();
+        updatTagList();
+    }
+
 
     /**
      * Sets up for possible input from user in searchBar.
@@ -600,8 +604,8 @@ public class OverviewCtrl {
                 if (!arr.get(i).getTags().contains(filters.get(j))) {
                     arr.remove(i);
                     i--;
+                    break;
                 }
-                break;
             }
         }
         return FXCollections.observableList(arr);
@@ -867,6 +871,7 @@ public class OverviewCtrl {
                 main.showCollections();
             }
             searchSetup();
+            clearTags();
             //        else if (selected.equals("All")) {
             //            // TODO implement 'all' feature.
             //        }
@@ -930,6 +935,7 @@ public class OverviewCtrl {
             ||((selected.equals(language.getBundle().getString("main.collectConfig.all"))
             || selected.equals(language.getBundle().getString("main.collectConfig.edit"))
             &&config.hasCollectionByName(notes.get(i).getCollection())))){
+
                 result.add(notes.get(i));
             }
         }
@@ -1061,13 +1067,56 @@ public class OverviewCtrl {
             for (int i = 0; i < currentItems.size(); i++) {
                 if (!currentItems.get(i).getText().equals(tags.get(i))) {
                     UpdateNeeded = true;
+                    if (currentItems.get(i).isSelected()){
+                        return;
+                    }
                 }
             }
         }
         if (UpdateNeeded) {
+            ArrayList<String> activated = new ArrayList<>();
+            for (int i = 0; i < tagsBox.getItems().size(); i++) {
+                if (tagsBox.getItems().get(i).isSelected()){
+                    activated.add(tagsBox.getItems().get(i).getText());
+                }
+            }
+
             tagsBox.getItems().clear();
             for (int i = 0; i < tags.size(); i++) {
-                tagsBox.getItems().add(new CheckBox(tags.get(i)));
+                CheckBox c = new CheckBox(tags.get(i));
+                c.setOnAction(actionEvent -> {searchSetup();eliminateIreleventTags();});
+                tagsBox.getItems().add(c);
+            }
+
+            for (int i = 0; i < activated.size(); i++) {
+                for (int j = 0; j < tagsBox.getItems().size(); j++) {
+                    if (tagsBox.getItems().get(j).getText().equals(activated.get(i))) {
+                        tagsBox.getItems().get(j).setSelected(true);
+                    }
+                }
+            }
+        }
+        eliminateIreleventTags();
+    }
+
+    private void eliminateIreleventTags() {
+        List<String> relevantTags = TagUtils.findTags(new ArrayList<>(notesList.getItems()));
+        for (int i = 0; i < tagsBox.getItems().size(); i++) {
+            if (!tagsBox.getItems().get(i).isSelected()
+            && !relevantTags.contains(tagsBox.getItems().get(i).getText())) {
+                tagsBox.getItems().remove(i);
+                i--;
+            }
+        }
+        List<String> currentTags = new ArrayList<>();
+        for (int i = 0; i < tagsBox.getItems().size(); i++) {
+            currentTags.add(tagsBox.getItems().get(i).getText());
+        }
+        for (int i = 0; i<relevantTags.size(); i++) {
+            if (!currentTags.contains(relevantTags.get(i))) {
+                CheckBox c = new CheckBox(relevantTags.get(i));
+                c.setOnAction(actionEvent -> {searchSetup();eliminateIreleventTags();});
+                tagsBox.getItems().add(c);
             }
         }
     }
