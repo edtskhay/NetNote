@@ -2,8 +2,10 @@ package server.api;
 
 import commons.EmbedFile;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import server.service.EmbedFileService;
 import java.util.*;
 
@@ -19,8 +21,22 @@ public class EmbedFileController {
     }
 
     @GetMapping(path = { "", "/" })
-    public List<EmbedFile> getAll() {
-        return fileService.getAll();
+    public ResponseEntity<List<EmbedFile>> getAll() {
+        return ResponseEntity.ok(fileService.getAll());
+    }
+
+    /**
+     * Returns a file by ID.
+     * @param fileId file ID.
+     * @return returns file with specified ID, or returns '404 Not Found' if file could not be found.
+     */
+    @GetMapping("/{fileId}")
+    public ResponseEntity<EmbedFile> getById(@PathVariable Long fileId) {
+        try {
+            return ResponseEntity.ok(fileService.getById(fileId));
+        } catch (NoSuchElementException _) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
     }
 
     @GetMapping("/collections/{collectionName}/notes/{noteTitle}/files/{filename:.+}")
