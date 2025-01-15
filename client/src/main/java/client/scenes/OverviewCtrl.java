@@ -285,6 +285,14 @@ public class OverviewCtrl {
                     title.setText(notesList.getItems().get(previousIndex).getNoteTitle());
                     notesList.getSelectionModel().select(previousIndex);
 
+                    Notifications notificationBuilder = Notifications.create();
+                    notificationBuilder.title(language.getBundle().getString("notif.renamed"));
+                    notificationBuilder.graphic(null);
+                    notificationBuilder.hideAfter(Duration.seconds(1.75));
+                    notificationBuilder.position(Pos.BOTTOM_RIGHT);
+                    notificationBuilder.owner(main.getPrimaryStage());
+                    notificationBuilder.show();
+
                 }else {
                     titleEditing = newValue;
                     save();
