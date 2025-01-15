@@ -116,6 +116,7 @@ public class ServerUtils {
      * Renames a file with specified ID.
      * @param fileId file ID
      * @param newName new filename
+     * @return file with new name
      */
     public EmbedFile renameFile(Long fileId, String newName) {
         return ClientBuilder.newClient(new ClientConfig())
