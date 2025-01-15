@@ -147,7 +147,5 @@ public class Config {
         return res;
     }
 
-    public boolean hasCollectionByName(Collection collection) {
-        return true;
-    }
+
 }

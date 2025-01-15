@@ -935,8 +935,7 @@ public class OverviewCtrl {
             ||((selected.equals(language.getBundle().getString("main.collectConfig.all"))
             || selected.equals(language.getBundle().getString("main.collectConfig.edit"))
             &&config.hasCollectionByName(notes.get(i).getCollection())))){
-            ||(selected.equals(language.getBundle().getString("main.collectConfig.all"))
-            &&config.hasCollectionByName(notes.get(i).getCollection()))){
+
                 result.add(notes.get(i));
             }
         }
@@ -1068,6 +1067,9 @@ public class OverviewCtrl {
             for (int i = 0; i < currentItems.size(); i++) {
                 if (!currentItems.get(i).getText().equals(tags.get(i))) {
                     UpdateNeeded = true;
+                    if (currentItems.get(i).isSelected()){
+                        return;
+                    }
                 }
             }
         }
