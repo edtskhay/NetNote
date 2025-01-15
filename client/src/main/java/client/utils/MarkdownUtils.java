@@ -12,7 +12,7 @@ public class MarkdownUtils {
     public static String renderHtml(String markdown,ServerUtils server) {
         Parser parser = Parser.builder().build();
         Node document = parser.parse(markdown);
-        HtmlRenderer renderer = HtmlRenderer.builder().build();
+        HtmlRenderer renderer = HtmlRenderer.builder().escapeHtml(true).build();
         String HtmlText = renderer.render(document);
         return convertMarkdownWithLinks(HtmlText,server);
     }
@@ -26,7 +26,7 @@ public class MarkdownUtils {
     public static String convertMarkdownWithLinks(String htmlContent,ServerUtils server) {
         //written by chatGPT mainly with minimal changes
         // Step 1: Convert #word to a styled <span>
-        String wordRegex = "#(\\w+)";
+        String wordRegex = "#([\\p{L}\\p{N}_]+)";
         Pattern wordPattern = Pattern.compile(wordRegex);
         Matcher wordMatcher = wordPattern.matcher(htmlContent);
 
