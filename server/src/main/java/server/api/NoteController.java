@@ -3,6 +3,7 @@ package server.api;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.service.CollectionService;
+import server.service.EmbedFileService;
 import server.service.NoteService;
 import commons.Note;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,11 +17,14 @@ public class NoteController {
 
     private final NoteService noteService;
     private final CollectionService collectionService;
+    private final EmbedFileService fileService;
 
     @Autowired
-    public NoteController(NoteService noteService, CollectionService collectionService) {
+    public NoteController(NoteService noteService, CollectionService collectionService,
+                          EmbedFileService fileService) {
         this.noteService = noteService;
         this.collectionService = collectionService;
+        this.fileService = fileService;
     }
 
     @GetMapping(path = { "", "/" })
@@ -48,6 +52,7 @@ public class NoteController {
 
     @DeleteMapping("/{id}")
     public void deleteById(@PathVariable("id") Long id) {
+        fileService.deleteAllByNoteId(id);
         noteService.deleteById(id);
     }
 
