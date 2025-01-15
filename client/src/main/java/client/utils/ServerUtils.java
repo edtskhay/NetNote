@@ -57,6 +57,16 @@ public class ServerUtils {
                 });
     }
 
+    public Note getNoteByTitle(String title) {
+        List<Note> notes = getNotes();
+        for (Note note : notes) {
+            if (note.getNoteTitle().equals(title)) {
+                return note;
+            }
+        }
+        return null;
+    }
+
     public List<Collection> getCollections() {
         return ClientBuilder.newClient(new ClientConfig())
                 .target(SERVER).path("api/collections")

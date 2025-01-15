@@ -884,6 +884,7 @@ public class OverviewCtrl {
     }
 
     public void saveCollection(String title){
+        currentNote = server.getNoteByTitle(this.title.getText());
         if (config.hasCollection(new Collection(title))) {
             currentNote.setCollection(config.getCollectionByName(title));
         }
@@ -928,7 +929,7 @@ public class OverviewCtrl {
             if (selected.equals(notes.get(i).getCollection().getName())
             ||((selected.equals(language.getBundle().getString("main.collectConfig.all"))
             || selected.equals(language.getBundle().getString("main.collectConfig.edit"))
-            &&config.hasCollection(notes.get(i).getCollection())))){
+            &&config.hasCollectionByName(notes.get(i).getCollection())))){
                 result.add(notes.get(i));
             }
         }
@@ -936,6 +937,7 @@ public class OverviewCtrl {
     }
 
     public void makeCollectionDefault(String title){
+        currentNote = server.getNoteByTitle(this.title.getText());
         if (config.hasCollection(new Collection(title))) {
             defaultCollection = config.getCollectionByName(title);
         }
