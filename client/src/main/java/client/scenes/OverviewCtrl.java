@@ -10,6 +10,7 @@ import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
@@ -57,6 +58,15 @@ public class OverviewCtrl {
     private ListView<Note> notesList;
     @FXML
     private ChoiceBox<String> searchConfigBox;
+
+    @FXML
+    private VBox editingArea;
+
+    @FXML
+    private Label noNoteSelected;
+
+    @FXML
+    private Label emptyNotes;
 
     @FXML
     private ComboBox<HBox> languageSelect;
@@ -151,6 +161,7 @@ public class OverviewCtrl {
         updatTagList();
         searchSetup();
         setDefaultSelect();
+        setEditingArea();
     }
 
     //region Notes
@@ -160,14 +171,40 @@ public class OverviewCtrl {
     public void loadNotes() {
 
 
-        IndexRange titleSelection=title.getSelection();
-        IndexRange noteContentSelection=noteContent.getSelection();
         List<Note> notes = getNotesInCollection();
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
 
+        setEditingArea();
+
+
         updatTagList();
     }
+
+    public void setEditingArea(){
+
+        boolean emptyCollection = getNotesInCollection().isEmpty();
+        boolean noSelection = (notesList.getSelectionModel().isEmpty());
+
+        editingArea.setVisible(!emptyCollection && !noSelection);
+
+        displayAddRequest(emptyCollection);
+        displaySelectRequest(emptyCollection, noSelection);
+    }
+
+    public void displayAddRequest(boolean emptyCollection){
+        emptyNotes.setVisible(emptyCollection);
+    }
+
+    public void displaySelectRequest(boolean emptyCollection, boolean noSelection){
+        if(!emptyCollection){
+            noNoteSelected.setVisible(noSelection);
+        }
+
+    }
+
+
+
 
     /**
      * Used by reload button.
@@ -175,6 +212,9 @@ public class OverviewCtrl {
     public void reloadNotes(){
         if(server.isServerAvailable()){
             loadNotes();
+
+            clearTags();
+            clearSearchBar();
 
             Notifications notificationBuilder = Notifications.create();
             notificationBuilder.title(language.getBundle().getString("notif.reload"));
@@ -220,6 +260,7 @@ public class OverviewCtrl {
                         updateHtml();
                         currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
                         updatTagList();
+                        setEditingArea();
 
                     }
                     catch (NullPointerException _) {}
@@ -237,7 +278,32 @@ public class OverviewCtrl {
 
                     reportEmptyTitle();
                     title.requestFocus();
-                } else {
+                }if(notesList.getItems().stream()
+                        .anyMatch(note -> note.getNoteTitle().equals(title.getText()))){
+
+                    titleEditing = newValue;
+
+                    save();
+
+                    boolean enableDuplicate = notesList.getItems()
+                            .get(previousIndex)
+                            .getNoteTitle()
+                            .equals(title.getText());
+
+                    if(!enableDuplicate){
+                        title.setText(notesList.getItems().get(previousIndex).getNoteTitle());
+                        notesList.getSelectionModel().select(previousIndex);
+
+                        Notifications notificationBuilder = Notifications.create();
+                        notificationBuilder.title(language.getBundle().getString("notif.renamed"));
+                        notificationBuilder.graphic(null);
+                        notificationBuilder.hideAfter(Duration.seconds(1.75));
+                        notificationBuilder.position(Pos.BOTTOM_RIGHT);
+                        notificationBuilder.owner(main.getPrimaryStage());
+                        notificationBuilder.show();
+                    }
+
+                }else {
                     titleEditing = newValue;
                     save();
                 }
@@ -586,13 +652,15 @@ public class OverviewCtrl {
     public void searchSetup() {
         items = FXCollections.observableList(searchNotes(getNotesInCollection(),
                 searchBar.getText(), searchConfigBox.getValue()));
-        items = tagFilter(items);
-        notesList.setItems(items);
+        ObservableList<Note> filteredWithTags = tagFilter(items);
+        notesList.setItems(filteredWithTags);
+        setEditingArea();
     }
 
     private ObservableList<Note> tagFilter(ObservableList<Note> items) {
         ArrayList<String> filters = new ArrayList<String>();
         ArrayList<CheckBox> tags = new ArrayList<CheckBox>(tagsBox.getItems());
+
         for (int i = 0; i < tags.size(); i++) {
             if (tags.get(i).isSelected()) {
                 filters.add(tags.get(i).getText());
