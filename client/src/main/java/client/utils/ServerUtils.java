@@ -29,12 +29,14 @@ import java.util.List;
 import commons.Collection;
 import commons.EmbedFile;
 import commons.Note;
+import jakarta.ws.rs.HttpMethod;
 import org.glassfish.jersey.client.ClientConfig;
 
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
+import org.glassfish.jersey.client.ClientProperties;
 
 public class ServerUtils {
 
@@ -129,6 +131,19 @@ public class ServerUtils {
                 .target(SERVER).path("api/files/add")
                 .request(APPLICATION_JSON)
                 .post(Entity.entity(file, APPLICATION_JSON), EmbedFile.class);
+    }
+
+    /**
+     * Renames a file with specified ID.
+     * @param fileId file ID
+     * @param newName new filename
+     * @return file with new name
+     */
+    public EmbedFile renameFile(Long fileId, String newName) {
+        return ClientBuilder.newClient(new ClientConfig())
+            .target(SERVER).path("api/files/" + fileId + "/rename/" + newName)
+            .request(APPLICATION_JSON)
+            .post(null, EmbedFile.class);
     }
 
     public boolean isServerAvailable() {

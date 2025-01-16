@@ -2,8 +2,10 @@ package server.api;
 
 import commons.EmbedFile;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import server.service.EmbedFileService;
 import java.util.*;
 
@@ -18,29 +20,83 @@ public class EmbedFileController {
         this.fileService = fileService;
     }
 
+    /**
+     * Returns all files in the DB (if any).
+     * @return list of files (if any).
+     */
     @GetMapping(path = { "", "/" })
-    public List<EmbedFile> getAll() {
-        return fileService.getAll();
+    public ResponseEntity<List<EmbedFile>> getAll() {
+        return ResponseEntity.ok(fileService.getAll());
     }
 
-    @GetMapping("collections/{collectionName}/notes/{noteTitle}/files/{filename:.+}")
+    /**
+     * Returns a file by ID.
+     * @param fileId file ID.
+     * @return file with specified ID, or returns '404 Not Found' if file could not be found.
+     */
+    @GetMapping("/{fileId}")
+    public ResponseEntity<EmbedFile> getById(@PathVariable Long fileId) {
+        try {
+            return ResponseEntity.ok(fileService.getById(fileId));
+        } catch (NoSuchElementException _) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    /**
+     * Returns a file specified by the name of the collection it's located in, the title of the note
+     * it is connected to, and the filename.
+     * @param collectionName collection name
+     * @param noteTitle note title
+     * @param filename filename
+     * @return file with specified variables, or returns '404 Not Found' if file could not be found.
+     */
+    @GetMapping("/collections/{collectionName}/notes/{noteTitle}/files/{filename:.+}")
     public ResponseEntity<EmbedFile> getByNote(@PathVariable String collectionName,
                                                  @PathVariable String noteTitle,
                                                  @PathVariable String filename) {
-        EmbedFile file = fileService.getByNote(noteTitle, collectionName, filename);
-        return ResponseEntity.ok(file);
+        try {
+            EmbedFile file = fileService.getByNote(noteTitle, collectionName, filename);
+            return ResponseEntity.ok(file);
+        } catch (NoSuchElementException _) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
     }
 
-    @GetMapping("collections/{collectionName}/notes/{noteTitle}")
+    /**
+     * Returns all files specified by the name of the collection they're located in, and the
+     * title of the note they are connected to.
+     * @param collectionName name of collection
+     * @param noteTitle note title
+     * @return list of files with specified variables (if any).
+     */
+    @GetMapping("/collections/{collectionName}/notes/{noteTitle}")
     public ResponseEntity<List<EmbedFile>> getAllByNote(@PathVariable String collectionName,
                                                         @PathVariable String noteTitle) {
         List<EmbedFile> files = fileService.getAllByNote(noteTitle, collectionName);
         return ResponseEntity.ok(files);
     }
 
+    /**
+     * Adds a file to the DB.
+     * @param file Embedded file
+     * @return the newly added file
+     */
     @PostMapping("/add")
     public ResponseEntity<EmbedFile> addFile(@RequestBody EmbedFile file) {
         fileService.addFile(file);
         return ResponseEntity.ok(file);
+    }
+
+    /**
+     * Renames a file with specified ID.
+     * @param fileId file ID
+     * @param newName new filename
+     * @return file with new name
+     */
+    @PostMapping("/{fileId}/rename/{newName}")
+    public ResponseEntity<EmbedFile> renameFile(@PathVariable Long fileId, @PathVariable String newName) {
+        EmbedFile updatedFile = fileService.renameFile(fileId, newName);
+        return ResponseEntity.ok(updatedFile);
     }
 }

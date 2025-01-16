@@ -39,6 +39,8 @@ public class EmbedFile {
         return fileName;
     }
 
+    public void setFileName(String fileName) { this.fileName = fileName; }
+
     public byte[] getFile() {
         return file;
     }
