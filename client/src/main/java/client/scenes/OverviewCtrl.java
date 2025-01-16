@@ -213,6 +213,9 @@ public class OverviewCtrl {
         if(server.isServerAvailable()){
             loadNotes();
 
+            clearTags();
+            clearSearchBar();
+
             Notifications notificationBuilder = Notifications.create();
             notificationBuilder.title(language.getBundle().getString("notif.reload"));
             notificationBuilder.graphic(null);
@@ -282,16 +285,23 @@ public class OverviewCtrl {
 
                     save();
 
-                    title.setText(notesList.getItems().get(previousIndex).getNoteTitle());
-                    notesList.getSelectionModel().select(previousIndex);
+                    boolean enableDuplicate = notesList.getItems()
+                            .get(previousIndex)
+                            .getNoteTitle()
+                            .equals(title.getText());
 
-                    Notifications notificationBuilder = Notifications.create();
-                    notificationBuilder.title(language.getBundle().getString("notif.renamed"));
-                    notificationBuilder.graphic(null);
-                    notificationBuilder.hideAfter(Duration.seconds(1.75));
-                    notificationBuilder.position(Pos.BOTTOM_RIGHT);
-                    notificationBuilder.owner(main.getPrimaryStage());
-                    notificationBuilder.show();
+                    if(!enableDuplicate){
+                        title.setText(notesList.getItems().get(previousIndex).getNoteTitle());
+                        notesList.getSelectionModel().select(previousIndex);
+
+                        Notifications notificationBuilder = Notifications.create();
+                        notificationBuilder.title(language.getBundle().getString("notif.renamed"));
+                        notificationBuilder.graphic(null);
+                        notificationBuilder.hideAfter(Duration.seconds(1.75));
+                        notificationBuilder.position(Pos.BOTTOM_RIGHT);
+                        notificationBuilder.owner(main.getPrimaryStage());
+                        notificationBuilder.show();
+                    }
 
                 }else {
                     titleEditing = newValue;
