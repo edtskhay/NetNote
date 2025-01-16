@@ -9,20 +9,21 @@ import java.util.regex.Pattern;
 
 public class MarkdownUtils {
 
-    public static String renderHtml(String markdown) {
+    public static String renderHtml(String markdown,ServerUtils server) {
         Parser parser = Parser.builder().build();
         Node document = parser.parse(markdown);
         HtmlRenderer renderer = HtmlRenderer.builder().build();
         String HtmlText = renderer.render(document);
-        return convertMarkdownWithLinks(HtmlText);
+        return convertMarkdownWithLinks(HtmlText,server);
     }
 
     /**
      * the function takes a ready html and add buttons and links to it
      * @param htmlContent previues html
+     * @param server server to cheak if the note exist
      * @return new html with ther relvent changes
      */
-    public static String convertMarkdownWithLinks(String htmlContent) {
+    public static String convertMarkdownWithLinks(String htmlContent,ServerUtils server) {
         //written by chatGPT mainly with minimal changes
         // Step 1: Convert #word to a styled <span>
         String wordRegex = "#(\\w+)";
@@ -50,9 +51,18 @@ public class MarkdownUtils {
 
         while (linkMatcher.find()) {
             String linkText = linkMatcher.group(1);
-            String replacement = "<a href=\"#\" style=\"text-decoration: none; color: blue; font-size: 14px; font-family: Arial, sans-serif; " +
-                    "border-bottom: 1px dashed blue;\" onclick=\"handleLinkClick('" + linkText + "')\">" + linkText + "</a>";
-            linkMatcher.appendReplacement(finalContent, replacement);
+            try {
+                if (server.hasNote(linkText)) {
+                    String replacement = "<a href=\"#\" style=\"text-decoration: none; color: blue; font-size: 14px; font-family: Arial, sans-serif; " +
+                            "border-bottom: 1px dashed blue;\" onclick=\"handleLinkClick('" + linkText + "')\">" + linkText + "</a>";
+                    linkMatcher.appendReplacement(finalContent, replacement);
+                }
+            }
+            catch (NullPointerException e){
+                String replacement = "<a href=\"#\" style=\"text-decoration: none; color: blue; font-size: 14px; font-family: Arial, sans-serif; " +
+                        "border-bottom: 1px dashed blue;\" onclick=\"handleLinkClick('" + linkText + "')\">" + linkText + "</a>";
+                linkMatcher.appendReplacement(finalContent, replacement);
+            }
         }
         linkMatcher.appendTail(finalContent);
 

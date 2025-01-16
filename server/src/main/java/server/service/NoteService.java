@@ -37,6 +37,8 @@ public class NoteService {
                         noteRepo.findById(note.getNoteId()).get().getNoteTitle()))) {
             String newTitle = note.getNoteTitle();
             String oldTitle = noteRepo.findById(note.getNoteId()).get().getNoteTitle();
+            LinkUtils.findReplace(note,
+                    "[[" + oldTitle + "]]", "[[" + newTitle + "]]");
             noteRepo.save(note);
 
             ArrayList<Note> notes = new ArrayList<>(noteRepo.findAll());

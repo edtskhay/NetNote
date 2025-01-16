@@ -66,13 +66,13 @@
                   <Font name="Arial Rounded MT Bold" size="20.0" />
                </font>
             </Label>
-            <ChoiceBox fx:id="searchConfigBox" accessibleText="Skibidi" layoutX="549.0" layoutY="40.0" onAction="#searchSetup" prefWidth="150.0" />
+            <ChoiceBox fx:id="searchConfigBox" accessibleText="Skibidi" layoutX="428.0" layoutY="40.0" onAction="#searchSetup" prefWidth="150.0" />
             <ListView fx:id="tagsBox" layoutX="749.0" prefHeight="81.0" prefWidth="150.0" />
-            <Label layoutX="704.0" layoutY="32.0" prefHeight="17.0" prefWidth="45.0" text="tags:" />
-            <Button fx:id="clearSearchButton" layoutX="295.0" layoutY="40.0" mnemonicParsing="false" onAction="#clearSearchBar" prefHeight="25.0" prefWidth="94.0" text="%main.clearSearch" />
-            <Label layoutX="430.0" layoutY="17.0" text="%main.collection" />
-            <ComboBox fx:id="collectionsBox" layoutX="549.0" layoutY="13.0" onAction="#setCollection" prefWidth="150.0" />
-            <ComboBox fx:id="languageSelect" layoutX="414.0" layoutY="40.0" onAction="#swapLanguageListener" prefHeight="25.0" prefWidth="106.0" />
+            <Label layoutX="682.0" layoutY="15.0" prefHeight="17.0" prefWidth="45.0" text="tags:" />
+            <Button fx:id="clearTags" layoutX="633.0" layoutY="40.0" mnemonicParsing="false" onAction="#clearTags" prefHeight="25.0" prefWidth="94.0" text="clear tags" />
+            <Label layoutX="309.0" layoutY="17.0" text="%main.collection" />
+            <ComboBox fx:id="collectionsBox" layoutX="428.0" layoutY="13.0" onAction="#setCollection" prefWidth="150.0" />
+            <ComboBox fx:id="languageSelect" layoutX="293.0" layoutY="40.0" onAction="#swapLanguageListener" prefHeight="25.0" prefWidth="106.0" />
          </children>
       </Pane>
    </top>
