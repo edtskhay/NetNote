@@ -57,6 +57,10 @@ public class Collection {
         this.tags=tags;
     }
 
+    public String toString(){
+        return name;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

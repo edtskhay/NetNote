@@ -71,6 +71,7 @@ public class MainCtrl {
      */
     public void showCollections() {
         collectionStage.setScene(collectionsScene);
+        collectionsCtrl.setup();
         collectionStage.show();
     }
 

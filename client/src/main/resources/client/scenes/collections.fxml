@@ -46,7 +46,7 @@
    <left>
       <VBox prefHeight="216.0" prefWidth="159.0" BorderPane.alignment="CENTER">
          <children>
-            <ListView prefHeight="189.0" prefWidth="117.0" />
+            <ListView fx:id="collectionsList" prefHeight="189.0" prefWidth="117.0" />
             <HBox alignment="TOP_CENTER" prefHeight="27.0" prefWidth="117.0" spacing="20.0">
                <children>
                   <Button fx:id="addButton" mnemonicParsing="false" onAction="#add" prefHeight="18.0" prefWidth="46.0">

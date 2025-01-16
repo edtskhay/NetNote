@@ -6,9 +6,12 @@ import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import commons.Collection;
 import jakarta.inject.Inject;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 
 import javafx.scene.control.*;
+
+import java.util.List;
 
 import static com.google.inject.Guice.createInjector;
 
@@ -18,8 +21,6 @@ public class CollectionsCtrl {
     private Button addButton;
     @FXML
     private Button removeButton;
-    @FXML
-    private Button refreshButton;
     @FXML
     private Button defaultButton;
     @FXML
@@ -33,12 +34,13 @@ public class CollectionsCtrl {
     @FXML
     private Label statusLabel;
     @FXML
-    private CheckBox isNewCollection;
-    @FXML
     private ListView<Collection> collectionsList;
 
-    private ServerUtils server;
-    private MainCtrl main;
+    private final ServerUtils server;
+    private final MainCtrl main;
+
+    private int previousIndex;
+    private Collection currentCollection;
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
@@ -53,17 +55,58 @@ public class CollectionsCtrl {
     public CollectionsCtrl(ServerUtils server, MainCtrl main) {
         this.server = server;
         this.main = main;
+        this.previousIndex = -1;
+        currentCollection = null;
+    }
+
+    public void setup() {
+        showCollectionListener();
+        loadCollections();
+        if (currentCollection == null) {
+            setInitialValues();
+        }
+        else {
+            setTextFields(currentCollection);
+        }
+    }
+
+    public void loadCollections(){
+        List<Collection> collections = server.getCollections();
+        collectionsList.setItems(FXCollections.observableList(collections));
     }
 
     private void setInitialValues() {
         titleText.setText("");
         serverText.setText("");
         serverNameText.setText("");
-        isNewCollection.setSelected(false);
     }
 
+    public void showCollectionListener() {
+        collectionsList.getSelectionModel().selectedItemProperty().addListener(
+                (_, _, collection) -> {
+                    try {
+                        int newIndex = collectionsList.getSelectionModel().getSelectedIndex();
+                        currentCollection = collection;
 
-    public void add() {}
+                        if(newIndex != -1  && newIndex != previousIndex){
+                            previousIndex = newIndex;
+                            setTextFields(collection);
+                        }
+                    }
+                    catch (NullPointerException _) {}
+                }
+        );
+    }
+
+    public void setTextFields(Collection collection) {
+        // titleText.setText({CLIENT SIDE COLLECTION NAME}); / TODO client-side collection name
+        serverText.setText("http://localhost:8080/");
+        serverNameText.setText(collection.getName());
+    }
+
+    public void add() {
+
+    }
 
     public void save(){
         main.saveCollection(titleText.getText());
@@ -88,6 +131,7 @@ public class CollectionsCtrl {
     public void onServerNameType(){
 
     }
+
 
 
 }
