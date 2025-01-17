@@ -12,4 +12,5 @@ public interface EmbedFileRepository extends JpaRepository<EmbedFile, Long> {
     Optional<EmbedFile> getByNoteNoteTitleAndCollectionNameAndFileName(
             String noteTitle, String collectionName, String fileName);
     List<EmbedFile> getFilesByNoteNoteTitleAndCollectionName(String noteTitle, String collectionName);
+    void deleteAllByNoteNoteId(Long noteId);
 }
