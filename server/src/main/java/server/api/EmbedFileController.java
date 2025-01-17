@@ -99,4 +99,13 @@ public class EmbedFileController {
         EmbedFile updatedFile = fileService.renameFile(fileId, newName);
         return ResponseEntity.ok(updatedFile);
     }
+
+    /**
+     * Deletes file with specified ID.
+     * @param fileId file ID
+     */
+    @DeleteMapping("/delete/{fileId}")
+    public void deleteFile(@PathVariable Long fileId) {
+        fileService.deleteFile(fileId);
+    }
 }
