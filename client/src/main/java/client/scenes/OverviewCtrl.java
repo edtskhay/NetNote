@@ -757,7 +757,16 @@ public class OverviewCtrl {
                 .anyMatch(fileLabel -> fileLabel instanceof Label
                     && ((Label) fileLabel).getText().equals(file.getName()));
             if (!duplicate) {
-                Label fileLabel = new Label(file.getName());
+                byte[] data = new byte[0];
+                try {
+                    data = Files.readAllBytes(file.toPath());
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+                EmbedFile embedFile = new EmbedFile(file.getName(),
+                    data, currentNote, currentNote.getCollection());
+
+                Label fileLabel = new Label(embedFile.getFileName());
                 fileLabel.setStyle(
                     "-fx-padding: 3;" +
                         "-fx-background-color: #9EBDA4;" +
@@ -765,9 +774,10 @@ public class OverviewCtrl {
                         "-fx-background-radius: 5px;" +
                         "-fx-pref-height: 25px"
                 );
-                addFileMenu(file, fileLabel);
+                addFileMenu(embedFile, fileLabel);
                 filePane.getChildren().add(fileLabel);
-                uploadFile(file);
+
+                uploadFile(embedFile);
                 System.out.println("Successfully added new file " +
                     file.getName());
             } else {
@@ -780,16 +790,18 @@ public class OverviewCtrl {
         }
     }
 
-    public void addFileMenu(File file, Label fileLabel) {
+    public void addFileMenu(EmbedFile embedFile, Label fileLabel) {
         ContextMenu contextMenu = new ContextMenu();
         MenuItem downloadItem = new MenuItem("Download file");
-        downloadItem.setOnAction(e -> downloadFile(file));
+        downloadItem.setOnAction(e -> downloadFile(embedFile));
         contextMenu.getItems().add(downloadItem);
         fileLabel.setOnContextMenuRequested(e -> contextMenu
-            .show(fileLabel, e.getSceneX(), e.getSceneY()));
+            .show(fileLabel, e.getScreenX(), e.getScreenY()));
     }
 
-    public void downloadFile(File file) {
+    public void downloadFile(EmbedFile embedFile) {
+        File file = null;
+        file = convertToFile(embedFile);
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Download the file");
         String fileName = file.getName();
@@ -816,7 +828,17 @@ public class OverviewCtrl {
                 alert.showAndWait();
             }
         }
+    }
 
+    public File convertToFile(EmbedFile embedFile) {
+        File tempDir = new File(System.getProperty("java.io.tmpdir"));
+        File file = new File(tempDir, embedFile.getFileName());
+        try (FileOutputStream fileOutputStream = new FileOutputStream(file)) {
+            fileOutputStream.write(embedFile.getFile());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return file;
     }
 
     /**
@@ -824,17 +846,9 @@ public class OverviewCtrl {
      *
      * @param selectedFile the selected file
      */
-    public void uploadFile(File selectedFile) {
-        String name = selectedFile.getName();
-        try {
-            byte[] content = FileUtils.readFileToByteArray(selectedFile);
-            Collection c = currentNote.getCollection();
-            EmbedFile file = new EmbedFile(name, content, currentNote, c);
-            server.addEmbeddedFile(file);
-            System.out.println(selectedFile);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+    public void uploadFile(EmbedFile selectedFile) {
+        server.addEmbeddedFile(selectedFile);
+        System.out.println(selectedFile);
     }
 
     /**
