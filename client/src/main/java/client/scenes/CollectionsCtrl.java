@@ -7,6 +7,7 @@ import com.google.inject.Injector;
 import commons.Collection;
 import jakarta.inject.Inject;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 
 import javafx.scene.control.*;
@@ -40,6 +41,7 @@ public class CollectionsCtrl {
     private final MainCtrl main;
 
     private int previousIndex;
+    private int untitledNumber;
     private Collection currentCollection;
 
     private static final Injector INJECTOR = createInjector(new MyModule());
@@ -57,6 +59,7 @@ public class CollectionsCtrl {
         this.main = main;
         this.previousIndex = -1;
         currentCollection = null;
+        untitledNumber = 1;
     }
 
     public void setup() {
@@ -70,7 +73,10 @@ public class CollectionsCtrl {
         }
     }
 
-    public void loadCollections(){
+    /**
+     * Loads collections into the left menu
+     */
+    public void loadCollections() {
         List<Collection> collections = server.getCollections();
         collectionsList.setItems(FXCollections.observableList(collections));
     }
@@ -99,21 +105,36 @@ public class CollectionsCtrl {
     }
 
     public void setTextFields(Collection collection) {
-        // titleText.setText({CLIENT SIDE COLLECTION NAME}); / TODO client-side collection name
+        titleText.setText(collection.getName()); // We don't differentiate between client-side and server-side collection names for now
         serverText.setText("http://localhost:8080/");
         serverNameText.setText(collection.getName());
+        updateStatusLabel();
     }
 
     public void add() {
+        currentCollection = new Collection("untitled-" + untitledNumber);
+        ObservableList<Collection> collections = collectionsList.getItems();
+        collections.add(currentCollection);
+        updateUntitledNumber(collections);
+        collectionsList.setItems(collections);
+        setTextFields(currentCollection);
+    }
 
+    private void updateUntitledNumber(ObservableList<Collection> collections) {
+        for(Collection collection: collections) {
+            if(collection.getName().matches("untitled-[1-9]+[0-9]*")) { // check if a string is of form `untitled-<positive non-zero integer>`
+                int number = Integer.parseInt(collection.getName().split("-")[1]);
+                untitledNumber = Math.max(untitledNumber, number + 1);
+            }
+        }
     }
 
     public void save(){
-        main.saveCollection(titleText.getText());
+        main.saveCollection(serverNameText.getText());
     }
 
     public void makeDefault() {
-        main.makeCollectionDefault(titleText.getText());
+        main.makeCollectionDefault(serverNameText.getText());
     }
 
     public void remove() {
@@ -132,6 +153,7 @@ public class CollectionsCtrl {
 
     }
 
+    public void updateStatusLabel() {}
 
 
 }
