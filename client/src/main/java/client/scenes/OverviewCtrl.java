@@ -766,10 +766,13 @@ public class OverviewCtrl {
                 EmbedFile embedFile = new EmbedFile(file.getName(),
                     data, currentNote, currentNote.getCollection());
 
+                System.out.println(embedFile.getFileId());
+
                 Label fileLabel = new Label(embedFile.getFileName());
                 fileLabel.setStyle(
                     "-fx-padding: 3;" +
-                        "-fx-background-color: #9EBDA4;" +
+                        "-fx-background-color: #FFFFFF;" +
+                        "-fx-border-color: #000000;" +
                         "-fx-text-fill: BLACK; -fx-border-radius: 5px;" +
                         "-fx-background-radius: 5px;" +
                         "-fx-pref-height: 25px"
@@ -793,8 +796,11 @@ public class OverviewCtrl {
     public void addFileMenu(EmbedFile embedFile, Label fileLabel) {
         ContextMenu contextMenu = new ContextMenu();
         MenuItem downloadItem = new MenuItem("Download file");
+        MenuItem renameItem = new MenuItem("Rename File");
         downloadItem.setOnAction(e -> downloadFile(embedFile));
+        renameItem.setOnAction(e -> renameFile(embedFile, fileLabel));
         contextMenu.getItems().add(downloadItem);
+        contextMenu.getItems().add(renameItem);
         fileLabel.setOnContextMenuRequested(e -> contextMenu
             .show(fileLabel, e.getScreenX(), e.getScreenY()));
     }
@@ -828,6 +834,22 @@ public class OverviewCtrl {
                 alert.showAndWait();
             }
         }
+    }
+
+    public void renameFile(EmbedFile file, Label fileLabel) {
+        TextInputDialog dialog = new TextInputDialog(file.getFileName());
+        dialog.setTitle("Rename File");
+        dialog.setHeaderText("Rename File");
+        dialog.setContentText("Please enter a new file name");
+        Optional<String> result = dialog.showAndWait();
+        result.ifPresent(newName -> {
+            if (newName.isEmpty()) {
+                return;
+            }
+            file.setFileName(newName);
+            fileLabel.setText(newName);
+            server.renameFile(file.getFileId(), newName);
+        });
     }
 
     public File convertToFile(EmbedFile embedFile) {

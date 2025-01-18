@@ -54,10 +54,10 @@ public class ServerUtils {
 
     public List<Note> getNotes() {
         return ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/notes") //
-                .request(APPLICATION_JSON) //
-                .get(new GenericType<List<Note>>() {
-                });
+            .target(SERVER).path("api/notes") //
+            .request(APPLICATION_JSON) //
+            .get(new GenericType<List<Note>>() {
+            });
     }
 
     public Note getNoteByTitle(String title) {
@@ -82,17 +82,17 @@ public class ServerUtils {
 
     public List<Collection> getCollections() {
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/collections")
-                .request(APPLICATION_JSON)
-                .get(new GenericType<List<Collection>>(){
-                });
+            .target(SERVER).path("api/collections")
+            .request(APPLICATION_JSON)
+            .get(new GenericType<List<Collection>>() {
+            });
     }
 
-    public void addCollection(Collection collection){
+    public void addCollection(Collection collection) {
         ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/collections/add")
-                .request(APPLICATION_JSON)
-                .post(Entity.entity(collection, APPLICATION_JSON), Collection.class);
+            .target(SERVER).path("api/collections/add")
+            .request(APPLICATION_JSON)
+            .post(Entity.entity(collection, APPLICATION_JSON), Collection.class);
     }
 
     /**
@@ -103,43 +103,47 @@ public class ServerUtils {
      */
     public Note addNote(Note note) {
         return ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/notes/add/" + note.getCollection().getName()) //
-                .request(APPLICATION_JSON) //
-                .post(Entity.entity(note, APPLICATION_JSON), Note.class);
+            .target(SERVER).path("api/notes/add/" + note.getCollection().getName()) //
+            .request(APPLICATION_JSON) //
+            .post(Entity.entity(note, APPLICATION_JSON), Note.class);
     }
 
     /**
      * this method index and delete coresponding note
+     *
      * @param idx index of the note to delete
      * @return the note being saved
      */
     public Note deletNoteByIdx(long idx) {
         return ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/notes/"+idx) //
-                .request(APPLICATION_JSON) //
-                .delete(Note.class);
-				//credit to the goat chatGPT,
-				// for replacing "api/notes"+idx with "api/notes/"+idx
+            .target(SERVER).path("api/notes/" + idx) //
+            .request(APPLICATION_JSON) //
+            .delete(Note.class);
+        //credit to the goat chatGPT,
+        // for replacing "api/notes"+idx with "api/notes/"+idx
     }
 
     /**
      * Adds a file to the DB.
+     *
      * @param file The file to add
      */
     public void addEmbeddedFile(EmbedFile file) {
         ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/files/add")
-                .request(APPLICATION_JSON)
-                .post(Entity.entity(file, APPLICATION_JSON), EmbedFile.class);
+            .target(SERVER).path("api/files/add")
+            .request(APPLICATION_JSON)
+            .post(Entity.entity(file, APPLICATION_JSON), EmbedFile.class);
     }
 
     /**
      * Renames a file with specified ID.
-     * @param fileId file ID
+     *
+     * @param fileId  file ID
      * @param newName new filename
      * @return file with new name
      */
     public EmbedFile renameFile(Long fileId, String newName) {
+        System.out.println(SERVER + "api/files/" + fileId + "/rename/" + newName);
         return ClientBuilder.newClient(new ClientConfig())
             .target(SERVER).path("api/files/" + fileId + "/rename/" + newName)
             .request(APPLICATION_JSON)
@@ -148,21 +152,22 @@ public class ServerUtils {
 
     /**
      * Deletes file with specified ID.
+     *
      * @param fileID file ID
      */
     public void deleteEmbeddedFile(Long fileID) {
         ClientBuilder.newClient(new ClientConfig()) //
-                .target(SERVER).path("api/files/delete/" + fileID) //
-                .request(APPLICATION_JSON) //
-                .delete(EmbedFile.class);
+            .target(SERVER).path("api/files/delete/" + fileID) //
+            .request(APPLICATION_JSON) //
+            .delete(EmbedFile.class);
     }
 
     public boolean isServerAvailable() {
         try {
             ClientBuilder.newClient(new ClientConfig()) //
-                    .target(SERVER) //
-                    .request(APPLICATION_JSON) //
-                    .get();
+                .target(SERVER) //
+                .request(APPLICATION_JSON) //
+                .get();
         } catch (ProcessingException e) {
             if (e.getCause() instanceof ConnectException) {
                 return false;
