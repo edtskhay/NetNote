@@ -781,19 +781,19 @@ public class OverviewCtrl {
         server.addCollection(defaultCollection);
     }
 
-    public void saveCollection(String title){
+    public void saveCollection(String title) {
+        currentNote = server.getNoteByTitle(this.title.getText());
         if (config.hasCollection(new Collection(title))) {
             currentNote.setCollection(config.getCollectionByName(title));
-        }
-        else {
+        } else {
             Collection c = new Collection(title);
             currentNote.setCollection(c);
             server.addCollection(c);
             config.addCollection(c);
         }
-        setupCollectionsSelect();
-        currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
+        currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
         save();
+        setupCollectionsSelect();
     }
 
     public ArrayList<Note> getNotesInCollection(){
@@ -832,19 +832,19 @@ public class OverviewCtrl {
         return result;
     }
 
-    public void makeCollectionDefault(String title){
+    public void makeCollectionDefault(String title) {
+        currentNote = server.getNoteByTitle(this.title.getText());
         if (config.hasCollection(new Collection(title))) {
             defaultCollection = config.getCollectionByName(title);
-        }
-        else {
+        } else {
             defaultCollection = new Collection(title);
             server.addCollection(defaultCollection);
             config.addCollection(defaultCollection);
         }
         currentNote.setCollection(defaultCollection);
-        setupCollectionsSelect();
-        currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
+        currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
         save();
+        setupCollectionsSelect();
     }
 
     /**
