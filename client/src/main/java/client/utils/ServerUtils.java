@@ -23,16 +23,20 @@ import java.io.InputStreamReader;
 import java.net.ConnectException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.List;
 
 import commons.Collection;
+import commons.EmbedFile;
 import commons.Note;
+import jakarta.ws.rs.HttpMethod;
 import org.glassfish.jersey.client.ClientConfig;
 
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
+import org.glassfish.jersey.client.ClientProperties;
 
 public class ServerUtils {
 
@@ -54,6 +58,26 @@ public class ServerUtils {
                 .request(APPLICATION_JSON) //
                 .get(new GenericType<List<Note>>() {
                 });
+    }
+
+    public Note getNoteByTitle(String title) {
+        List<Note> notes = getNotes();
+        for (Note note : notes) {
+            if (note.getNoteTitle().equals(title)) {
+                return note;
+            }
+        }
+        return null;
+    }
+
+    public boolean hasNote(String title) {
+        List<Note> notes = getNotes();
+        for (int i = 0; i < notes.size(); i++) {
+            if (notes.get(i).getNoteTitle().equals(title)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public List<Collection> getCollections() {
@@ -94,8 +118,43 @@ public class ServerUtils {
                 .target(SERVER).path("api/notes/"+idx) //
                 .request(APPLICATION_JSON) //
                 .delete(Note.class);
-				//credit to the goat chatGPT,
-				// for replacing "api/notes"+idx with "api/notes/"+idx
+        //credit to the goat chatGPT,
+        // for replacing "api/notes"+idx with "api/notes/"+idx
+    }
+
+    /**
+     * Adds a file to the DB.
+     * @param file The file to add
+     */
+    public void addEmbeddedFile(EmbedFile file) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/files/add")
+                .request(APPLICATION_JSON)
+                .post(Entity.entity(file, APPLICATION_JSON), EmbedFile.class);
+    }
+
+    /**
+     * Renames a file with specified ID.
+     * @param fileId file ID
+     * @param newName new filename
+     * @return file with new name
+     */
+    public EmbedFile renameFile(Long fileId, String newName) {
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/files/" + fileId + "/rename/" + newName)
+                .request(APPLICATION_JSON)
+                .post(null, EmbedFile.class);
+    }
+
+    /**
+     * Deletes file with specified ID.
+     * @param fileID file ID
+     */
+    public void deleteEmbeddedFile(Long fileID) {
+        ClientBuilder.newClient(new ClientConfig()) //
+                .target(SERVER).path("api/files/delete/" + fileID) //
+                .request(APPLICATION_JSON) //
+                .delete(EmbedFile.class);
     }
 
     public boolean isServerAvailable() {
