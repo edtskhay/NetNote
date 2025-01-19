@@ -1,7 +1,9 @@
 package client.scenes;
 
+import client.Config;
 import client.MyFXML;
 import client.MyModule;
+import client.utils.ConfigUtils;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import commons.Collection;
@@ -39,6 +41,7 @@ public class CollectionsCtrl {
 
     private final ServerUtils server;
     private final MainCtrl main;
+    private Config config;
 
     private int previousIndex;
     private int untitledNumber;
@@ -63,6 +66,7 @@ public class CollectionsCtrl {
     }
 
     public void setup() {
+        config = ConfigUtils.readConfig();
         showCollectionListener();
         loadCollections();
         if (currentCollection == null) {
@@ -105,7 +109,13 @@ public class CollectionsCtrl {
     }
 
     public void setTextFields(Collection collection) {
-        titleText.setText(collection.getName()); // We don't differentiate between client-side and server-side collection names for now
+        if(collection.getName().matches("untitled-[1-9]+[0-9]*")) { // check if a string is of form `untitled-<positive non-zero integer>`
+            int number = Integer.parseInt(collection.getName().split("-")[1]);
+            titleText.setText("Untitled " + number);
+        }
+        else {
+            titleText.setText(config.getCollectionClientName(collection));
+        }
         serverText.setText("http://localhost:8080/");
         serverNameText.setText(collection.getName());
         updateStatusLabel();
@@ -130,11 +140,11 @@ public class CollectionsCtrl {
     }
 
     public void save(){
-        main.saveCollection(serverNameText.getText());
+        main.saveCollection(serverNameText.getText(), titleText.getText());
     }
 
     public void makeDefault() {
-        main.makeCollectionDefault(serverNameText.getText());
+        main.makeCollectionDefault(serverNameText.getText(), titleText.getText());
     }
 
     public void remove() {

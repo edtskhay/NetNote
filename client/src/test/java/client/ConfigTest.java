@@ -19,9 +19,9 @@ public class ConfigTest {
     @BeforeEach
     public void setExample() {
         config = Config.create();
-        config.addCollection(new Collection("Collection 1"));
-        config.addCollection(new Collection("Collection 2"));
-        config.addCollection(new Collection("Collection 3"));
+        config.addCollection(new Collection("collection-1"), "Collection 1");
+        config.addCollection(new Collection("collection-2"), "Collection 2");
+        config.addCollection(new Collection("collection-3"), "Collection 3");
     }
 
     @AfterAll
@@ -54,8 +54,8 @@ public class ConfigTest {
     public void deleteByNameTest() {
         config.deleteCollectionByName("Collection 1");
         Config properConfig = Config.create();
-        properConfig.addCollection(new Collection("Collection 2"));
-        properConfig.addCollection(new Collection("Collection 3"));
+        properConfig.addCollection(new Collection("collection-2"), "Collection 2");
+        properConfig.addCollection(new Collection("collection-3"), "Collection 3");
         assertEquals(properConfig, config);
     }
 

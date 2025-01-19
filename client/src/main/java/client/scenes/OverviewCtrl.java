@@ -4,15 +4,11 @@ import client.MainScreen;
 import client.MyFXML;
 import client.MyModule;
 import client.utils.*;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DatabindException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import client.Config;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.stage.FileChooser;
 import javafx.util.Duration;
-import org.apache.commons.io.FileUtils;
 import com.google.inject.Injector;
 import commons.Note;
 import commons.Collection;
@@ -28,9 +24,6 @@ import netscape.javascript.JSObject;
 import javafx.scene.control.TextField;
 
 import java.io.File;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import org.controlsfx.control.Notifications;
@@ -83,7 +76,6 @@ public class OverviewCtrl {
     private Note currentNote; // Attribute to keep track of the currently selected note.
 
     private Config config;
-    private Collection defaultCollection;
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
@@ -137,10 +129,9 @@ public class OverviewCtrl {
 
         if (server.getCollections().isEmpty()){
             createDefaultCollection();
-            // TODO implement separation between client-side and server-side collection names
         }
         else {
-            defaultCollection = server.getCollections().get(0);
+            config.setDefaultCollectionName(server.getCollections().get(0));
         }
         if (server.getNotes().isEmpty()) {
             addNote(); //if the server is empty and client opens, make a default note.
@@ -218,7 +209,7 @@ public class OverviewCtrl {
                         }
 
                         updateHtml();
-                        currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
+                        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
                         updatTagList();
 
                     }
@@ -338,8 +329,8 @@ public class OverviewCtrl {
     public void addNote() {
 
         currentNote = new Note("Untitled","");
-        currentNote.setCollection(defaultCollection);
-        currentNoteCollection.setText("collection: "+currentNote.getCollection().getName());
+        currentNote.setCollection(config.findDefaultCollection());
+        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
         noteContent.setText("");
         title.setText("Untitled");
         save();
@@ -733,7 +724,7 @@ public class OverviewCtrl {
         collectionsBox.getItems().add(
                 language.getBundle().getString("main.collectConfig.all"));
         for (int i = 0; i<config.getCollections().size(); i++) {
-            collectionsBox.getItems().add(config.getCollections().get(i).getName());
+            collectionsBox.getItems().add(config.getCollectionClientName(config.getCollections().get(i)));
         }
         collectionsBox.getItems().add(
                 language.getBundle().getString("main.collectConfig.edit"));
@@ -762,6 +753,7 @@ public class OverviewCtrl {
 
         try {
             if (selected.equals(language.getBundle().getString("main.collectConfig.edit"))) {
+                ConfigUtils.writeConfig(config);
                 main.showCollections();
             }
             searchSetup();
@@ -777,11 +769,11 @@ public class OverviewCtrl {
      * Creates the default collection and posts it to the server
      */
     public void createDefaultCollection(){
-        defaultCollection = new Collection("default");
-        server.addCollection(defaultCollection);
+        Collection defaultCollection = new Collection("default");
+        server.addCollection(config.findDefaultCollection());
     }
 
-    public void saveCollection(String title) {
+    public void saveCollection(String title, String clientName) {
         currentNote = server.getNoteByTitle(this.title.getText());
         if (config.hasCollection(new Collection(title))) {
             currentNote.setCollection(config.getCollectionByName(title));
@@ -789,9 +781,9 @@ public class OverviewCtrl {
             Collection c = new Collection(title);
             currentNote.setCollection(c);
             server.addCollection(c);
-            config.addCollection(c);
+            config.addCollection(c, clientName);
         }
-        currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
+        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
         save();
         setupCollectionsSelect();
     }
@@ -807,7 +799,7 @@ public class OverviewCtrl {
                 }
                 else {
                     setText(item);
-                    if (item.equals(defaultCollection.getName())) {
+                    if (item.equals(config.getCollectionClientName(config.findDefaultCollection()))) {
                         setStyle("-fx-font-weight: bold;");
                     } else {
                         setStyle("-fx-font-weight: normal;");
@@ -832,17 +824,17 @@ public class OverviewCtrl {
         return result;
     }
 
-    public void makeCollectionDefault(String title) {
+    public void makeCollectionDefault(String title, String clientName) {
         currentNote = server.getNoteByTitle(this.title.getText());
         if (config.hasCollection(new Collection(title))) {
-            defaultCollection = config.getCollectionByName(title);
+            config.setDefaultCollectionName(config.getCollectionByName(title));
         } else {
-            defaultCollection = new Collection(title);
-            server.addCollection(defaultCollection);
-            config.addCollection(defaultCollection);
+            config.setDefaultCollectionName(new Collection(title));
+            server.addCollection(config.findDefaultCollection());
+            config.addCollection(config.findDefaultCollection(), clientName);
         }
-        currentNote.setCollection(defaultCollection);
-        currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
+        currentNote.setCollection(config.findDefaultCollection());
+        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
         save();
         setupCollectionsSelect();
     }
