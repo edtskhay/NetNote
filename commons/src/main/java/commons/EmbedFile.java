@@ -12,19 +12,24 @@ public class EmbedFile {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long fileId;
+    private long fileId;
+
     private String fileName;
+
     @JdbcTypeCode(SqlTypes.BLOB)
     private byte[] file;
+
     @ManyToOne
-    @JoinColumn(name="NOTE_ID", nullable = false)
+    @JoinColumn(name = "NOTE_ID", nullable = false)
     private Note note;
+
     @ManyToOne
     @JoinColumn(name = "COLLECTION_ID", nullable = false)
     private Collection collection;
 
     @SuppressWarnings("unused")
-    public EmbedFile() {}
+    public EmbedFile() {
+    }
 
     public EmbedFile(String fileName, byte[] file, Note note, Collection collection) {
         this.fileName = fileName;
@@ -33,13 +38,17 @@ public class EmbedFile {
         this.collection = collection;
     }
 
-    public Long getFileId() { return fileId; }
+    public long getFileId() {
+        return fileId;
+    }
 
     public String getFileName() {
         return fileName;
     }
 
-    public void setFileName(String fileName) { this.fileName = fileName; }
+    public void setFileName(String fileName) {
+        this.fileName = fileName;
+    }
 
     public byte[] getFile() {
         return file;
@@ -54,15 +63,25 @@ public class EmbedFile {
     }
 
     @Override
+    public String toString() {
+        return "EmbedFile{" +
+            "fileId=" + fileId +
+            ", fileName='" + fileName + '\'' +
+            ", note=" + note +
+            ", collection=" + collection +
+            '}';
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         EmbedFile embedFile = (EmbedFile) o;
         return Objects.equals(fileId, embedFile.fileId) &&
-                Objects.equals(fileName, embedFile.fileName) &&
-                Objects.deepEquals(file, embedFile.file) &&
-                Objects.equals(note, embedFile.note) &&
-                Objects.equals(collection, embedFile.collection);
+            Objects.equals(fileName, embedFile.fileName) &&
+            Objects.deepEquals(file, embedFile.file) &&
+            Objects.equals(note, embedFile.note) &&
+            Objects.equals(collection, embedFile.collection);
     }
 
     @Override
