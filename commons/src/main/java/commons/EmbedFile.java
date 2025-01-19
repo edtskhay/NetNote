@@ -38,6 +38,15 @@ public class EmbedFile {
         this.collection = collection;
     }
 
+    // test only constructor
+    public EmbedFile(String fileName, byte[] file, Note note, Collection collection, long fileId) {
+        this.fileName = fileName;
+        this.file = file;
+        this.note = note;
+        this.collection = collection;
+        this.fileId = fileId;
+    }
+
     public long getFileId() {
         return fileId;
     }
@@ -77,7 +86,7 @@ public class EmbedFile {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         EmbedFile embedFile = (EmbedFile) o;
-        return Objects.equals(fileId, embedFile.fileId) &&
+        return
             Objects.equals(fileName, embedFile.fileName) &&
             Objects.deepEquals(file, embedFile.file) &&
             Objects.equals(note, embedFile.note) &&
@@ -86,6 +95,6 @@ public class EmbedFile {
 
     @Override
     public int hashCode() {
-        return Objects.hash(fileId, fileName, Arrays.hashCode(file), note, collection);
+        return Objects.hash(fileName, Arrays.hashCode(file), note, collection);
     }
 }
