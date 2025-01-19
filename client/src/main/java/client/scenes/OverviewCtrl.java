@@ -148,6 +148,7 @@ public class OverviewCtrl {
         setupSearchConfig();
         titleListener();
         searchConfigBoxListener();
+        swapLanguageListener();
         setupCollectionsSelect();
         setupLanguageSelect();
         collectionsSelectListener();
@@ -927,6 +928,10 @@ public class OverviewCtrl {
                 return language.getBundle().getString("main.lang.dutch");
             case "ru":
                 return language.getBundle().getString("main.lang.russian");
+            case "de":
+                return language.getBundle().getString("main.lang.german");
+            case "fr":
+                return language.getBundle().getString("main.lang.french");
             default:
                 return language.getBundle().getString("main.lang.english");
         }
@@ -941,6 +946,10 @@ public class OverviewCtrl {
                 return "client/scenes/icons/netherlands.png";
             case "ru":
                 return "client/scenes/icons/russia.png";
+            case "de":
+                return "client/scenes/icons/germany.png";
+            case "fr":
+                return "client/scenes/icons/france.png";
             default:
                 return "client/scenes/icons/united-states.png";
         }
@@ -955,6 +964,8 @@ public class OverviewCtrl {
         HBox[] languageConfig = {
             generateHBox("en"),
             generateHBox("nl"),
+            generateHBox("de"),
+            generateHBox("fr"),
             generateHBox("ru")
         };
 
@@ -964,62 +975,91 @@ public class OverviewCtrl {
             languageSelect.setValue(generateHBox("nl"));
         } else if (language.getLocale().equals(new Locale("ru", "RU"))) {
             languageSelect.setValue(generateHBox("ru"));
+        } else if (language.getLocale().equals(new Locale("de", "DE"))) {
+            languageSelect.setValue(generateHBox("de"));
+        }else if (language.getLocale().equals(new Locale("fr", "FR"))) {
+            languageSelect.setValue(generateHBox("fr"));
         }
 
         languageSelect.getItems().addAll(languageConfig);
     }
 
+    public void swapLanguageListener(){
+        languageSelect.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            Optional<Label> label = languageSelect.getValue().getChildren()
+                    .stream().filter(node -> node instanceof Label)
+                    .map(node -> (Label) node).findFirst();
 
-    public void swapLanguageListener() {
-        Optional<Label> label = languageSelect.getValue().getChildren()
-            .stream().filter(node -> node instanceof Label)
-            .map(node -> (Label) node).findFirst();
+            String selectedLang = language.getBundle().getString("main.lang.english");
+            if (label.isPresent()) {
+                selectedLang = label.get().getText();
+            }
 
-        String selectedLang = language.getBundle().getString("main.lang.english");
-        if (label.isPresent()) {
-            selectedLang = label.get().getText();
-        }
 
-        if (selectedLang.equals(language.getBundle().getString("main.lang.english"))) {
-            if (!language.getLocale().equals(new Locale("en", "US"))) {
+            if (selectedLang.equals(language.getBundle().getString("main.lang.english"))) {
+                if (!language.getLocale().equals(new Locale("en", "US"))) {
+                    language.swapLanguage(new Locale("en", "US"));
+
+                    config.setLanguage(language.getBundle().getLocale());
+
+                    ConfigUtils.writeConfig(config);
+
+                    MainScreen.reload(language.getLocale());
+
+                }
                 language.swapLanguage(new Locale("en", "US"));
+            } else if (selectedLang
+                    .equals(language.getBundle().getString("main.lang.dutch"))) {
 
-                config.setLanguage(language.getBundle().getLocale());
-                System.out.println(config.getLanguage());
-                ConfigUtils.writeConfig(config);
+                if (!language.getLocale().equals(new Locale("nl", "NL"))) {
+                    language.swapLanguage(new Locale("nl", "NL"));
+                    config.setLanguage(language.getBundle().getLocale());
 
-                MainScreen.reload(language.getLocale());
 
+                    ConfigUtils.writeConfig(config);
+
+                    MainScreen.reload(language.getLocale());
+                }
+            } else if (selectedLang
+                    .equals(language.getBundle().getString("main.lang.russian"))) {
+                if (!language.getLocale().equals(new Locale("ru", "RU"))) {
+                    language.swapLanguage(new Locale("ru", "RU"));
+
+                    config.setLanguage(language.getBundle().getLocale());
+
+                    ConfigUtils.writeConfig(config);
+
+                    MainScreen.reload(language.getLocale());
+                }
+            } else if (selectedLang
+                    .equals(language.getBundle().getString("main.lang.french"))) {
+                if (!language.getLocale().equals(new Locale("fr", "FR"))) {
+                    language.swapLanguage(new Locale("fr", "FR"));
+
+                    config.setLanguage(language.getBundle().getLocale());
+
+                    ConfigUtils.writeConfig(config);
+
+                    MainScreen.reload(language.getLocale());
+                }
+            }else if (selectedLang
+                    .equals(language.getBundle().getString("main.lang.german"))) {
+                if (!language.getLocale().equals(new Locale("de", "DE"))) {
+                    language.swapLanguage(new Locale("de", "DE"));
+
+                    config.setLanguage(language.getBundle().getLocale());
+
+                    ConfigUtils.writeConfig(config);
+
+                    MainScreen.reload(language.getLocale());
+                }
             }
-            language.swapLanguage(new Locale("en", "US"));
-        } else if (selectedLang
-            .equals(language.getBundle().getString("main.lang.dutch"))) {
-
-            if (!language.getLocale().equals(new Locale("nl", "NL"))) {
-                language.swapLanguage(new Locale("nl", "NL"));
-                config.setLanguage(language.getBundle().getLocale());
-
-                System.out.println(config.getLanguage());
-                ConfigUtils.writeConfig(config);
-
-                MainScreen.reload(language.getLocale());
-            }
-        } else if (selectedLang
-            .equals(language.getBundle().getString("main.lang.russian"))) {
-            if (!language.getLocale().equals(new Locale("ru", "RU"))) {
-                language.swapLanguage(new Locale("ru", "RU"));
-
-                config.setLanguage(language.getBundle().getLocale());
-                System.out.println(config.getLanguage());
-                ConfigUtils.writeConfig(config);
-
-                MainScreen.reload(language.getLocale());
-            }
-
-        }
-
-
+        });
     }
+
+
+
+
 
 
     /**
