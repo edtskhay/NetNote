@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import server.service.EmbedFileService;
+
 import java.util.*;
 
 @RestController
@@ -22,15 +23,17 @@ public class EmbedFileController {
 
     /**
      * Returns all files in the DB (if any).
+     *
      * @return list of files (if any).
      */
-    @GetMapping(path = { "", "/" })
+    @GetMapping(path = {"", "/"})
     public ResponseEntity<List<EmbedFile>> getAll() {
         return ResponseEntity.ok(fileService.getAll());
     }
 
     /**
      * Returns a file by ID.
+     *
      * @param fileId file ID.
      * @return file with specified ID, or returns '404 Not Found' if file could not be found.
      */
@@ -46,15 +49,16 @@ public class EmbedFileController {
     /**
      * Returns a file specified by the name of the collection it's located in, the title of the note
      * it is connected to, and the filename.
+     *
      * @param collectionName collection name
-     * @param noteTitle note title
-     * @param filename filename
+     * @param noteTitle      note title
+     * @param filename       filename
      * @return file with specified variables, or returns '404 Not Found' if file could not be found.
      */
     @GetMapping("/collections/{collectionName}/notes/{noteTitle}/files/{filename:.+}")
     public ResponseEntity<EmbedFile> getByNote(@PathVariable String collectionName,
-                                                 @PathVariable String noteTitle,
-                                                 @PathVariable String filename) {
+                                               @PathVariable String noteTitle,
+                                               @PathVariable String filename) {
         try {
             EmbedFile file = fileService.getByNote(noteTitle, collectionName, filename);
             return ResponseEntity.ok(file);
@@ -66,8 +70,9 @@ public class EmbedFileController {
     /**
      * Returns all files specified by the name of the collection they're located in, and the
      * title of the note they are connected to.
+     *
      * @param collectionName name of collection
-     * @param noteTitle note title
+     * @param noteTitle      note title
      * @return list of files with specified variables (if any).
      */
     @GetMapping("/collections/{collectionName}/notes/{noteTitle}")
@@ -79,29 +84,40 @@ public class EmbedFileController {
 
     /**
      * Adds a file to the DB.
+     *
      * @param file Embedded file
      * @return the newly added file
      */
     @PostMapping("/add")
     public ResponseEntity<EmbedFile> addFile(@RequestBody EmbedFile file) {
-        fileService.addFile(file);
-        return ResponseEntity.ok(file);
+        System.out.println(file);
+        try {
+            EmbedFile embedFile = fileService.addFile(file);
+            System.out.println(embedFile);
+            return ResponseEntity.status(HttpStatus.CREATED).body(embedFile);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     /**
      * Renames a file with specified ID.
-     * @param fileId file ID
+     *
+     * @param fileId  file ID
      * @param newName new filename
      * @return file with new name
      */
     @PostMapping("/{fileId}/rename/{newName}")
-    public ResponseEntity<EmbedFile> renameFile(@PathVariable Long fileId, @PathVariable String newName) {
+    public ResponseEntity<EmbedFile> renameFile(@PathVariable Long fileId,
+                                                @PathVariable String newName) {
         EmbedFile updatedFile = fileService.renameFile(fileId, newName);
         return ResponseEntity.ok(updatedFile);
     }
 
     /**
      * Deletes file with specified ID.
+     *
      * @param fileId file ID
      */
     @DeleteMapping("/delete/{fileId}")
