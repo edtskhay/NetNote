@@ -52,7 +52,7 @@ public class ConfigTest {
 
     @Test
     public void deleteByNameTest() {
-        config.deleteCollectionByName("Collection 1");
+        config.deleteCollectionByName("collection-1");
         Config properConfig = Config.create();
         properConfig.addCollection(new Collection("collection-2"), "Collection 2");
         properConfig.addCollection(new Collection("collection-3"), "Collection 3");
@@ -68,7 +68,7 @@ public class ConfigTest {
 
     @Test
     public void hasCollectionByNameTest(){
-        assertTrue(config.hasCollectionByName("Collection 1"));
+        assertTrue(config.hasCollectionByName("collection-1"));
     }
 
     @Test
