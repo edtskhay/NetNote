@@ -766,9 +766,11 @@ public class OverviewCtrl {
                 EmbedFile embedFile = new EmbedFile(file.getName(),
                     data, currentNote, currentNote.getCollection());
 
-                System.out.println(embedFile.getFileId());
+                uploadFile(embedFile);
+                EmbedFile savedFile = server.getFile(currentNote.getCollection().getName(),
+                    currentNote.getNoteTitle(), embedFile.getFileName());
 
-                Label fileLabel = new Label(embedFile.getFileName());
+                Label fileLabel = new Label(savedFile.getFileName());
                 fileLabel.setStyle(
                     "-fx-padding: 3;" +
                         "-fx-background-color: #FFFFFF;" +
@@ -777,10 +779,8 @@ public class OverviewCtrl {
                         "-fx-background-radius: 5px;" +
                         "-fx-pref-height: 25px"
                 );
-                addFileMenu(embedFile, fileLabel);
+                addFileMenu(savedFile, fileLabel);
                 filePane.getChildren().add(fileLabel);
-
-                uploadFile(embedFile);
                 System.out.println("Successfully added new file " +
                     file.getName());
             } else {

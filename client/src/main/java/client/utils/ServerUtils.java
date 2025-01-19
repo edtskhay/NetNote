@@ -30,6 +30,7 @@ import commons.Collection;
 import commons.EmbedFile;
 import commons.Note;
 import jakarta.ws.rs.HttpMethod;
+import jakarta.ws.rs.client.Client;
 import org.glassfish.jersey.client.ClientConfig;
 
 import jakarta.ws.rs.ProcessingException;
@@ -160,6 +161,17 @@ public class ServerUtils {
             .target(SERVER).path("api/files/delete/" + fileID) //
             .request(APPLICATION_JSON) //
             .delete(EmbedFile.class);
+    }
+
+    //    /collections/{collectionName}/notes/{noteTitle}/files/{filename:.
+    public EmbedFile getFile(String collectionName, String noteTitle, String fileName) {
+        System.out.println(collectionName + noteTitle + fileName);
+        return ClientBuilder.newClient(new ClientConfig())
+            .target(SERVER).path(
+                "api/files/collections/" + collectionName + "/notes/" + noteTitle + "/files/" +
+                    fileName)
+            .request(APPLICATION_JSON)
+            .get(EmbedFile.class);
     }
 
     public boolean isServerAvailable() {

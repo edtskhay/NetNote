@@ -13,12 +13,16 @@ public class EmbedFile {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long fileId;
+
     private String fileName;
+
     @JdbcTypeCode(SqlTypes.BLOB)
     private byte[] file;
+
     @ManyToOne
     @JoinColumn(name = "NOTE_ID", nullable = false)
     private Note note;
+
     @ManyToOne
     @JoinColumn(name = "COLLECTION_ID", nullable = false)
     private Collection collection;
@@ -56,6 +60,16 @@ public class EmbedFile {
 
     public Collection getCollection() {
         return collection;
+    }
+
+    @Override
+    public String toString() {
+        return "EmbedFile{" +
+            "fileId=" + fileId +
+            ", fileName='" + fileName + '\'' +
+            ", note=" + note +
+            ", collection=" + collection +
+            '}';
     }
 
     @Override
