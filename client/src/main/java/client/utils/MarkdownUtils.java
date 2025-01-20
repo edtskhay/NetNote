@@ -12,7 +12,7 @@ public class MarkdownUtils {
     public static String renderHtml(String markdown,ServerUtils server) {
         Parser parser = Parser.builder().build();
         Node document = parser.parse(markdown);
-        HtmlRenderer renderer = HtmlRenderer.builder().build();
+        HtmlRenderer renderer = HtmlRenderer.builder().escapeHtml(true).build();
         String HtmlText = renderer.render(document);
         return convertMarkdownWithLinks(HtmlText,server);
     }
@@ -55,6 +55,11 @@ public class MarkdownUtils {
                 if (server.hasNote(linkText)) {
                     String replacement = "<a href=\"#\" style=\"text-decoration: none; color: blue; font-size: 14px; font-family: Arial, sans-serif; " +
                             "border-bottom: 1px dashed blue;\" onclick=\"handleLinkClick('" + linkText + "')\">" + linkText + "</a>";
+                    linkMatcher.appendReplacement(finalContent, replacement);
+                }
+                else {
+                    String replacement = "<a href=\"#\" style=\"text-decoration: none; color: red; font-size: 14px; font-family: Arial, sans-serif; " +
+                            "border-bottom: 1px dashed red;\">" + linkText + "</a>";
                     linkMatcher.appendReplacement(finalContent, replacement);
                 }
             }
