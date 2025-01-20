@@ -260,12 +260,13 @@ public class OverviewCtrl {
                 try {
                     int newIndex = notesList.getSelectionModel().getSelectedIndex();
                     currentNote = note;
-                    fetchFiles();
+
 
 
                     if (newIndex != -1 && newIndex != previousIndex) {
                         previousIndex = newIndex;
                         setTextFields(note);
+                        fetchFiles();
                     }
 
                     updateHtml();

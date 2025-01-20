@@ -144,7 +144,6 @@ public class ServerUtils {
      * @return file with new name
      */
     public EmbedFile renameFile(Long fileId, String newName) {
-        System.out.println(SERVER + "api/files/" + fileId + "/rename/" + newName);
         return ClientBuilder.newClient(new ClientConfig())
             .target(SERVER).path("api/files/" + fileId + "/rename/" + newName)
             .request(APPLICATION_JSON)
@@ -165,7 +164,7 @@ public class ServerUtils {
 
     //    /collections/{collectionName}/notes/{noteTitle}/files/{filename:.
     public EmbedFile getFile(String collectionName, String noteTitle, String fileName) {
-        System.out.println(collectionName + noteTitle + fileName);
+
         return ClientBuilder.newClient(new ClientConfig())
             .target(SERVER).path(
                 "api/files/collections/" + collectionName + "/notes/" + noteTitle + "/files/" +
@@ -175,7 +174,7 @@ public class ServerUtils {
     }
 
     public List<EmbedFile> getNoteFiles(String collectionName, String noteTitle) {
-        System.out.println("api/files/collections/" + collectionName + "/notes/" + noteTitle + "/files");
+
         return ClientBuilder.newClient(new ClientConfig())
                 .target(SERVER).path(
                         "api/files/collections/" + collectionName + "/notes/" + noteTitle + "/files")
