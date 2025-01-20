@@ -5,6 +5,7 @@ import client.MyFXML;
 import client.MyModule;
 import client.utils.*;
 import client.Config;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import commons.EmbedFile;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
@@ -33,6 +34,9 @@ import javafx.scene.control.TextField;
 
 import java.io.*;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.*;
 
 import org.apache.commons.io.FileUtils;
@@ -753,6 +757,7 @@ public class OverviewCtrl {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Please select a file:");
         File file = fileChooser.showOpenDialog(null);
+        HashMap<String, Object> metadata = null;
         if (file != null) {
             boolean duplicate = filePane.getChildren().stream()
                 .anyMatch(fileLabel -> fileLabel instanceof Label
@@ -761,11 +766,25 @@ public class OverviewCtrl {
                 byte[] data = new byte[0];
                 try {
                     data = Files.readAllBytes(file.toPath());
+//                    BasicFileAttributes attributes = Files.readAttributes(
+//                            Paths.get(file.getAbsolutePath()), BasicFileAttributes.class);
+//
+//                    metadata = new HashMap<>();
+//                    metadata.put("FileName",
+//                            Paths.get(file.getAbsolutePath()).getFileName().toString());
+//                    metadata.put("Size", attributes.size());
+//                    metadata.put("CreationTime", attributes.creationTime());
+//                    metadata.put("LastModifiedTime", attributes.lastModifiedTime());
+//                    metadata.put("LastAccessTime", attributes.lastAccessTime());
+//                    metadata.put("IsDirectory", attributes.isDirectory());
+//                    metadata.put("IsRegularFile", attributes.isRegularFile());
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
+                metadata = new HashMap<String,Object>();
+                metadata.put("FileName","name");
                 EmbedFile embedFile = new EmbedFile(file.getName(),
-                    data, currentNote, currentNote.getCollection());
+                    data, currentNote, currentNote.getCollection(),metadata);
 
                 uploadFile(embedFile);
                 EmbedFile savedFile = server.getFile(currentNote.getCollection().getName(),
@@ -826,6 +845,14 @@ public class OverviewCtrl {
 
             try {
                 Files.copy(file.toPath(), downloadFile.toPath());
+                Map<String, Object> metadata = embedFile.getMetaDataASMap();
+                Files.setAttribute(downloadFile.toPath(), "FileName", metadata.get("FileName"));
+//                Files.setAttribute(downloadFile.toPath(), "Size", metadata.get("Size"));
+//                Files.setAttribute(downloadFile.toPath(), "CreationTime", metadata.get("CreationTime"));
+//                Files.setAttribute(downloadFile.toPath(), "LastModifiedTime", metadata.get("LastModifiedTime"));
+//                Files.setAttribute(downloadFile.toPath(), "LastAccessTime", metadata.get("LastAccessTime"));
+//                Files.setAttribute(downloadFile.toPath(), "IsDirectory", metadata.get("IsDirectory"));
+//                Files.setAttribute(downloadFile.toPath(), "IsRegularFile", metadata.get("IsRegularFile"));
                 System.out.println("Successfully downloaded file to: " +
                     downloadFile.getAbsolutePath());
             } catch (IOException e) {
