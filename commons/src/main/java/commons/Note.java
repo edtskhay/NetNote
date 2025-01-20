@@ -16,8 +16,9 @@ public class Note {
     @ManyToOne
     @JoinColumn(name="COLLECTION_ID")
     private Collection collection;
-    @Column(unique = true)
+    @Column(unique = true , length = 1024)
     private String noteTitle;
+    @Lob
     private String noteText;
     @ElementCollection
     private List<String> tags;
