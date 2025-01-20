@@ -37,6 +37,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.FileTime;
 import java.util.*;
 
 import org.apache.commons.io.FileUtils;
@@ -757,7 +758,7 @@ public class OverviewCtrl {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Please select a file:");
         File file = fileChooser.showOpenDialog(null);
-        HashMap<String, Object> metadata = null;
+        List<Long> metadata = null;
         if (file != null) {
             boolean duplicate = filePane.getChildren().stream()
                 .anyMatch(fileLabel -> fileLabel instanceof Label
@@ -766,23 +767,16 @@ public class OverviewCtrl {
                 byte[] data = new byte[0];
                 try {
                     data = Files.readAllBytes(file.toPath());
-//                    BasicFileAttributes attributes = Files.readAttributes(
-//                            Paths.get(file.getAbsolutePath()), BasicFileAttributes.class);
-//
-//                    metadata = new HashMap<>();
-//                    metadata.put("FileName",
-//                            Paths.get(file.getAbsolutePath()).getFileName().toString());
-//                    metadata.put("Size", attributes.size());
-//                    metadata.put("CreationTime", attributes.creationTime());
-//                    metadata.put("LastModifiedTime", attributes.lastModifiedTime());
-//                    metadata.put("LastAccessTime", attributes.lastAccessTime());
-//                    metadata.put("IsDirectory", attributes.isDirectory());
-//                    metadata.put("IsRegularFile", attributes.isRegularFile());
+                    BasicFileAttributes attributes = Files.readAttributes(
+                            Paths.get(file.getAbsolutePath()), BasicFileAttributes.class);
+
+                    metadata = new ArrayList<>();
+                    metadata.add(attributes.creationTime().toMillis());
+                    metadata.add(attributes.lastModifiedTime().toMillis());
+                    metadata.add(attributes.lastAccessTime().toMillis());
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
-                metadata = new HashMap<String,Object>();
-                metadata.put("FileName","name");
                 EmbedFile embedFile = new EmbedFile(file.getName(),
                     data, currentNote, currentNote.getCollection(),metadata);
 
@@ -845,14 +839,10 @@ public class OverviewCtrl {
 
             try {
                 Files.copy(file.toPath(), downloadFile.toPath());
-                Map<String, Object> metadata = embedFile.getMetaDataASMap();
-                Files.setAttribute(downloadFile.toPath(), "FileName", metadata.get("FileName"));
-//                Files.setAttribute(downloadFile.toPath(), "Size", metadata.get("Size"));
-//                Files.setAttribute(downloadFile.toPath(), "CreationTime", metadata.get("CreationTime"));
-//                Files.setAttribute(downloadFile.toPath(), "LastModifiedTime", metadata.get("LastModifiedTime"));
-//                Files.setAttribute(downloadFile.toPath(), "LastAccessTime", metadata.get("LastAccessTime"));
-//                Files.setAttribute(downloadFile.toPath(), "IsDirectory", metadata.get("IsDirectory"));
-//                Files.setAttribute(downloadFile.toPath(), "IsRegularFile", metadata.get("IsRegularFile"));
+                List<Long>metadata = embedFile.getMetadata();
+                Files.setAttribute(downloadFile.toPath(), "basic:creationTime", FileTime.fromMillis(metadata.get(0)));
+                Files.setAttribute(downloadFile.toPath(), "basic:lastModifiedTime", FileTime.fromMillis(metadata.get(0)));
+                Files.setAttribute(downloadFile.toPath(), "basic:lastAccessTime", FileTime.fromMillis(metadata.get(0)));
                 System.out.println("Successfully downloaded file to: " +
                     downloadFile.getAbsolutePath());
             } catch (IOException e) {

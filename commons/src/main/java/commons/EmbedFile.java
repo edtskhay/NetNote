@@ -7,10 +7,8 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.nio.file.attribute.FileTime;
+import java.util.*;
 
 @Entity
 public class EmbedFile {
@@ -24,7 +22,8 @@ public class EmbedFile {
     @JdbcTypeCode(SqlTypes.BLOB)
     private byte[] file;
 
-    private String metadata;
+    @ElementCollection
+    private List<Long> metadata;
 
     @ManyToOne
     @JoinColumn(name = "NOTE_ID", nullable = false)
@@ -38,19 +37,12 @@ public class EmbedFile {
     public EmbedFile() {
     }
 
-    public EmbedFile(String fileName, byte[] file, Note note, Collection collection, HashMap<String,Object> metadata) {
+    public EmbedFile(String fileName, byte[] file, Note note, Collection collection, List<Long> metadata) {
         this.fileName = fileName;
         this.file = file;
         this.note = note;
         this.collection = collection;
-        try {
-            this.metadata = new ObjectMapper().writeValueAsString(metadata);
-            System.out.println("added:\n"+this.metadata);
-        }
-        catch (JsonProcessingException e) {
-            this.metadata=null;
-        }
-
+        this.metadata = metadata;
     }
 
     // test only constructor
@@ -113,27 +105,10 @@ public class EmbedFile {
         return Objects.hash(fileName, Arrays.hashCode(file), note, collection);
     }
 
-    public void addMetaData(Map<String, Object> metadata) {
-        try {
-            this.metadata = new ObjectMapper().writeValueAsString(metadata);
-            System.out.println("added:\n"+this.metadata);
-        }
-        catch (JsonProcessingException e) {
-
-        }
+    public void addMetaData(List<Long> metadata) {
+        this.metadata = metadata;
     }
-
-    public Map<String, Object> getMetaDataASMap() {
-        try {
-            //thanks stackoverflow for that typeRef
-            TypeReference<HashMap<String,Object>> typeRef = new TypeReference<HashMap<String,Object>>() {};
-            return new ObjectMapper().readValue(metadata, typeRef);
-        }
-        catch (JsonProcessingException e) {
-            return null;
-        }
-    }
-    public String getMetadata() {
+    public List<Long> getMetadata() {
         return metadata;
     }
 }
