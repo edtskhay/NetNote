@@ -112,6 +112,8 @@ public class OverviewCtrl {
 
     private int previousIndex;
 
+    private ArrayList<EmbedFile> currentFiles;
+
     /**
      * Constructor for OverviewCtrl:
      * Injects dependency w/ Primary stage
@@ -126,6 +128,7 @@ public class OverviewCtrl {
         this.language = languageUtils;
         this.main = main;
         this.currentNote = null;
+        this.currentFiles = null;
         this.lastClickedText = null;
     }
 
@@ -140,6 +143,7 @@ public class OverviewCtrl {
 
         config = ConfigUtils.readConfig();
         this.language.swapLanguage(config.getLanguage());
+
 
         loadNotes();
         showNoteListener();
@@ -256,6 +260,8 @@ public class OverviewCtrl {
                 try {
                     int newIndex = notesList.getSelectionModel().getSelectedIndex();
                     currentNote = note;
+                    fetchFiles();
+
 
                     if (newIndex != -1 && newIndex != previousIndex) {
                         previousIndex = newIndex;
@@ -432,11 +438,14 @@ public class OverviewCtrl {
         currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
         noteContent.setText("");
         title.setText("Untitled");
+
         save();
         clearSearchBar();
         loadNotes();
         notesList.requestFocus();
         notesList.getSelectionModel().selectLast();
+
+
 
         Notifications notificationBuilder = Notifications.create();
         notificationBuilder.title(language.getBundle().getString("notif.added"));
@@ -523,6 +532,7 @@ public class OverviewCtrl {
         }
     }
 
+
     /**
      * Saves the current note to the server.
      */
@@ -543,6 +553,7 @@ public class OverviewCtrl {
             }
 
             currentNote = server.addNote(currentNote); //Now method targets currentNote
+
             updateHtml();
             loadNotes();
             searchSetup();
@@ -593,6 +604,9 @@ public class OverviewCtrl {
 
                     notificationBuilder.show();
                     currentNote = null;
+                    currentFiles = null;
+
+
                     noteContent.setText("");
                     title.setText("");
                     save();
@@ -807,17 +821,51 @@ public class OverviewCtrl {
         }
     }
 
+    public void fetchFiles(){
+        if(currentNote != null){
+            String noteName = currentNote.getNoteTitle();
+            String collectName = currentNote.getCollection().getName();
+            currentFiles = new ArrayList<>(server
+                    .getNoteFiles(collectName, noteName));
+
+            reformatFilePane(currentFiles);
+
+        }
+    }
+
+    public void reformatFilePane(ArrayList<EmbedFile> files){
+        filePane.getChildren().clear();
+        files.forEach(file -> {
+            Label fileLabel = new Label(file.getFileName());
+
+            fileLabel.setStyle(
+                    "-fx-padding: 3;" +
+                            "-fx-background-color: #FFFFFF;" +
+                            "-fx-border-color: #000000;" +
+                            "-fx-text-fill: BLACK; -fx-border-radius: 5px;" +
+                            "-fx-background-radius: 5px;" +
+                            "-fx-pref-height: 25px"
+            );
+
+            addFileMenu(file, fileLabel);
+            filePane.getChildren().add(fileLabel);
+        });
+    }
+
     public void addFileMenu(EmbedFile embedFile, Label fileLabel) {
         ContextMenu contextMenu = new ContextMenu();
         MenuItem downloadItem = new MenuItem("Download file");
         MenuItem renameItem = new MenuItem("Rename File");
         MenuItem deleteItem = new MenuItem("Delete File");
+
         downloadItem.setOnAction(e -> downloadFile(embedFile));
         renameItem.setOnAction(e -> renameFile(embedFile, fileLabel));
         deleteItem.setOnAction(e -> deleteFile(embedFile));
+
         contextMenu.getItems().add(downloadItem);
         contextMenu.getItems().add(renameItem);
         contextMenu.getItems().add(deleteItem);
+
         fileLabel.setOnContextMenuRequested(e -> contextMenu
             .show(fileLabel, e.getScreenX(), e.getScreenY()));
     }
@@ -1137,6 +1185,7 @@ public class OverviewCtrl {
 
     public void saveCollection(String title) {
         currentNote = server.getNoteByTitle(this.title.getText());
+
         if (config.hasCollection(new Collection(title))) {
             currentNote.setCollection(config.getCollectionByName(title));
         } else {
@@ -1189,6 +1238,7 @@ public class OverviewCtrl {
 
     public void makeCollectionDefault(String title) {
         currentNote = server.getNoteByTitle(this.title.getText());
+
         if (config.hasCollection(new Collection(title))) {
             defaultCollection = config.getCollectionByName(title);
         } else {

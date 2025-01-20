@@ -75,7 +75,7 @@ public class EmbedFileController {
      * @param noteTitle      note title
      * @return list of files with specified variables (if any).
      */
-    @GetMapping("/collections/{collectionName}/notes/{noteTitle}")
+    @GetMapping("/collections/{collectionName}/notes/{noteTitle}/files")
     public ResponseEntity<List<EmbedFile>> getAllByNote(@PathVariable String collectionName,
                                                         @PathVariable String noteTitle) {
         List<EmbedFile> files = fileService.getAllByNote(noteTitle, collectionName);
@@ -125,3 +125,4 @@ public class EmbedFileController {
         fileService.deleteFile(fileId);
     }
 }
+

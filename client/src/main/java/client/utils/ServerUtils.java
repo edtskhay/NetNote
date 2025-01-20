@@ -174,6 +174,16 @@ public class ServerUtils {
             .get(EmbedFile.class);
     }
 
+    public List<EmbedFile> getNoteFiles(String collectionName, String noteTitle) {
+        System.out.println("api/files/collections/" + collectionName + "/notes/" + noteTitle + "/files");
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(
+                        "api/files/collections/" + collectionName + "/notes/" + noteTitle + "/files")
+                .request(APPLICATION_JSON)
+                .get(new GenericType<List<EmbedFile>>() {
+                });
+    }
+
     public boolean isServerAvailable() {
         try {
             ClientBuilder.newClient(new ClientConfig()) //
