@@ -8,6 +8,7 @@ import client.Config;
 import commons.EmbedFile;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
@@ -35,8 +36,6 @@ import java.io.*;
 import java.nio.file.Files;
 import java.util.*;
 
-import org.apache.commons.io.FileUtils;
-import org.controlsfx.control.ListActionView;
 import org.controlsfx.control.Notifications;
 
 import static com.google.inject.Guice.createInjector;
@@ -794,14 +793,31 @@ public class OverviewCtrl {
         }
     }
 
+    public void deleteFile(EmbedFile file){
+        Optional<Label> searchedLabel = filePane.getChildren()
+                .stream().map(node -> (Label) node).filter(label -> label.getText().equals(file.getFileName())).findFirst();
+
+        if(searchedLabel.isPresent()){
+            Label label = searchedLabel.get();
+            filePane.getChildren().remove(label);
+            server.deleteEmbeddedFile(file.getFileId());
+
+        }else{
+            return;
+        }
+    }
+
     public void addFileMenu(EmbedFile embedFile, Label fileLabel) {
         ContextMenu contextMenu = new ContextMenu();
         MenuItem downloadItem = new MenuItem("Download file");
         MenuItem renameItem = new MenuItem("Rename File");
+        MenuItem deleteItem = new MenuItem("Delete File");
         downloadItem.setOnAction(e -> downloadFile(embedFile));
         renameItem.setOnAction(e -> renameFile(embedFile, fileLabel));
+        deleteItem.setOnAction(e -> deleteFile(embedFile));
         contextMenu.getItems().add(downloadItem);
         contextMenu.getItems().add(renameItem);
+        contextMenu.getItems().add(deleteItem);
         fileLabel.setOnContextMenuRequested(e -> contextMenu
             .show(fileLabel, e.getScreenX(), e.getScreenY()));
     }
