@@ -3,6 +3,7 @@ package server.api;
 import commons.Collection;
 import commons.Note;
 import jakarta.persistence.PostUpdate;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import server.service.CollectionService;
 import server.service.NoteService;
@@ -179,6 +180,27 @@ public class CollectionController {
         catch (IllegalArgumentException _) {
             throw new IllegalArgumentException("No collection with this name");
         }
+    }
+
+    /**
+     * Changes the name of a collection
+     * @param name The old name of the collection
+     * @param newName The new name of the collection
+     * @return The updated collection
+     */
+    @Transactional
+    @PostMapping("/update/{name}/{newName}")
+    public Collection updateCollection(@PathVariable("name") String name, @PathVariable("newName") String newName){
+        Collection collection = null;
+        try {
+            collection = collectionService.getByName(name);
+        }
+        catch (IllegalArgumentException _) {
+            throw new IllegalArgumentException("No collection with this name");
+        }
+        collection.setName(newName);
+        collectionService.saveCollection(collection);
+        return collectionService.getByName(newName);
     }
 
 }
