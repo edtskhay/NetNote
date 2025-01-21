@@ -5,6 +5,7 @@ import client.MyFXML;
 import client.MyModule;
 import client.utils.*;
 import client.Config;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import commons.EmbedFile;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
@@ -34,6 +35,10 @@ import javafx.scene.control.TextField;
 
 import java.io.*;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.FileTime;
 import java.util.*;
 
 import org.controlsfx.control.Notifications;
@@ -767,6 +772,7 @@ public class OverviewCtrl {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Please select a file:");
         File file = fileChooser.showOpenDialog(null);
+        List<Long> metadata = null;
         if (file != null) {
             boolean duplicate = filePane.getChildren().stream()
                 .anyMatch(fileLabel -> fileLabel instanceof Label
@@ -775,11 +781,18 @@ public class OverviewCtrl {
                 byte[] data = new byte[0];
                 try {
                     data = Files.readAllBytes(file.toPath());
+                    BasicFileAttributes attributes = Files.readAttributes(
+                            Paths.get(file.getAbsolutePath()), BasicFileAttributes.class);
+
+                    metadata = new ArrayList<>();
+                    metadata.add(attributes.creationTime().toMillis());
+                    metadata.add(attributes.lastModifiedTime().toMillis());
+                    metadata.add(attributes.lastAccessTime().toMillis());
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
                 EmbedFile embedFile = new EmbedFile(file.getName(),
-                    data, currentNote, currentNote.getCollection());
+                    data, currentNote, currentNote.getCollection(),metadata);
 
                 uploadFile(embedFile);
                 EmbedFile savedFile = server.getFile(currentNote.getCollection().getName(),
@@ -891,6 +904,10 @@ public class OverviewCtrl {
 
             try {
                 Files.copy(file.toPath(), downloadFile.toPath());
+                List<Long>metadata = embedFile.getMetadata();
+                Files.setAttribute(downloadFile.toPath(), "basic:creationTime", FileTime.fromMillis(metadata.get(0)));
+                Files.setAttribute(downloadFile.toPath(), "basic:lastModifiedTime", FileTime.fromMillis(metadata.get(0)));
+                Files.setAttribute(downloadFile.toPath(), "basic:lastAccessTime", FileTime.fromMillis(metadata.get(0)));
                 System.out.println("Successfully downloaded file to: " +
                     downloadFile.getAbsolutePath());
             } catch (IOException e) {

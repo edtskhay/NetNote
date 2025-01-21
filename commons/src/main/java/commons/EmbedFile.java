@@ -1,11 +1,14 @@
 package commons;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-import java.util.Arrays;
-import java.util.Objects;
+import java.nio.file.attribute.FileTime;
+import java.util.*;
 
 @Entity
 public class EmbedFile {
@@ -19,6 +22,9 @@ public class EmbedFile {
     @JdbcTypeCode(SqlTypes.BLOB)
     private byte[] file;
 
+    @ElementCollection
+    private List<Long> metadata;
+
     @ManyToOne
     @JoinColumn(name = "NOTE_ID", nullable = false)
     private Note note;
@@ -31,11 +37,12 @@ public class EmbedFile {
     public EmbedFile() {
     }
 
-    public EmbedFile(String fileName, byte[] file, Note note, Collection collection) {
+    public EmbedFile(String fileName, byte[] file, Note note, Collection collection, List<Long> metadata) {
         this.fileName = fileName;
         this.file = file;
         this.note = note;
         this.collection = collection;
+        this.metadata = metadata;
     }
 
     // test only constructor
@@ -96,5 +103,12 @@ public class EmbedFile {
     @Override
     public int hashCode() {
         return Objects.hash(fileName, Arrays.hashCode(file), note, collection);
+    }
+
+    public void addMetaData(List<Long> metadata) {
+        this.metadata = metadata;
+    }
+    public List<Long> getMetadata() {
+        return metadata;
     }
 }
