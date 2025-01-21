@@ -1,5 +1,9 @@
 package client.utils;
 
+import commons.Collection;
+import commons.EmbedFile;
+import commons.Note;
+import jakarta.ws.rs.NotFoundException;
 import org.commonmark.node.Node;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
@@ -9,21 +13,22 @@ import java.util.regex.Pattern;
 
 public class MarkdownUtils {
 
-    public static String renderHtml(String markdown,ServerUtils server) {
+    public static String renderHtml(String markdown, ServerUtils server, Note note, Collection collection) {
         Parser parser = Parser.builder().build();
         Node document = parser.parse(markdown);
         HtmlRenderer renderer = HtmlRenderer.builder().escapeHtml(true).build();
         String HtmlText = renderer.render(document);
-        return convertMarkdownWithLinks(HtmlText,server);
+        return convertMarkdown(HtmlText,server, note, collection);
     }
 
     /**
-     * the function takes a ready html and add buttons and links to it
+     * the function takes a ready html and add buttons and links to it,
+     * and embeds any images.
      * @param htmlContent previues html
      * @param server server to cheak if the note exist
      * @return new html with ther relvent changes
      */
-    public static String convertMarkdownWithLinks(String htmlContent,ServerUtils server) {
+    public static String convertMarkdown(String htmlContent,ServerUtils server, Note note, Collection collection) {
         //written by chatGPT mainly with minimal changes
         // Step 1: Convert #word to a styled <span>
         String wordRegex = "#(\\w+)";
@@ -47,7 +52,7 @@ public class MarkdownUtils {
         Pattern linkPattern = Pattern.compile(linkRegex);
         Matcher linkMatcher = linkPattern.matcher(updatedContent.toString());
 
-        StringBuffer finalContent = new StringBuffer();
+        StringBuffer linkContent = new StringBuffer();
 
         while (linkMatcher.find()) {
             String linkText = linkMatcher.group(1);
@@ -55,21 +60,45 @@ public class MarkdownUtils {
                 if (server.hasNote(linkText)) {
                     String replacement = "<a href=\"#\" style=\"text-decoration: none; color: blue; font-size: 14px; font-family: Arial, sans-serif; " +
                             "border-bottom: 1px dashed blue;\" onclick=\"handleLinkClick('" + linkText + "')\">" + linkText + "</a>";
-                    linkMatcher.appendReplacement(finalContent, replacement);
+                    linkMatcher.appendReplacement(linkContent, replacement);
                 }
                 else {
                     String replacement = "<a href=\"#\" style=\"text-decoration: none; color: red; font-size: 14px; font-family: Arial, sans-serif; " +
                             "border-bottom: 1px dashed red;\">" + linkText + "</a>";
-                    linkMatcher.appendReplacement(finalContent, replacement);
+                    linkMatcher.appendReplacement(linkContent, replacement);
                 }
             }
             catch (NullPointerException e){
                 String replacement = "<a href=\"#\" style=\"text-decoration: none; color: blue; font-size: 14px; font-family: Arial, sans-serif; " +
                         "border-bottom: 1px dashed blue;\" onclick=\"handleLinkClick('" + linkText + "')\">" + linkText + "</a>";
-                linkMatcher.appendReplacement(finalContent, replacement);
+                linkMatcher.appendReplacement(linkContent, replacement);
             }
         }
-        linkMatcher.appendTail(finalContent);
+
+        linkMatcher.appendTail(linkContent);
+
+        // Converting ![alt](image.jpg) to a styled <img>
+        String embedRegex = "<img src=\"(.+?)\" alt=\"(.*?)\" \\/>";
+        Pattern embedPattern = Pattern.compile(embedRegex);
+        Matcher embedMatcher = embedPattern.matcher(linkContent.toString());
+
+        StringBuffer embedContent = new StringBuffer();
+
+        while (embedMatcher.find()) {
+            String embedText = embedMatcher.group(1);
+            String altText = embedMatcher.group(2);
+            try {
+                EmbedFile file = server.getFile(collection.getName(), note.getNoteTitle(), embedText);
+                String imgPath = "http://localhost:8080/api/files/" + file.getFileId() + "/embed";
+                String replacement = "<img src=\"" + imgPath + "\" alt=\"" + altText + "\" />";
+                embedMatcher.appendReplacement(embedContent, replacement);
+            } catch (NotFoundException _) {
+                String replacement = "![" + altText + "](" + embedText + ")";
+                embedMatcher.appendReplacement(embedContent, replacement);
+            }
+        }
+
+        embedMatcher.appendTail(embedContent);
 
         // Step 3: Add JavaScript for link handling
         String javascript = "<script>\n" +
@@ -86,6 +115,6 @@ public class MarkdownUtils {
                 "}\n" +
                 "</script>";
 
-        return finalContent.toString() + javascript ;
+        return embedContent + javascript ;
     }
 }

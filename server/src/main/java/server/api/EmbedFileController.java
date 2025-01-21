@@ -2,8 +2,7 @@ package server.api;
 
 import commons.EmbedFile;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import server.service.EmbedFileService;
@@ -65,6 +64,18 @@ public class EmbedFileController {
         } catch (NoSuchElementException _) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+    }
+
+    /**
+     * Returns a file's byte array with HTTP content type "multipart/form-data", specified by its ID.
+     *
+     * @param fileId file ID
+     * @return byte array of specified file
+     */
+    @GetMapping("/{fileId}/embed")
+    public ResponseEntity<byte[]> getImageSource(@PathVariable Long fileId) {
+        EmbedFile file = fileService.getById(fileId);
+        return ResponseEntity.ok().contentType(MediaType.MULTIPART_FORM_DATA).body(file.getFile());
     }
 
     /**
