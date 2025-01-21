@@ -97,6 +97,19 @@ public class ServerUtils {
     }
 
     /**
+     * Updates the name of the collection
+     * @param collection Collection to be updated
+     * @param newName The new name of the collection
+     * @return Updated collection
+     */
+    public Collection updateCollection(Collection collection, String newName){
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/collections/update/" + collection.getName() + "/" + newName)
+                .request(APPLICATION_JSON)
+                .post(null, Collection.class);
+    }
+
+    /**
      * this method reccives a note and post it to the server
      *
      * @param note the note to save
