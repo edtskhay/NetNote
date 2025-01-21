@@ -143,7 +143,7 @@ public class Config {
      */
     public void deleteCollection(Collection someCollection){
         for (Collection collection: collections){
-            if (collection.equals(someCollection)){
+            if (collection.getName().equals(someCollection.getName())){
                 collections.remove(collection);
                 return;
             }

@@ -14,7 +14,9 @@ import javafx.fxml.FXML;
 
 import javafx.scene.control.*;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static com.google.inject.Guice.createInjector;
 
@@ -46,6 +48,7 @@ public class CollectionsCtrl {
     private int previousIndex;
     private int untitledNumber;
     private Collection currentCollection;
+    private final Set<Collection> newlyAdded;
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
@@ -63,10 +66,12 @@ public class CollectionsCtrl {
         this.previousIndex = -1;
         currentCollection = null;
         untitledNumber = 1;
+        newlyAdded = new HashSet<Collection>();
     }
 
     public void setup() {
         config = ConfigUtils.readConfig();
+        newlyAdded.clear();
         showCollectionListener();
         loadCollections();
         if (currentCollection == null) {
@@ -123,6 +128,7 @@ public class CollectionsCtrl {
 
     public void add() {
         currentCollection = new Collection("untitled-" + untitledNumber);
+        newlyAdded.add(currentCollection);
         ObservableList<Collection> collections = collectionsList.getItems();
         collections.add(currentCollection);
         updateUntitledNumber(collections);
@@ -140,10 +146,20 @@ public class CollectionsCtrl {
     }
 
     public void save(){
+        if(!serverNameText.getText().equals(currentCollection.getName()) && !newlyAdded.contains(currentCollection)){
+            if(currentCollection.getName().equals(config.getDefaultCollectionName())){
+                config.setDefaultCollectionName(new Collection(serverNameText.getText()));
+            }
+            config.deleteCollectionByName(currentCollection.getName());
+            currentCollection = server.updateCollection(currentCollection, serverNameText.getText());
+            config.addCollection(currentCollection, titleText.getText());
+            ConfigUtils.writeConfig(config);
+        }
         main.saveCollection(serverNameText.getText(), titleText.getText());
     }
 
     public void makeDefault() {
+        save();
         main.makeCollectionDefault(serverNameText.getText(), titleText.getText());
     }
 

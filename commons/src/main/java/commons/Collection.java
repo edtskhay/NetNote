@@ -74,7 +74,7 @@ public class Collection {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Collection that = (Collection) o;
-        return Objects.equals(collectionId, that.collectionId) && Objects.equals(name, that.name) && Objects.equals(tags, that.tags);
+        return Objects.equals(name, that.name) && Objects.equals(tags, that.tags);
     }
 
     @Override

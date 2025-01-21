@@ -272,7 +272,7 @@ public class OverviewCtrl {
 
                     updateHtml();
                     currentNoteCollection.setText(
-                        "collection: " + currentNote.getCollection().getName());
+                        "collection: " + config.getCollectionClientName(currentNote.getCollection()));
                     updatTagList();
                     setEditingArea();
 
@@ -1089,9 +1089,11 @@ public class OverviewCtrl {
     }
 
     public void saveCollection(String title, String clientName) {
+        config = ConfigUtils.readConfig();
         currentNote = server.getNoteByTitle(this.title.getText());
         if (config.hasCollection(new Collection(title))) {
             currentNote.setCollection(config.getCollectionByName(title));
+            config.setCollectionClientName(config.getCollectionByName(title), clientName);
         } else {
             Collection c = new Collection(title);
             currentNote.setCollection(c);
