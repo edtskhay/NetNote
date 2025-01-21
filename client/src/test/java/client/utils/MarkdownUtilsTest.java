@@ -12,7 +12,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnHeading1() {
             String markdown = "# cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<h1>cat</h1>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -29,7 +29,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnHeading2() {
             String markdown = "## cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<h2>cat</h2>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -46,7 +46,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnHeading3() {
             String markdown = "### cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<h3>cat</h3>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -63,7 +63,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnHeading4() {
             String markdown = "#### cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<h4>cat</h4>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -80,7 +80,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnHeading5() {
             String markdown = "##### cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<h5>cat</h5>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -97,7 +97,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnHeading6() {
             String markdown = "###### cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals(resultingHtml, "<h6>cat</h6>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -124,7 +124,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnAlternativeHeading1() {
             String markdown = "cat\n=====";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<h1>cat</h1>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -141,7 +141,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnAlternativeHeading2() {
             String markdown = "cat\n----";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<h2>cat</h2>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -162,7 +162,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesntReturnHeading1() {
             String markdown = "#cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p><span style=\"display: inline-block; padding: 5px 10px; border-radius: 10px; background: linear-gradient(to bottom, #f0f0f0, #d0d0d0); border: 1px solid #999; font-size: 14px; font-family: Arial, sans-serif; color: #333; text-align: center; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);\"onclick=\"handleTagClick('cat')\">cat</span></p>\n" +
                     "<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
@@ -180,7 +180,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesntReturnHeading2() {
             String markdown = "##cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>#<span style=\"display: inline-block; padding: 5px 10px; border-radius: 10px; background: linear-gradient(to bottom, #f0f0f0, #d0d0d0); border: 1px solid #999; font-size: 14px; font-family: Arial, sans-serif; color: #333; text-align: center; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);\"onclick=\"handleTagClick('cat')\">cat</span></p>\n" +
                     "<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
@@ -198,7 +198,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesntReturnHeading6() {
             String markdown = "######cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>#####<span style=\"display: inline-block; padding: 5px 10px; border-radius: 10px; background: linear-gradient(to bottom, #f0f0f0, #d0d0d0); border: 1px solid #999; font-size: 14px; font-family: Arial, sans-serif; color: #333; text-align: center; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);\"onclick=\"handleTagClick('cat')\">cat</span></p>\n" +
                     "<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
@@ -219,7 +219,7 @@ public class MarkdownUtilsTest {
         @Test
         public void returnsTwoParagraphs() {
             String markdown = "Paragraph 1\n\nParagraph 2";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>Paragraph 1</p>\n<p>Paragraph 2</p>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -236,7 +236,7 @@ public class MarkdownUtilsTest {
         @Test
         public void returnsOneParagraph() {
             String markdown = "Paragraph 1   \nParagraph 2";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>Paragraph 1<br />\nParagraph 2</p>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -257,7 +257,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnBold1() {
             String markdown = "**cat**";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p><strong>cat</strong></p>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -274,7 +274,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnBold2() {
             String markdown = "__cat__";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p><strong>cat</strong></p>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -291,7 +291,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnBoldWithin() {
             String markdown = "cat**cat**cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>cat<strong>cat</strong>cat</p>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -308,7 +308,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesntReturnBold() {
             String markdown = "**cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>**cat</p>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -325,7 +325,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesntReturnBoldBecauseWrong() {
             String markdown = "**cat*";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>*<em>cat</em></p>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -342,7 +342,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesntReturnBoldWithin() {
             String markdown = "cat__cat__cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>cat__cat__cat</p>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -363,7 +363,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnItalics1() {
             String markdown = "*cat*";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p><em>cat</em></p>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -380,7 +380,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnItalics2() {
             String markdown = "_cat_";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p><em>cat</em></p>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -397,7 +397,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnItalicsWithin1() {
             String markdown = "cat*cat*cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>cat<em>cat</em>cat</p>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -414,7 +414,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnItalicsWithin2() {
             String markdown = "cat_cat_cat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>cat_cat_cat</p>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -431,7 +431,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesntReturnItalics() {
             String markdown = "cat*catcat";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>cat*catcat</p>\n"
                     +"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
@@ -453,7 +453,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnBoth1() {
             String markdown = "This is ***really important*** information.";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>This is <em><strong>really important</strong></em> information.</p>\n"+"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
                     "    // Call the Java function through the scene controller\n" +
@@ -470,7 +470,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnBoth2() {
             String markdown = "This is ___really important___ information.";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>This is <em><strong>really important</strong></em> information.</p>\n"
                     +"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
@@ -488,7 +488,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnBoth3() {
             String markdown = "This is __*really important*__ information.";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>This is <strong><em>really important</em></strong> information.</p>\n"
                     +"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
@@ -506,7 +506,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnBoth4() {
             String markdown = "This is _**really important**_ information.";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>This is <em><strong>really important</strong></em> information.</p>\n"
                     +"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
@@ -524,7 +524,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnBoth5() {
             String markdown = "This is _***really important**_ information.";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>This is <em>*<strong>really important</strong></em> information.</p>\n"
                     +"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
@@ -542,7 +542,7 @@ public class MarkdownUtilsTest {
         @Test
         public void doesReturnBothWithin() {
             String markdown = "This is***really important***information.";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>This is<em><strong>really important</strong></em>information.</p>\n"
                     +"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
@@ -564,7 +564,7 @@ public class MarkdownUtilsTest {
         @Test
         public void returnsNeither() {
             String markdown = "This is___really important___information.";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>This is___really important___information.</p>\n"
                     +"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
@@ -582,7 +582,7 @@ public class MarkdownUtilsTest {
         @Test
         public void returnsItalicsOnly() {
             String markdown = "This is **_really important_*_ information.";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>This is **<em>really important</em>*_ information.</p>\n"
                     +"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
@@ -605,7 +605,7 @@ public class MarkdownUtilsTest {
         @Test
         public void returnsSingleBlockquote() {
             String markdown = "> Testing single blockquotes.";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<blockquote>\n<p>Testing single blockquotes.</p>\n</blockquote>\n"
                     +"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
@@ -624,7 +624,7 @@ public class MarkdownUtilsTest {
         public void returnsMultipleParagraphBlockquote() {
             String markdown =
                 "> Testing blockquote paragraphs 1.\n>\n> Testing blockquote paragraphs 2.";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <blockquote>
                     <p>Testing blockquote paragraphs 1.</p>
@@ -647,7 +647,7 @@ public class MarkdownUtilsTest {
         public void returnsNestedBlockquote() {
             String markdown =
                 "> Testing blockquote paragraphs 1.\n>\n>> Testing blockquote paragraphs 2.";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <blockquote>
                     <p>Testing blockquote paragraphs 1.</p>
@@ -677,7 +677,7 @@ public class MarkdownUtilsTest {
                 > - List element 2.
                 >
                 > *Testing* blockquote with **elements**.""";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <blockquote>
                     <h4>Heading 4</h4>
@@ -711,7 +711,7 @@ public class MarkdownUtilsTest {
                 2. Item 2
                 3. Item 3
                 """;
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <ol>
                     <li>Item 1</li>
@@ -738,7 +738,7 @@ public class MarkdownUtilsTest {
                 1. Item 2
                 1. Item 3
                 """;
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <ol>
                     <li>Item 1</li>
@@ -767,7 +767,7 @@ public class MarkdownUtilsTest {
                     2. Indented item 2
                 3. Item 3
                 """;
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <ol>
                     <li>Item 1</li>
@@ -799,7 +799,7 @@ public class MarkdownUtilsTest {
                 2) Item 2
                 3) Item 3
                 """;
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                 <ol>
                 <li>Item 1</li>
@@ -826,7 +826,7 @@ public class MarkdownUtilsTest {
                 2.Item 2
                 3.Item 3
                 """;
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <p>1.Item 1
                     2.Item 2
@@ -855,7 +855,7 @@ public class MarkdownUtilsTest {
                 - Item 2
                 - Item 3
                 """;
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <ul>
                     <li>Item 1</li>
@@ -882,7 +882,7 @@ public class MarkdownUtilsTest {
                 * Item 2
                 * Item 3
                 """;
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <ul>
                     <li>Item 1</li>
@@ -909,7 +909,7 @@ public class MarkdownUtilsTest {
                 + Item 2
                 + Item 3
                 """;
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <ul>
                     <li>Item 1</li>
@@ -938,7 +938,7 @@ public class MarkdownUtilsTest {
                     - Indented item 2
                 - Item 3
                 """;
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <ul>
                     <li>Item 1</li>
@@ -971,7 +971,7 @@ public class MarkdownUtilsTest {
                 - Third item
                 + Fourth item
                 """;
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <ul>
                     <li>First item</li>
@@ -1011,7 +1011,7 @@ public class MarkdownUtilsTest {
                     - Indented item 2
                 3. Item 3
                 """;
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <ol>
                     <li>Item 1</li>
@@ -1045,7 +1045,7 @@ public class MarkdownUtilsTest {
                     2. Indented item 2
                 - Item 3
                 """;
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("""
                     <ul>
                     <li>Item 1</li>
@@ -1077,7 +1077,7 @@ public class MarkdownUtilsTest {
         @Test
         public void returnsInlineCode() {
             String markdown = "Testing inline `code` blocks.";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p>Testing inline <code>code</code> blocks.</p>\n"
                     +"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
@@ -1095,7 +1095,7 @@ public class MarkdownUtilsTest {
         @Test
         public void returnsInlineCode1() {
             String markdown = "``Hello `code` in my test.``";
-            String resultingHtml = MarkdownUtils.renderHtml(markdown,null);
+            String resultingHtml = MarkdownUtils.renderHtml(markdown,null, null, null);
             assertEquals("<p><code>Hello `code` in my test.</code></p>\n"
                     +"<script>\n" +
                     "function handleLinkClick(linkText) {\n" +
