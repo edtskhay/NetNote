@@ -1131,7 +1131,7 @@ public class OverviewCtrl {
             selected = "1";
         }
         for (int i = 0; i < notes.size(); i++) {
-            if (selected.equals(notes.get(i).getCollection().getName())
+            if (selected.equals(config.getCollectionClientName(notes.get(i).getCollection()))
                 || ((selected.equals(language.getBundle().getString("main.collectConfig.all"))
                 || selected.equals(language.getBundle().getString("main.collectConfig.edit"))
                 && config.hasCollectionByName(notes.get(i).getCollection())))) {
