@@ -26,6 +26,8 @@ public class MarkdownUtils {
      * and embeds any images.
      * @param htmlContent previues html
      * @param server server to cheak if the note exist
+     * @param note the selected note
+     * @param collection the collection of the selected note
      * @return new html with ther relvent changes
      */
     public static String convertMarkdown(String htmlContent,ServerUtils server, Note note, Collection collection) {
