@@ -171,15 +171,24 @@ public class CollectionController {
      * Be careful: not safe! Check the name before passing it
      *
      * @param name The name of the collection
+     * @param transferName The name of the collection to which the notes will be transferred from the deleted one
      */
-    @DeleteMapping("/{name}")
-    public void deleteCollection(@PathVariable("name") String name) {
+    @DeleteMapping("/{name}/{transferName}")
+    public void deleteCollection(@PathVariable("name") String name, @PathVariable("transferName") String transferName) {
+        Collection oldCollection = null;
+        Collection transferCollection = null;
         try {
-            collectionService.deleteByName(name);
+            oldCollection = collectionService.getByName(name);
+            transferCollection = collectionService.getByName(transferName);
         }
         catch (IllegalArgumentException _) {
             throw new IllegalArgumentException("No collection with this name");
         }
+        List<Note> notes = noteService.getAllNotesForCollection(oldCollection);
+        for(Note note: notes){
+            noteService.transferNote(note.getNoteId(), transferCollection);
+        }
+        collectionService.deleteByName(name);
     }
 
     /**
