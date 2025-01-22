@@ -106,7 +106,7 @@
       </StackPane>
    </center>
    <right>
-      <ScrollPane prefHeight="405.0" prefWidth="375.0" BorderPane.alignment="CENTER">
+      <ScrollPane fx:id="webViewScroll" prefHeight="405.0" prefWidth="375.0" BorderPane.alignment="CENTER">
          <content>
             <WebView fx:id="webView" prefHeight="403.0" prefWidth="361.0" />
          </content>

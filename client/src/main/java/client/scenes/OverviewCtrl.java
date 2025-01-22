@@ -56,6 +56,9 @@ public class OverviewCtrl {
     private TextField title;
     @FXML
     private TextArea noteContent;
+
+    @FXML
+    private ScrollPane webViewScroll;
     @FXML
     private WebView webView;
     @FXML
@@ -112,6 +115,7 @@ public class OverviewCtrl {
     private boolean contentEditing;
 
     private int previousIndex;
+    private String previousText = "";
 
     private ArrayList<EmbedFile> currentFiles;
 
@@ -357,27 +361,37 @@ public class OverviewCtrl {
      * Updates the HTML displayed in the WebView control.
      */
     public void updateHtml() {
-        WebEngine e = webView.getEngine();
-        e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
-            .getResource("webview.css")).toString());
 
-        String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText(), server,
-                currentNote, currentNote.getCollection());
-        e.loadContent(resultingHtml);
+        if(!previousText.equals(noteContent.getText())){
 
-        // wait for the page loading to complete
-        e.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
-            if (newState == Worker.State.SUCCEEDED) {
-                JSObject window = (JSObject) e.executeScript("window");
-                // make `this` available in JS with the name `ctrl`
-                window.setMember("crtl", this);
-            }
-        });
-        e.setJavaScriptEnabled(true);
-        e.setOnAlert(event -> {
-            System.out.println("JavaScript Alert: " + event.getData());
-        });
+            previousText = noteContent.getText();
+
+            WebEngine e = webView.getEngine();
+            e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
+                    .getResource("webview.css")).toString());
+
+            String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText(), server,
+                    currentNote, currentNote.getCollection());
+            e.loadContent(resultingHtml);
+
+            // wait for the page loading to complete
+            e.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+
+                if (newState == Worker.State.SUCCEEDED) {
+                    JSObject window = (JSObject) e.executeScript("window");
+                    // make `this` available in JS with the name `ctrl`
+                    window.setMember("crtl", this);
+                }
+            });
+            e.setJavaScriptEnabled(true);
+            e.setOnAlert(event -> {
+                System.out.println("JavaScript Alert: " + event.getData());
+            });
+
+        }
+
     }
+
 
     /**
      * a function to call when you click a link to selcet it
