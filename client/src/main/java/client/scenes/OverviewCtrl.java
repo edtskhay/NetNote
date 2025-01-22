@@ -364,7 +364,8 @@ public class OverviewCtrl {
         e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
             .getResource("webview.css")).toString());
 
-        String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText(), server);
+        String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText(), server,
+                currentNote, currentNote.getCollection());
         e.loadContent(resultingHtml);
 
         // wait for the page loading to complete
