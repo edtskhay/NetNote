@@ -1,10 +1,7 @@
 package client.scenes;
 
-import client.MainScreen;
-import client.MyFXML;
-import client.MyModule;
+import client.*;
 import client.utils.*;
-import client.Config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import commons.EmbedFile;
 import javafx.application.Platform;
@@ -78,7 +75,7 @@ public class OverviewCtrl {
     private Label emptyNotes;
 
     @FXML
-    private ComboBox<HBox> languageSelect;
+    private ComboBox<LanguageItem> languageSelect;
 
     @FXML
     private Button clearTags;
@@ -1047,47 +1044,75 @@ public class OverviewCtrl {
     }
     //endregion
 
-    /**
-     * Sets up the selection box for currently available collections.
-     */
+
     public void setupLanguageSelect() {
 
-        HBox[] languageConfig = {
-            generateHBox("en"),
-            generateHBox("nl"),
-            generateHBox("de"),
-            generateHBox("fr"),
-            generateHBox("ru")
-        };
+        ObservableList<LanguageItem> languageItems = FXCollections.observableArrayList(
+                new LanguageItem("en", language.getBundle()
+                        .getString("main.lang.english"), "client/scenes/icons/united-states.png"),
+                new LanguageItem("nl", language.getBundle()
+                        .getString("main.lang.dutch"), "client/scenes/icons/netherlands.png"),
+                new LanguageItem("ru", language.getBundle()
+                        .getString("main.lang.russian"), "client/scenes/icons/russia.png"),
+                new LanguageItem("de", language.getBundle()
+                        .getString("main.lang.german"), "client/scenes/icons/germany.png"),
+                new LanguageItem("fr", language.getBundle()
+                        .getString("main.lang.french"), "client/scenes/icons/france.png")
+        );
+        languageSelect.setItems(languageItems);
 
-        if (language.getLocale().equals(new Locale("en", "US"))) {
-            languageSelect.setValue(generateHBox("en"));
-        } else if (language.getLocale().equals(new Locale("nl", "NL"))) {
-            languageSelect.setValue(generateHBox("nl"));
-        } else if (language.getLocale().equals(new Locale("ru", "RU"))) {
-            languageSelect.setValue(generateHBox("ru"));
-        } else if (language.getLocale().equals(new Locale("de", "DE"))) {
-            languageSelect.setValue(generateHBox("de"));
-        }else if (language.getLocale().equals(new Locale("fr", "FR"))) {
-            languageSelect.setValue(generateHBox("fr"));
+
+        languageSelect.setCellFactory(param -> new ListCell<LanguageItem>() {
+            @Override
+            protected void updateItem(LanguageItem item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(createLanguageHBox(item));
+                }
+            }
+        });
+
+        languageSelect.setButtonCell(new ListCell<LanguageItem>() {
+            @Override
+            protected void updateItem(LanguageItem item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(createLanguageHBox(item));
+                }
+            }
+        });
+
+        Locale locale = language.getLocale();
+        for (LanguageItem item : languageItems) {
+            if (locale.getLanguage().equals(item.getLanguageCode())) {
+                languageSelect.setValue(item);
+                break;
+            }
         }
-
-        languageSelect.getItems().addAll(languageConfig);
     }
 
-    public void swapLanguageListener(){
+    private HBox createLanguageHBox(LanguageItem item) {
+        Label label = new Label(item.getLabel());
+        label.setTextFill(Color.BLACK);
+        label.setFont(new Font(12));
+
+        ImageView imageView = generateImage(item.getIconPath(), 21, 8);
+        HBox hBox = new HBox(imageView, label);
+        hBox.setAlignment(Pos.CENTER_LEFT);
+        hBox.setSpacing(5);
+
+        return hBox;
+    }
+
+    public void swapLanguageListener() {
         languageSelect.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            Optional<Label> label = languageSelect.getValue().getChildren()
-                    .stream().filter(node -> node instanceof Label)
-                    .map(node -> (Label) node).findFirst();
+            String selectedLang = newValue.getLanguageCode();
 
-            String selectedLang = language.getBundle().getString("main.lang.english");
-            if (label.isPresent()) {
-                selectedLang = label.get().getText();
-            }
-
-
-            if (selectedLang.equals(language.getBundle().getString("main.lang.english"))) {
+            if (selectedLang.equals("en")) {
                 if (!language.getLocale().equals(new Locale("en", "US"))) {
                     language.swapLanguage(new Locale("en", "US"));
 
@@ -1098,9 +1123,8 @@ public class OverviewCtrl {
                     MainScreen.reload(language.getLocale());
 
                 }
-                language.swapLanguage(new Locale("en", "US"));
-            } else if (selectedLang
-                    .equals(language.getBundle().getString("main.lang.dutch"))) {
+
+            } else if (selectedLang.equals("nl")) {
 
                 if (!language.getLocale().equals(new Locale("nl", "NL"))) {
                     language.swapLanguage(new Locale("nl", "NL"));
@@ -1111,8 +1135,7 @@ public class OverviewCtrl {
 
                     MainScreen.reload(language.getLocale());
                 }
-            } else if (selectedLang
-                    .equals(language.getBundle().getString("main.lang.russian"))) {
+            } else if (selectedLang.equals("ru")) {
                 if (!language.getLocale().equals(new Locale("ru", "RU"))) {
                     language.swapLanguage(new Locale("ru", "RU"));
 
@@ -1122,8 +1145,7 @@ public class OverviewCtrl {
 
                     MainScreen.reload(language.getLocale());
                 }
-            } else if (selectedLang
-                    .equals(language.getBundle().getString("main.lang.french"))) {
+            } else if (selectedLang.equals("fr")) {
                 if (!language.getLocale().equals(new Locale("fr", "FR"))) {
                     language.swapLanguage(new Locale("fr", "FR"));
 
@@ -1133,8 +1155,7 @@ public class OverviewCtrl {
 
                     MainScreen.reload(language.getLocale());
                 }
-            }else if (selectedLang
-                    .equals(language.getBundle().getString("main.lang.german"))) {
+            }else if (selectedLang.equals("de")) {
                 if (!language.getLocale().equals(new Locale("de", "DE"))) {
                     language.swapLanguage(new Locale("de", "DE"));
 
@@ -1147,11 +1168,6 @@ public class OverviewCtrl {
             }
         });
     }
-
-
-
-
-
 
     /**
      * Sets up the selection box for currently available collections.
