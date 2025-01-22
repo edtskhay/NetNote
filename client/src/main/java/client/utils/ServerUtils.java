@@ -97,6 +97,19 @@ public class ServerUtils {
     }
 
     /**
+     * Updates the name of the collection
+     * @param collection Collection to be updated
+     * @param newName The new name of the collection
+     * @return Updated collection
+     */
+    public Collection updateCollection(Collection collection, String newName){
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/collections/update/" + collection.getName() + "/" + newName)
+                .request(APPLICATION_JSON)
+                .post(null, Collection.class);
+    }
+
+    /**
      * this method reccives a note and post it to the server
      *
      * @param note the note to save
@@ -144,7 +157,6 @@ public class ServerUtils {
      * @return file with new name
      */
     public EmbedFile renameFile(Long fileId, String newName) {
-        System.out.println(SERVER + "api/files/" + fileId + "/rename/" + newName);
         return ClientBuilder.newClient(new ClientConfig())
             .target(SERVER).path("api/files/" + fileId + "/rename/" + newName)
             .request(APPLICATION_JSON)
@@ -165,13 +177,23 @@ public class ServerUtils {
 
     //    /collections/{collectionName}/notes/{noteTitle}/files/{filename:.
     public EmbedFile getFile(String collectionName, String noteTitle, String fileName) {
-        System.out.println(collectionName + noteTitle + fileName);
+
         return ClientBuilder.newClient(new ClientConfig())
             .target(SERVER).path(
                 "api/files/collections/" + collectionName + "/notes/" + noteTitle + "/files/" +
                     fileName)
             .request(APPLICATION_JSON)
             .get(EmbedFile.class);
+    }
+
+    public List<EmbedFile> getNoteFiles(String collectionName, String noteTitle) {
+
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(
+                        "api/files/collections/" + collectionName + "/notes/" + noteTitle + "/files")
+                .request(APPLICATION_JSON)
+                .get(new GenericType<List<EmbedFile>>() {
+                });
     }
 
     public boolean isServerAvailable() {

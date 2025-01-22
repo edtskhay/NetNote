@@ -87,6 +87,7 @@ public class MainCtrl {
      */
     public void showCollections() {
         collectionStage.setScene(collectionsScene);
+        collectionsCtrl.setup();
         collectionStage.show();
     }
 
@@ -258,12 +259,12 @@ public class MainCtrl {
         return this.primaryStage;
     }
 
-    public void saveCollection(String title){
-        overviewCtrl.saveCollection(title);
+    public void saveCollection(String title, String clientName){
+        overviewCtrl.saveCollection(title, clientName);
         collectionStage.close();
     }
-    public void makeCollectionDefault(String title){
-        overviewCtrl.makeCollectionDefault(title);
+    public void makeCollectionDefault(String title, String clientName){
+        overviewCtrl.makeCollectionDefault(title, clientName);
         collectionStage.close();
     }
 

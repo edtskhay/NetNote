@@ -45,6 +45,10 @@ public class Collection {
         return this.name;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
     /**
      * standart get
      * @return the list of tags
@@ -61,12 +65,16 @@ public class Collection {
         this.tags=tags;
     }
 
+    public String toString(){
+        return name;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Collection that = (Collection) o;
-        return Objects.equals(collectionId, that.collectionId) && Objects.equals(name, that.name) && Objects.equals(tags, that.tags);
+        return Objects.equals(name, that.name) && Objects.equals(tags, that.tags);
     }
 
     @Override

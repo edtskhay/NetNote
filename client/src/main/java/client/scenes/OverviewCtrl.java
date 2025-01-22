@@ -5,9 +5,11 @@ import client.MyFXML;
 import client.MyModule;
 import client.utils.*;
 import client.Config;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import commons.EmbedFile;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
@@ -33,10 +35,12 @@ import javafx.scene.control.TextField;
 
 import java.io.*;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.FileTime;
 import java.util.*;
 
-import org.apache.commons.io.FileUtils;
-import org.controlsfx.control.ListActionView;
 import org.controlsfx.control.Notifications;
 
 import static com.google.inject.Guice.createInjector;
@@ -82,16 +86,16 @@ public class OverviewCtrl {
     private ComboBox<String> collectionsBox;
     @FXML
     private ListView<CheckBox> tagsBox;
-//    @FXML
-//    private Label currentNoteCollection;
+    @FXML
+    private Label currentNoteCollection;
 
     private final ServerUtils server;
     private final MainCtrl main;
     private final LanguageUtils language;
 
     private ObservableList<Note> items;
-    private ObservableList<Note> searchItems;
-    private boolean isOriginalList = true;
+    //private ObservableList<Note> searchItems;
+    //private boolean isOriginalList = true;
 
     private boolean titleTyped;
     private boolean contentTyped;
@@ -100,7 +104,6 @@ public class OverviewCtrl {
     private Note currentNote; // Attribute to keep track of the currently selected note.
 
     private Config config;
-    private Collection defaultCollection;
 
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
@@ -114,6 +117,8 @@ public class OverviewCtrl {
     private boolean contentEditing;
 
     private int previousIndex;
+
+    private ArrayList<EmbedFile> currentFiles;
 
     /**
      * Constructor for OverviewCtrl:
@@ -129,6 +134,7 @@ public class OverviewCtrl {
         this.language = languageUtils;
         this.main = main;
         this.currentNote = null;
+        this.currentFiles = null;
         this.lastClickedText = null;
     }
 
@@ -165,9 +171,9 @@ public class OverviewCtrl {
 
         if (server.getCollections().isEmpty()) {
             createDefaultCollection();
-            // TODO implement separation between client-side and server-side collection names
-        } else {
-            defaultCollection = server.getCollections().get(0);
+        }
+        else {
+            config.setDefaultCollectionName(server.getCollections().get(0));
         }
         if (server.getNotes().isEmpty()) {
             addNote(); //if the server is empty and client opens, make a default note.
@@ -263,19 +269,31 @@ public class OverviewCtrl {
      */
     public void showNoteListener() {
         notesList.getSelectionModel().selectedItemProperty().addListener(
-            (observableValue, n, note) -> {
-                try {
-                    int newIndex = notesList.getSelectionModel().getSelectedIndex();
-                    currentNote = note;
+                (observableValue, n, note) -> {
+                    try {
+                        int newIndex = notesList.getSelectionModel().getSelectedIndex();
+                        currentNote = note;
+
+                        if(newIndex != -1  && newIndex != previousIndex){
+                            previousIndex = newIndex;
+                            setTextFields(note);
+                        }
+
+                        updateHtml();
+                        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+                        updatTagList();
+
+
 
                     if (newIndex != -1 && newIndex != previousIndex) {
                         previousIndex = newIndex;
                         setTextFields(note);
+                        fetchFiles();
                     }
 
                     updateHtml();
 //                    currentNoteCollection.setText(
-//                        "collection: " + currentNote.getCollection().getName());
+//                        "collection: " + config.getCollectionClientName(currentNote.getCollection()));
                     updatTagList();
                     setEditingArea();
 
@@ -438,16 +456,19 @@ public class OverviewCtrl {
      */
     public void addNote() {
 
-        currentNote = new Note("Untitled", "");
-        currentNote.setCollection(defaultCollection);
-        //currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
+        currentNote = new Note("Untitled","");
+        currentNote.setCollection(config.findDefaultCollection());
+        //currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
         noteContent.setText("");
         title.setText("Untitled");
+
         save();
         clearSearchBar();
         loadNotes();
         notesList.requestFocus();
         notesList.getSelectionModel().selectLast();
+
+
 
         Notifications notificationBuilder = Notifications.create();
         notificationBuilder.title(language.getBundle().getString("notif.added"));
@@ -554,6 +575,7 @@ public class OverviewCtrl {
             }
 
             currentNote = server.addNote(currentNote); //Now method targets currentNote
+
             updateHtml();
             loadNotes();
             searchSetup();
@@ -604,6 +626,9 @@ public class OverviewCtrl {
 
                     notificationBuilder.show();
                     currentNote = null;
+                    currentFiles = null;
+
+
                     noteContent.setText("");
                     title.setText("");
                     save();
@@ -763,6 +788,7 @@ public class OverviewCtrl {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Please select a file:");
         File file = fileChooser.showOpenDialog(null);
+        List<Long> metadata = null;
         if (file != null) {
             boolean duplicate = filePane.getChildren().stream()
                 .anyMatch(fileLabel -> fileLabel instanceof Label
@@ -771,11 +797,18 @@ public class OverviewCtrl {
                 byte[] data = new byte[0];
                 try {
                     data = Files.readAllBytes(file.toPath());
+                    BasicFileAttributes attributes = Files.readAttributes(
+                            Paths.get(file.getAbsolutePath()), BasicFileAttributes.class);
+
+                    metadata = new ArrayList<>();
+                    metadata.add(attributes.creationTime().toMillis());
+                    metadata.add(attributes.lastModifiedTime().toMillis());
+                    metadata.add(attributes.lastAccessTime().toMillis());
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
                 EmbedFile embedFile = new EmbedFile(file.getName(),
-                    data, currentNote, currentNote.getCollection());
+                    data, currentNote, currentNote.getCollection(),metadata);
 
                 uploadFile(embedFile);
                 EmbedFile savedFile = server.getFile(currentNote.getCollection().getName(),
@@ -804,14 +837,65 @@ public class OverviewCtrl {
         }
     }
 
+    public void deleteFile(EmbedFile file){
+        Optional<Label> searchedLabel = filePane.getChildren()
+                .stream().map(node -> (Label) node).filter(label -> label.getText().equals(file.getFileName())).findFirst();
+
+        if(searchedLabel.isPresent()){
+            Label label = searchedLabel.get();
+            filePane.getChildren().remove(label);
+            server.deleteEmbeddedFile(file.getFileId());
+
+        }else{
+            return;
+        }
+    }
+
+    public void fetchFiles(){
+        if(currentNote != null){
+            String noteName = currentNote.getNoteTitle();
+            String collectName = currentNote.getCollection().getName();
+            currentFiles = new ArrayList<>(server
+                    .getNoteFiles(collectName, noteName));
+
+            reformatFilePane(currentFiles);
+
+        }
+    }
+
+    public void reformatFilePane(ArrayList<EmbedFile> files){
+        filePane.getChildren().clear();
+        files.forEach(file -> {
+            Label fileLabel = new Label(file.getFileName());
+
+            fileLabel.setStyle(
+                    "-fx-padding: 3;" +
+                            "-fx-background-color: #FFFFFF;" +
+                            "-fx-border-color: #000000;" +
+                            "-fx-text-fill: BLACK; -fx-border-radius: 5px;" +
+                            "-fx-background-radius: 5px;" +
+                            "-fx-pref-height: 25px"
+            );
+
+            addFileMenu(file, fileLabel);
+            filePane.getChildren().add(fileLabel);
+        });
+    }
+
     public void addFileMenu(EmbedFile embedFile, Label fileLabel) {
         ContextMenu contextMenu = new ContextMenu();
         MenuItem downloadItem = new MenuItem("Download file");
         MenuItem renameItem = new MenuItem("Rename File");
+        MenuItem deleteItem = new MenuItem("Delete File");
+
         downloadItem.setOnAction(e -> downloadFile(embedFile));
         renameItem.setOnAction(e -> renameFile(embedFile, fileLabel));
+        deleteItem.setOnAction(e -> deleteFile(embedFile));
+
         contextMenu.getItems().add(downloadItem);
         contextMenu.getItems().add(renameItem);
+        contextMenu.getItems().add(deleteItem);
+
         fileLabel.setOnContextMenuRequested(e -> contextMenu
             .show(fileLabel, e.getScreenX(), e.getScreenY()));
     }
@@ -836,6 +920,10 @@ public class OverviewCtrl {
 
             try {
                 Files.copy(file.toPath(), downloadFile.toPath());
+                List<Long>metadata = embedFile.getMetadata();
+                Files.setAttribute(downloadFile.toPath(), "basic:creationTime", FileTime.fromMillis(metadata.get(0)));
+                Files.setAttribute(downloadFile.toPath(), "basic:lastModifiedTime", FileTime.fromMillis(metadata.get(0)));
+                Files.setAttribute(downloadFile.toPath(), "basic:lastAccessTime", FileTime.fromMillis(metadata.get(0)));
                 System.out.println("Successfully downloaded file to: " +
                     downloadFile.getAbsolutePath());
             } catch (IOException e) {
@@ -1078,9 +1166,9 @@ public class OverviewCtrl {
     public void setupCollectionsSelect() {
         collectionsBox.getItems().clear();
         collectionsBox.getItems().add(
-            language.getBundle().getString("main.collectConfig.all"));
-        for (int i = 0; i < config.getCollections().size(); i++) {
-            collectionsBox.getItems().add(config.getCollections().get(i).getName());
+                language.getBundle().getString("main.collectConfig.all"));
+        for (int i = 0; i<config.getCollections().size(); i++) {
+            collectionsBox.getItems().add(config.getCollectionClientName(config.getCollections().get(i)));
         }
         collectionsBox.getItems().add(
             language.getBundle().getString("main.collectConfig.edit"));
@@ -1109,6 +1197,7 @@ public class OverviewCtrl {
 
         try {
             if (selected.equals(language.getBundle().getString("main.collectConfig.edit"))) {
+                ConfigUtils.writeConfig(config);
                 main.showCollections();
             }
             searchSetup();
@@ -1124,22 +1213,25 @@ public class OverviewCtrl {
     /**
      * Creates the default collection and posts it to the server
      */
-    public void createDefaultCollection() {
-        defaultCollection = new Collection("default");
-        server.addCollection(defaultCollection);
+    public void createDefaultCollection(){
+        Collection defaultCollection = new Collection("default");
+        server.addCollection(config.findDefaultCollection());
     }
 
-    public void saveCollection(String title) {
+    public void saveCollection(String title, String clientName) {
+        config = ConfigUtils.readConfig();
         currentNote = server.getNoteByTitle(this.title.getText());
+
         if (config.hasCollection(new Collection(title))) {
             currentNote.setCollection(config.getCollectionByName(title));
+            config.setCollectionClientName(config.getCollectionByName(title), clientName);
         } else {
             Collection c = new Collection(title);
             currentNote.setCollection(c);
             server.addCollection(c);
-            config.addCollection(c);
+            config.addCollection(c, clientName);
         }
-        //currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
+        //currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
         save();
         setupCollectionsSelect();
     }
@@ -1154,7 +1246,7 @@ public class OverviewCtrl {
                     setStyle(null);
                 } else {
                     setText(item);
-                    if (item.equals(defaultCollection.getName())) {
+                    if (item.equals(config.getCollectionClientName(config.findDefaultCollection()))) {
                         setStyle("-fx-font-weight: bold;");
                     } else {
                         setStyle("-fx-font-weight: normal;");
@@ -1170,7 +1262,7 @@ public class OverviewCtrl {
             selected = "1";
         }
         for (int i = 0; i < notes.size(); i++) {
-            if (selected.equals(notes.get(i).getCollection().getName())
+            if (selected.equals(config.getCollectionClientName(notes.get(i).getCollection()))
                 || ((selected.equals(language.getBundle().getString("main.collectConfig.all"))
                 || selected.equals(language.getBundle().getString("main.collectConfig.edit"))
                 && config.hasCollectionByName(notes.get(i).getCollection())))) {
@@ -1181,17 +1273,18 @@ public class OverviewCtrl {
         return result;
     }
 
-    public void makeCollectionDefault(String title) {
+    public void makeCollectionDefault(String title, String clientName) {
         currentNote = server.getNoteByTitle(this.title.getText());
+
         if (config.hasCollection(new Collection(title))) {
-            defaultCollection = config.getCollectionByName(title);
+            config.setDefaultCollectionName(config.getCollectionByName(title));
         } else {
-            defaultCollection = new Collection(title);
-            server.addCollection(defaultCollection);
-            config.addCollection(defaultCollection);
+            config.setDefaultCollectionName(new Collection(title));
+            server.addCollection(config.findDefaultCollection());
+            config.addCollection(config.findDefaultCollection(), clientName);
         }
-        currentNote.setCollection(defaultCollection);
-        //currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
+        currentNote.setCollection(config.findDefaultCollection());
+        //currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
         save();
         setupCollectionsSelect();
     }

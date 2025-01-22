@@ -2,19 +2,21 @@ package client;
 
 import commons.Collection;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
+import java.util.*;
 
 public class Config {
 
     private List<Collection> collections;
     private Locale locale;
+    private String defaultCollectionName;
+    private HashMap<String, String> clientNameMap;
 
     public Config() {
         collections = new ArrayList<Collection>();
         collections.add(new Collection("default"));
+        clientNameMap = new HashMap<String, String>();
+        clientNameMap.put("default", "Default");
+        defaultCollectionName = "default";
         locale = new Locale("en", "US");
     }
 
@@ -22,6 +24,7 @@ public class Config {
         Config c = new Config();
         c.collections = new ArrayList<>();
         c.locale = new Locale("en", "US");
+        c.clientNameMap = new HashMap<>();
         return c;
     }
 
@@ -37,13 +40,21 @@ public class Config {
         return locale;
     }
 
+    public HashMap<String, String> getClientNameMap() {
+        return clientNameMap;
+    }
+
+    public void setClientNameMap(HashMap<String, String> clientNameMap) {
+        this.clientNameMap = clientNameMap;
+    }
 
     public void setCollections(List<Collection> collections) {
         this.collections = collections;
     }
 
-    public void addCollection(Collection collection) {
+    public void addCollection(Collection collection, String clientName) {
         this.collections.add(collection);
+        setCollectionClientName(collection, clientName);
     }
 
     public boolean hasCollection(Collection someCollection){
@@ -69,6 +80,26 @@ public class Config {
             if (collection.getName().equals(name))
                 return collection;
         return null;
+    }
+
+    public void setDefaultCollectionName(Collection collection){
+        this.defaultCollectionName = collection.getName();
+    }
+
+    public void setCollectionClientName(Collection collection, String clientName){
+        clientNameMap.put(collection.getName(), clientName);
+    }
+
+    public String getCollectionClientName(Collection collection){
+        return clientNameMap.get(collection.getName());
+    }
+
+    public String getDefaultCollectionName(){
+        return defaultCollectionName;
+    }
+
+    public Collection findDefaultCollection(){
+        return getCollectionByName(defaultCollectionName);
     }
 
     public Collection returnCollectionByURL(String someURL) {
@@ -112,7 +143,7 @@ public class Config {
      */
     public void deleteCollection(Collection someCollection){
         for (Collection collection: collections){
-            if (collection.equals(someCollection)){
+            if (collection.getName().equals(someCollection.getName())){
                 collections.remove(collection);
                 return;
             }
