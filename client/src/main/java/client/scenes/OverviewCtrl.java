@@ -466,7 +466,7 @@ public class OverviewCtrl {
         notificationBuilder.position(Pos.BOTTOM_RIGHT);
         notificationBuilder.owner(main.getPrimaryStage());
         notificationBuilder.show();
-
+        updateHtml();
     }
 
 
@@ -842,7 +842,7 @@ public class OverviewCtrl {
     }
 
     public void handleRedLink(String link){
-        addNote();
+        Platform.runLater(this::addNote);
         title.setText(link);
         save();
     }
