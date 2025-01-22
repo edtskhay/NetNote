@@ -4,6 +4,7 @@ import client.Config;
 import client.MyFXML;
 import client.MyModule;
 import client.utils.ConfigUtils;
+import client.utils.LanguageUtils;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import commons.Collection;
@@ -16,6 +17,7 @@ import javafx.scene.control.*;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static com.google.inject.Guice.createInjector;
@@ -44,6 +46,7 @@ public class CollectionsCtrl {
     private final ServerUtils server;
     private final MainCtrl main;
     private Config config;
+    private final LanguageUtils language;
 
     private int previousIndex;
     private int untitledNumber;
@@ -60,9 +63,10 @@ public class CollectionsCtrl {
      * @param main primary stage
      */
     @Inject
-    public CollectionsCtrl(ServerUtils server, MainCtrl main) {
+    public CollectionsCtrl(ServerUtils server, MainCtrl main, LanguageUtils language) {
         this.server = server;
         this.main = main;
+        this.language = language;
         this.previousIndex = -1;
         currentCollection = null;
         untitledNumber = 1;
@@ -164,7 +168,35 @@ public class CollectionsCtrl {
     }
 
     public void remove() {
+        if (currentCollection != null) {
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+            alert.setTitle(language.getBundle().getString("conf.del.title"));
+            alert.setHeaderText(language.getBundle()
+                    .getString("conf.del.header") + " '" + config.getCollectionClientName(currentCollection) + "'");
+            alert.setContentText(language.getBundle()
+                    .getString("conf.del.text"));
+            ((Button) alert.getDialogPane().lookupButton(ButtonType.OK))
+                    .setText(language.getBundle().getString("conf.ok"));
+            ((Button) alert.getDialogPane().lookupButton(ButtonType.CANCEL))
+                    .setText(language.getBundle().getString("conf.cancel"));
+            Optional<ButtonType> result = alert.showAndWait();
 
+            if(result.isPresent() && result.get() == ButtonType.OK){
+                server.deleteCollection(currentCollection, config.findDefaultCollection());
+                config.deleteCollection(currentCollection);
+                currentCollection = null;
+                loadCollections();
+                collectionsList.requestFocus();
+                collectionsList.getSelectionModel().select(previousIndex);
+            }
+
+        }
+        else {
+            Alert alert = new Alert(Alert.AlertType.WARNING,
+                    "A collection must be selected in order to delete.");
+            alert.showAndWait()
+                    .filter(response -> response == ButtonType.OK);
+        }
     }
 
     public void onTitleType(){

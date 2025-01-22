@@ -173,6 +173,7 @@ public class CollectionController {
      * @param name The name of the collection
      * @param transferName The name of the collection to which the notes will be transferred from the deleted one
      */
+    @Transactional
     @DeleteMapping("/{name}/{transferName}")
     public void deleteCollection(@PathVariable("name") String name, @PathVariable("transferName") String transferName) {
         Collection oldCollection = null;

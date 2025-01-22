@@ -111,7 +111,7 @@ public class ServerUtils {
 
     public void deleteCollection(Collection deletedCollection, Collection transferCollection) {
         ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/collections/" + deletedCollection.getName() + transferCollection.getName())
+                .target(SERVER).path("api/collections/" + deletedCollection.getName() + "/" + transferCollection.getName())
                 .request(APPLICATION_JSON)
                 .delete(Collection.class);
     }
