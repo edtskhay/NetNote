@@ -841,6 +841,12 @@ public class OverviewCtrl {
         }
     }
 
+    public void handleRedLink(String link){
+        addNote();
+        title.setText(link);
+        save();
+    }
+
     public void fetchFiles(){
         if(currentNote != null){
             String noteName = currentNote.getNoteTitle();
