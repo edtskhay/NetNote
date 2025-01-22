@@ -82,14 +82,16 @@ public class OverviewCtrl {
     private ComboBox<String> collectionsBox;
     @FXML
     private ListView<CheckBox> tagsBox;
-    @FXML
-    private Label currentNoteCollection;
+//    @FXML
+//    private Label currentNoteCollection;
 
     private final ServerUtils server;
     private final MainCtrl main;
     private final LanguageUtils language;
 
     private ObservableList<Note> items;
+    private ObservableList<Note> searchItems;
+    private boolean isOriginalList = true;
 
     private boolean titleTyped;
     private boolean contentTyped;
@@ -134,6 +136,14 @@ public class OverviewCtrl {
      * Sets up any necessary listeners or other configurations.
      */
     public void setup() {
+
+//        this.searchBar.setOnAction(e -> {
+//            if(this.searchBar.getText().trim().isEmpty()){
+//                this.clearSearchBar();
+//            } else{
+//                this.searchingNotes();
+//            }
+//        });
 
         previousIndex = -1;
 
@@ -193,19 +203,19 @@ public class OverviewCtrl {
         boolean emptyCollection = getNotesInCollection().isEmpty();
         boolean noSelection = (notesList.getSelectionModel().isEmpty());
 
-        editingArea.setVisible(!emptyCollection && !noSelection);
+        //editingArea.setVisible(!emptyCollection && !noSelection);
 
         displayAddRequest(emptyCollection);
         displaySelectRequest(emptyCollection, noSelection);
     }
 
     public void displayAddRequest(boolean emptyCollection) {
-        emptyNotes.setVisible(emptyCollection);
+        //emptyNotes.setVisible(emptyCollection);
     }
 
     public void displaySelectRequest(boolean emptyCollection, boolean noSelection) {
         if (!emptyCollection) {
-            noNoteSelected.setVisible(noSelection);
+            //noNoteSelected.setVisible(noSelection);
         }
 
     }
@@ -264,8 +274,8 @@ public class OverviewCtrl {
                     }
 
                     updateHtml();
-                    currentNoteCollection.setText(
-                        "collection: " + currentNote.getCollection().getName());
+//                    currentNoteCollection.setText(
+//                        "collection: " + currentNote.getCollection().getName());
                     updatTagList();
                     setEditingArea();
 
@@ -430,7 +440,7 @@ public class OverviewCtrl {
 
         currentNote = new Note("Untitled", "");
         currentNote.setCollection(defaultCollection);
-        currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
+        //currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
         noteContent.setText("");
         title.setText("Untitled");
         save();
@@ -1129,7 +1139,7 @@ public class OverviewCtrl {
             server.addCollection(c);
             config.addCollection(c);
         }
-        currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
+        //currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
         save();
         setupCollectionsSelect();
     }
@@ -1181,7 +1191,7 @@ public class OverviewCtrl {
             config.addCollection(defaultCollection);
         }
         currentNote.setCollection(defaultCollection);
-        currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
+        //currentNoteCollection.setText("collection: " + currentNote.getCollection().getName());
         save();
         setupCollectionsSelect();
     }
@@ -1364,7 +1374,33 @@ public class OverviewCtrl {
         }
     }
 
+//    public void searchingNotes() {
+//        String query = searchBar.getText().trim().toLowerCase();
+//        List<Note> searchResults = this.server
+//            .getNotes().stream()
+//            .filter(e -> e.getNoteTitle().toLowerCase().contains(query) ||
+//                e.getNoteText().toLowerCase().contains(query))
+//            .toList();
+//        this.searchItems.setAll(searchResults);
+//        if(this.isOriginalList){
+//            this.notesList.setItems(searchItems);
+//            this.isOriginalList = false;
+//        }
+//    }
+
     public boolean getTitleEditing() {
         return this.titleEditing;
+    }
+
+    private boolean isHighContrast = false;
+    public boolean getIsHighContrast() {
+        return this.isHighContrast;
+    }
+    public void setIsHighContrast() {
+        this.isHighContrast = !isHighContrast;
+    }
+    public void contrastClick() {
+        setIsHighContrast();
+        MainScreen.reload(language.getLocale());
     }
 }

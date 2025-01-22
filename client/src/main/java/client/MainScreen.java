@@ -68,8 +68,12 @@ public class MainScreen extends Application {
             Pair<CollectionsCtrl, Parent> collections =
                     FXML.load(CollectionsCtrl.class,
                             languageBundle, "client", "scenes", "collections.fxml");
+            Pair<OverviewCtrl, Parent> highContrast =
+                    FXML.load(OverviewCtrl.class,
+                            languageBundle, "client", "scenes", "highContrast.fxml");
+
             MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
-            main.initialize(languageUtils, serverUtils, primaryStage, overview, collections);
+            main.initialize(languageUtils, serverUtils, primaryStage, overview, collections, highContrast);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -77,7 +81,7 @@ public class MainScreen extends Application {
     }
 
     /**
-     * Reloader for application FXML, mainly used right now for language swapping
+     * Reloader for application FXML, mainly used right now for language swapping and highContrast
      * @param locale
      */
     public static void reload(Locale locale){
@@ -94,8 +98,12 @@ public class MainScreen extends Application {
         Pair<CollectionsCtrl, Parent> collections =
                 FXML.load(CollectionsCtrl.class,
                         resourceBundle, "client", "scenes", "collections.fxml");
+        Pair<OverviewCtrl, Parent> highContrast =
+                FXML.load(OverviewCtrl.class,
+                        resourceBundle, "client", "scenes", "highContrast.fxml");
+
         MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
-        main.initialize(languageUtils, serverUtils, primaryStage, overview, collections);
+        main.initialize(languageUtils, serverUtils, primaryStage, overview, collections, highContrast);
     }
 
 

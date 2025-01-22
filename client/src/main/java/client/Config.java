@@ -38,8 +38,6 @@ public class Config {
     }
 
 
-
-
     public void setCollections(List<Collection> collections) {
         this.collections = collections;
     }
