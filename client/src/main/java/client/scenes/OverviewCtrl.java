@@ -269,27 +269,15 @@ public class OverviewCtrl {
                         if(newIndex != -1  && newIndex != previousIndex){
                             previousIndex = newIndex;
                             setTextFields(note);
+                            fetchFiles();
                         }
 
                         updateHtml();
                         currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
                         updatTagList();
+                        setEditingArea();
 
-
-
-                    if (newIndex != -1 && newIndex != previousIndex) {
-                        previousIndex = newIndex;
-                        setTextFields(note);
-                        fetchFiles();
-                    }
-
-                    updateHtml();
-                    currentNoteCollection.setText(
-                        "collection: " + config.getCollectionClientName(currentNote.getCollection()));
-                    updatTagList();
-                    setEditingArea();
-
-                } catch (NullPointerException _) {
+                    }catch (NullPointerException _) {
                 }
             }
         );
