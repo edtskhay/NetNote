@@ -2,6 +2,7 @@ package server.service;
 
 import commons.Collection;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import commons.Note;
 import server.Utils.LinkUtils;
@@ -63,7 +64,7 @@ public class NoteService {
     }
 
     /**
-     * get a note by it's name
+     * get a note by its name
      *
      * @param name name of the note
      * @return note with that name if there is one
@@ -71,6 +72,17 @@ public class NoteService {
      */
     public Note getByName(String name) throws NoSuchElementException {
         return noteRepo.findByNoteTitle(name).orElseThrow();
+    }
+
+    public Note addNote(Note note, String collectionName, CollectionService collectionService) {
+        Collection collection = collectionService.getByName(collectionName);
+        try {
+            return this.addNote(note, collection);
+        }
+        catch (Exception e) {
+            note.nextTitleNumber();
+            return addNote(note, collectionName, collectionService);
+        }
     }
 
     /**
