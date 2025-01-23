@@ -23,9 +23,6 @@ public class MainCtrl {
     private Scene collectionsScene;
     private CollectionsCtrl collectionsCtrl;
 
-    private Scene contrastScene;
-//    private OverviewCtrl contrastCtrl;
-
     /**
      * Initializes the Primary stage.
      * @param languageutils dependency injection for languageUtils
@@ -33,30 +30,17 @@ public class MainCtrl {
      * @param primaryStage Primary stage
      * @param overview     Overview scene
      * @param collections  Collections scene
-     * @param highContrast High Contrast scene
      */
     public void initialize(LanguageUtils languageutils, ServerUtils serverUtils, Stage primaryStage,
                            Pair<OverviewCtrl, Parent> overview,
-                           Pair<CollectionsCtrl, Parent> collections,
-                           Pair<OverviewCtrl, Parent> highContrast) {
+                           Pair<CollectionsCtrl, Parent> collections) {
         this.primaryStage = primaryStage;
         this.overviewCtrl = overview.getKey();
         this.overviewScene = new Scene(overview.getValue());
         this.collectionsCtrl = collections.getKey();
         this.collectionsScene = new Scene(collections.getValue());
-        //this.contrastScene = new Scene(overview.getValue());
-        this.contrastScene = new Scene(highContrast.getValue());
-        //this.contrastCtrl = overview.getKey();
 
-        if (overviewCtrl.getIsHighContrast()){
-            showHighContrast();
-            //showOverview();
-            //contrastCtrl.setup();
-        } else {
-            showOverview();
-        }
-
-        //showOverview();
+        showOverview();
         overviewCtrl.setup();
         primaryStage.show();
         setupShortcuts();
@@ -91,15 +75,6 @@ public class MainCtrl {
         collectionStage.show();
     }
 
-    /**
-     * Set the scene of the primary stage to High-contrast scene.
-     */
-    public void showHighContrast() {
-        primaryStage.setScene(contrastScene);
-    }
-
-
-
     //region Shortcuts
 
     /**
@@ -115,13 +90,7 @@ public class MainCtrl {
      * - Ctrl + Shift + C -> open edit collections window
      */
     public void setupShortcuts() {
-        Scene currentScene;
-        if (overviewCtrl.getIsHighContrast()){
-            currentScene = contrastScene;
-        } else {
-            currentScene = overviewScene;
-        }
-        currentScene.addEventFilter(KeyEvent.KEY_PRESSED, keyEvent -> {
+        overviewScene.addEventFilter(KeyEvent.KEY_PRESSED, keyEvent -> {
             searchShortcut(keyEvent);
             newNoteShortcut(keyEvent);
             nextNoteShortcut(keyEvent);

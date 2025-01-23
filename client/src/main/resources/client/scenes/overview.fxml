@@ -39,7 +39,7 @@
           <RowConstraints minHeight="10.0" percentHeight="5.0" prefHeight="30.0" vgrow="SOMETIMES" />
         </rowConstraints>
          <children>
-            <ListView fx:id="notesList" prefHeight="200.0" prefWidth="200.0" style="-fx-background-color: #E0E0E0; -fx-border-color: #E0E0E0;" GridPane.rowIndex="3" GridPane.rowSpan="2" />
+            <ListView fx:id="notesList" prefHeight="200.0" prefWidth="200.0" style="-fx-background-color: #ffffff; -fx-border-color: #E0E0E0;" GridPane.rowIndex="3" GridPane.rowSpan="2" />
             <AnchorPane style="-fx-background-color: #9EBDA4;">
                <children>
                   <Text strokeType="OUTSIDE" strokeWidth="0.0" text="NetNote" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="15.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="25.0">
@@ -54,16 +54,11 @@
             </AnchorPane>
             <AnchorPane style="-fx-background-color: #9EBDA4;" GridPane.columnSpan="2" GridPane.rowIndex="1">
                <children>
-                  <TextField fx:id="searchBar" onInputMethodTextChanged="#searchSetup" onKeyTyped="#searchSetup" promptText="%main.searchBar" style="-fx-background-color: #FDFFF7; -fx-border-color: #FDFFF7; -fx-border-radius: 5;" AnchorPane.bottomAnchor="15.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="60.0" AnchorPane.topAnchor="25.0">
+                  <TextField fx:id="searchBar" onInputMethodTextChanged="#searchSetup" onKeyTyped="#searchSetup" promptText="%main.searchBar" style="-fx-background-color: #FDFFF7; -fx-border-color: #2F4634; -fx-border-radius: 5; -fx-border-width: 2;" AnchorPane.bottomAnchor="15.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="25.0">
                      <font>
                         <Font size="17.0" />
                      </font>
                   </TextField>
-                  <Button mnemonicParsing="false" style="-fx-background-color: #496E51;" AnchorPane.bottomAnchor="15.0" AnchorPane.leftAnchor="630.0" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="25.0">
-                     <graphic>
-                        <SVGPath content="M 10.999512 3 A 8 8 0 0 0 3 10.999512 A 8 8 0 0 0 10.999512 19.000488 A 8 8 0 0 0 19.000488 10.999512 A 8 8 0 0 0 10.999512 3 z M 16.700684 16.700684 L 21 21 L 16.700684 16.700684 z" fill="TRANSPARENT" stroke="WHITE" strokeWidth="2.0" />
-                     </graphic>
-                  </Button>
                </children>
             </AnchorPane>
             <AnchorPane style="-fx-background-color: #e0e0e0;" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="2">
@@ -79,7 +74,7 @@
                               <Font size="13.0" />
                            </font>
                         </TextField>
-                        <ComboBox fx:id="collectionsBox" onAction="#setCollection" prefHeight="29.0" prefWidth="180.0" style="-fx-background-color: #B6CEBB; -fx-border-color: #B6CEBB; -fx-border-radius: 5;" />
+                        <ComboBox onAction="#setCollection" prefHeight="29.0" prefWidth="180.0" style="-fx-background-color: #B6CEBB; -fx-border-color: #B6CEBB; -fx-border-radius: 5;" />
                      </children>
                   </HBox>
                </children>
@@ -157,8 +152,8 @@
             </AnchorPane>
             <AnchorPane GridPane.rowIndex="2">
                <children>
-                  <HBox style="-fx-background-color: #e0e0e0; -fx-border-color: #e0e0e0;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
-                  <ComboBox layoutX="10.0" layoutY="10.0" onAction="#setCollection" prefHeight="30.0" prefWidth="270.0" style="-fx-background-color: #B6CEBB; -fx-border-color: #B6CEBB; -fx-border-radius: 5;" AnchorPane.bottomAnchor="3.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="7.0" />
+                  <HBox style="-fx-background-color: #ffffff; -fx-border-color: #e0e0e0;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
+                  <ComboBox fx:id="collectionsBox" layoutX="10.0" layoutY="10.0" onAction="#setCollection" prefHeight="30.0" prefWidth="270.0" style="-fx-background-color: #B6CEBB; -fx-border-color: #B6CEBB; -fx-border-radius: 5;" AnchorPane.bottomAnchor="3.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="7.0" />
                </children>
             </AnchorPane>
             <AnchorPane style="-fx-background-color: #e0e0e0;" GridPane.columnIndex="4" GridPane.rowIndex="4">
@@ -170,18 +165,7 @@
                   </Button>
                </children>
             </AnchorPane>
-            <AnchorPane style="-fx-background-color: #9EBDA4;" GridPane.columnIndex="3" GridPane.columnSpan="2">
-               <children>
-                  <Button mnemonicParsing="false" onAction="#contrastClick" style="-fx-background-color: WHITE; -fx-border-radius: 5;" text="%main.highContrast" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="150.0" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="20.0">
-                     <graphic>
-                        <SVGPath content="M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0M8 9.5l4 .778m0 0l4-.778m-4 .778v2.333m0 0L10.4 16.5m1.6-3.889l1.6 3.889M12 7.25v.5" fill="TRANSPARENT" scaleX="1.5" scaleY="1.5" scaleZ="1.5" stroke="BLACK" strokeWidth="1.5" />
-                     </graphic>
-                     <font>
-                        <Font name="Calibri" size="15.0" />
-                     </font>
-                  </Button>
-               </children>
-            </AnchorPane>
+            <AnchorPane style="-fx-background-color: #9EBDA4;" GridPane.columnIndex="3" GridPane.columnSpan="2" />
             <ListView fx:id="tagsBox" prefHeight="200.0" prefWidth="200.0" GridPane.columnIndex="3" GridPane.rowIndex="4" />
          </children>
       </GridPane>

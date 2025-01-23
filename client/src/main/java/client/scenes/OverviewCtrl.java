@@ -94,8 +94,6 @@ public class OverviewCtrl {
     private final LanguageUtils language;
 
     private ObservableList<Note> items;
-    //private ObservableList<Note> searchItems;
-    //private boolean isOriginalList = true;
 
     private boolean titleTyped;
     private boolean contentTyped;
@@ -142,14 +140,6 @@ public class OverviewCtrl {
      * Sets up any necessary listeners or other configurations.
      */
     public void setup() {
-
-//        this.searchBar.setOnAction(e -> {
-//            if(this.searchBar.getText().trim().isEmpty()){
-//                this.clearSearchBar();
-//            } else{
-//                this.searchingNotes();
-//            }
-//        });
 
         previousIndex = -1;
 
@@ -292,8 +282,8 @@ public class OverviewCtrl {
                     }
 
                     updateHtml();
-//                    currentNoteCollection.setText(
-//                        "collection: " + config.getCollectionClientName(currentNote.getCollection()));
+                    currentNoteCollection.setText(
+                        "collection: " + config.getCollectionClientName(currentNote.getCollection()));
                     updatTagList();
                     setEditingArea();
 
@@ -458,7 +448,7 @@ public class OverviewCtrl {
 
         currentNote = new Note("Untitled","");
         currentNote.setCollection(config.findDefaultCollection());
-        //currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
         noteContent.setText("");
         title.setText("Untitled");
 
@@ -1231,7 +1221,7 @@ public class OverviewCtrl {
             server.addCollection(c);
             config.addCollection(c, clientName);
         }
-        //currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
         save();
         setupCollectionsSelect();
     }
@@ -1284,7 +1274,7 @@ public class OverviewCtrl {
             config.addCollection(config.findDefaultCollection(), clientName);
         }
         currentNote.setCollection(config.findDefaultCollection());
-        //currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
         save();
         setupCollectionsSelect();
     }
@@ -1467,33 +1457,7 @@ public class OverviewCtrl {
         }
     }
 
-//    public void searchingNotes() {
-//        String query = searchBar.getText().trim().toLowerCase();
-//        List<Note> searchResults = this.server
-//            .getNotes().stream()
-//            .filter(e -> e.getNoteTitle().toLowerCase().contains(query) ||
-//                e.getNoteText().toLowerCase().contains(query))
-//            .toList();
-//        this.searchItems.setAll(searchResults);
-//        if(this.isOriginalList){
-//            this.notesList.setItems(searchItems);
-//            this.isOriginalList = false;
-//        }
-//    }
-
     public boolean getTitleEditing() {
         return this.titleEditing;
-    }
-
-    private boolean isHighContrast = false;
-    public boolean getIsHighContrast() {
-        return this.isHighContrast;
-    }
-    public void setIsHighContrast() {
-        this.isHighContrast = !isHighContrast;
-    }
-    public void contrastClick() {
-        setIsHighContrast();
-        MainScreen.reload(language.getLocale());
     }
 }
