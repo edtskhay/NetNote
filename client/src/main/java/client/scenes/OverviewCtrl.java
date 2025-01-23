@@ -56,9 +56,6 @@ public class OverviewCtrl {
     private TextField title;
     @FXML
     private TextArea noteContent;
-
-    @FXML
-    private ScrollPane webViewScroll;
     @FXML
     private WebView webView;
     @FXML
@@ -362,9 +359,13 @@ public class OverviewCtrl {
             e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
                     .getResource("webview.css")).toString());
 
-            String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText(), server,
-                    currentNote, currentNote.getCollection());
-            e.loadContent(resultingHtml);
+        Collection collection = null;
+        if (currentNote != null) {
+            collection = currentNote.getCollection();
+        }
+        String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText(), server,
+                currentNote, collection);
+        e.loadContent(resultingHtml);
 
             // wait for the page loading to complete
             e.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
@@ -510,7 +511,7 @@ public class OverviewCtrl {
         notificationBuilder.position(Pos.BOTTOM_RIGHT);
         notificationBuilder.owner(main.getPrimaryStage());
         notificationBuilder.show();
-
+        updateHtml();
     }
 
 
@@ -819,7 +820,6 @@ public class OverviewCtrl {
     }
 
     public void addFile() {
-
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Please select a file:");
         File file = fileChooser.showOpenDialog(null);
@@ -889,6 +889,14 @@ public class OverviewCtrl {
         }else{
             return;
         }
+    }
+
+    public void handleRedLink(String link){
+        addNote();
+        title.setText(link);
+        Platform.runLater(this::updateHtml);
+        save();
+
     }
 
     public void fetchFiles(){

@@ -65,8 +65,8 @@ public class MarkdownUtils {
                     linkMatcher.appendReplacement(linkContent, replacement);
                 }
                 else {
-                    String replacement = "<a href=\"#\" style=\"text-decoration: none; color: red; font-size: 14px; font-family: Arial, sans-serif; " +
-                            "border-bottom: 1px dashed red;\">" + linkText + "</a>";
+                    String replacement = "<a href=\"#\" style=\"text-decoration: none; color: Red; font-size: 14px; font-family: Arial, sans-serif; " +
+                            "border-bottom: 1px dashed Red;\" onclick=\"handleRedLink('" + linkText + "')\">" + linkText + "</a>";
                     linkMatcher.appendReplacement(linkContent, replacement);
                 }
             }
@@ -114,6 +114,12 @@ public class MarkdownUtils {
         javascript += "<script>\n" +
                 "function handleTagClick(linkText) {\n" +
                 "    window.crtl.TagClick(linkText);\n" +
+                "}\n" +
+                "</script>";
+        //a third script written by me and not ai
+        javascript += "<script>\n" +
+                "function handleRedLink(linkText) {\n" +
+                "    window.crtl.handleRedLink(linkText);\n" +
                 "}\n" +
                 "</script>";
 
