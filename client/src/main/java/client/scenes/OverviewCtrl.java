@@ -838,7 +838,6 @@ public class OverviewCtrl {
         title.setText(link);
         Platform.runLater(this::updateHtml);
         save();
-        System.out.println(currentNote);
 
     }
 
