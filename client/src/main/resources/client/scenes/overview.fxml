@@ -67,14 +67,24 @@
                </GridPane.margin>
                <children>
                   <Label style="-fx-background-color: #ffffff;" AnchorPane.bottomAnchor="1.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="2.0" />
-                  <HBox spacing="10.0" style="-fx-background-color: #ffffff; -fx-border-color: #ffffff;" AnchorPane.bottomAnchor="1.0" AnchorPane.leftAnchor="3.0" AnchorPane.rightAnchor="3.0" AnchorPane.topAnchor="4.0">
+                  <HBox spacing="15.0" style="-fx-background-color: #ffffff; -fx-border-color: #ffffff;" AnchorPane.bottomAnchor="1.0" AnchorPane.leftAnchor="3.0" AnchorPane.rightAnchor="3.0" AnchorPane.topAnchor="4.0">
                      <children>
                         <TextField fx:id="title" prefWidth="350.0" promptText="%main.titlePrompt" style="-fx-background-color: #ffffff; -fx-border-color: #e0e0e0; -fx-border-radius: 5;">
                            <font>
                               <Font size="13.0" />
                            </font>
                         </TextField>
-                        <ComboBox onAction="#setCollection" prefHeight="29.0" prefWidth="180.0" style="-fx-background-color: #B6CEBB; -fx-border-color: #B6CEBB; -fx-border-radius: 5;" />
+                        <Label fx:id="currentNoteCollection" text="Label">
+                           <font>
+                              <Font name="Calibri" size="17.0" />
+                           </font>
+                           <HBox.margin>
+                              <Insets />
+                           </HBox.margin>
+                           <padding>
+                              <Insets top="6.0" />
+                           </padding>
+                        </Label>
                      </children>
                   </HBox>
                </children>
@@ -147,7 +157,7 @@
             </AnchorPane>
             <AnchorPane prefHeight="200.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="3">
                <children>
-                  <TextArea fx:id="noteContent" layoutX="4.0" layoutY="-1.0" onKeyReleased="#updateHtml" style="-fx-background-color: #ffffff;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
+                  <TextArea fx:id="noteContent" layoutX="4.0" layoutY="-1.0" onKeyReleased="#updateHtml" style="-fx-background-color: #ffffff;" wrapText="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
                </children>
             </AnchorPane>
             <AnchorPane GridPane.rowIndex="2">
