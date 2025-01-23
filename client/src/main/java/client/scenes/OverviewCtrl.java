@@ -834,9 +834,12 @@ public class OverviewCtrl {
     }
 
     public void handleRedLink(String link){
-        Platform.runLater(this::addNote);
+        addNote();
         title.setText(link);
+        Platform.runLater(this::updateHtml);
         save();
+        System.out.println(currentNote);
+
     }
 
     public void fetchFiles(){
