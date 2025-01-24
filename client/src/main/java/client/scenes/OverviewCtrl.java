@@ -1,16 +1,14 @@
 package client.scenes;
 
-import client.MainScreen;
-import client.MyFXML;
-import client.MyModule;
+import client.*;
 import client.utils.*;
-import client.Config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import commons.EmbedFile;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -69,7 +67,10 @@ public class OverviewCtrl {
     private FlowPane filePane;
 
     @FXML
-    private VBox editingArea;
+    private ScrollPane imagePool;
+
+    @FXML
+    private Button uploadButton;
 
     @FXML
     private Label noNoteSelected;
@@ -78,7 +79,13 @@ public class OverviewCtrl {
     private Label emptyNotes;
 
     @FXML
-    private ComboBox<HBox> languageSelect;
+    private Label addNotePrompt;
+
+    @FXML
+    private Label noNotePrompt;
+
+    @FXML
+    private ComboBox<LanguageItem> languageSelect;
 
     @FXML
     private Button clearTags;
@@ -115,8 +122,12 @@ public class OverviewCtrl {
     private boolean contentEditing;
 
     private int previousIndex;
+    private String previousText = "";
+    private boolean fileAlter = false;
 
     private ArrayList<EmbedFile> currentFiles;
+
+    private boolean collectionSwapped;
 
     /**
      * Constructor for OverviewCtrl:
@@ -140,14 +151,12 @@ public class OverviewCtrl {
      * Sets up any necessary listeners or other configurations.
      */
     public void setup() {
-
         previousIndex = -1;
 
         titleEditing = false;
 
         config = ConfigUtils.readConfig();
         this.language.swapLanguage(config.getLanguage());
-
 
         loadNotes();
         showNoteListener();
@@ -163,18 +172,20 @@ public class OverviewCtrl {
         if (server.getCollections().isEmpty()) {
             createDefaultCollection();
         }
-        else {
-            config.setDefaultCollectionName(server.getCollections().get(0));
-        }
-        if (server.getNotes().isEmpty()) {
-            addNote(); //if the server is empty and client opens, make a default note.
-        } else {
-            setDefaultSelect();
-        }
+
         updatTagList();
         searchSetup();
         setDefaultSelect();
         setEditingArea();
+
+    }
+
+    public void toggleEditing(boolean visible){
+        noteContent.setVisible(visible);
+        uploadButton.setVisible(visible);
+        title.setVisible(visible);
+        filePane.setVisible(visible);
+        currentNoteCollection.setVisible(visible);
     }
 
     //region Notes
@@ -200,23 +211,26 @@ public class OverviewCtrl {
         boolean emptyCollection = getNotesInCollection().isEmpty();
         boolean noSelection = (notesList.getSelectionModel().isEmpty());
 
-        editingArea.setVisible(!emptyCollection && !noSelection);
 
         displayAddRequest(emptyCollection);
         displaySelectRequest(emptyCollection, noSelection);
     }
 
     public void displayAddRequest(boolean emptyCollection) {
-        emptyNotes.setVisible(emptyCollection);
+        toggleEditing(!emptyCollection);
+        addNotePrompt.setVisible(emptyCollection);
     }
 
     public void displaySelectRequest(boolean emptyCollection, boolean noSelection) {
+        toggleEditing(!emptyCollection);
         if (!emptyCollection) {
-            noNoteSelected.setVisible(noSelection);
+            toggleEditing(!noSelection);
+            noNotePrompt.setVisible(noSelection);
+         
+        }else{
+            noNotePrompt.setVisible(false);
         }
-
     }
-
 
     /**
      * Used by reload button.
@@ -265,30 +279,19 @@ public class OverviewCtrl {
                         int newIndex = notesList.getSelectionModel().getSelectedIndex();
                         currentNote = note;
 
-                        if(newIndex != -1  && newIndex != previousIndex){
+                        if((newIndex != -1  && newIndex != previousIndex)|| collectionSwapped ){
+                            collectionSwapped = false;
                             previousIndex = newIndex;
                             setTextFields(note);
+                            fetchFiles();
                         }
 
                         updateHtml();
-                        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+                        currentNoteCollection.setText(config.getCollectionClientName(currentNote.getCollection()));
                         updatTagList();
+                        setEditingArea();
 
-
-
-                    if (newIndex != -1 && newIndex != previousIndex) {
-                        previousIndex = newIndex;
-                        setTextFields(note);
-                        fetchFiles();
-                    }
-
-                    updateHtml();
-                    currentNoteCollection.setText(
-                        "collection: " + config.getCollectionClientName(currentNote.getCollection()));
-                    updatTagList();
-                    setEditingArea();
-
-                } catch (NullPointerException _) {
+                    }catch (NullPointerException _) {
                 }
             }
         );
@@ -360,31 +363,87 @@ public class OverviewCtrl {
      * Updates the HTML displayed in the WebView control.
      */
     public void updateHtml() {
-        WebEngine e = webView.getEngine();
-        e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
-            .getResource("webview.css")).toString());
 
-        String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText(), server);
+        if(!previousText.equals(noteContent.getText()) || fileAlter){
+
+            int scrollValueV = getVScrollValue(webView);
+            int scrollValueH = getHScrollValue(webView);
+            fileAlter = false;
+            previousText = noteContent.getText();
+
+            WebEngine e = webView.getEngine();
+            e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
+                    .getResource("webview.css")).toString());
+
+        Collection collection = null;
+        if (currentNote != null) {
+            collection = currentNote.getCollection();
+        }
+        String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText(), server,
+                currentNote, collection);
         e.loadContent(resultingHtml);
 
-        // wait for the page loading to complete
-        e.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
-            if (newState == Worker.State.SUCCEEDED) {
-                JSObject window = (JSObject) e.executeScript("window");
-                // make `this` available in JS with the name `ctrl`
-                window.setMember("crtl", this);
-            }
-        });
-        e.setJavaScriptEnabled(true);
-        e.setOnAlert(event -> {
-            System.out.println("JavaScript Alert: " + event.getData());
-        });
+            // wait for the page loading to complete
+            e.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+
+                if (newState == Worker.State.SUCCEEDED) {
+
+                    Platform.runLater(() -> {
+                        JSObject window = (JSObject) e.executeScript("window");
+                        window.setMember("crtl", this);
+                        scrollTo(webView, scrollValueH, scrollValueV);
+                    });
+                }
+            });
+            e.setJavaScriptEnabled(true);
+            e.setOnAlert(event -> {
+                System.out.println("JavaScript Alert: " + event.getData());
+            });
+
+        }
+
     }
+
+    /**
+     * Scrolls to the specified position.
+     * @param view web view that shall be scrolled
+     * @param x horizontal scroll value
+     * @param y vertical scroll value
+     * credit to miho on SO
+     */
+    public void scrollTo(WebView view, int x, int y) {
+        view.getEngine().executeScript("window.scrollTo(" + x + ", " + y + ")");
+    }
+
+    /**
+     * Returns the vertical scroll value, i.e. thumb position.
+     * This is equivalent to {@link javafx.scene.control.ScrollBar#getValue().
+     * @param view
+     * @return vertical scroll value
+     * credit to miho on SO
+     */
+    public int getVScrollValue(WebView view) {
+        return (Integer) view.getEngine().executeScript("document.body.scrollTop");
+    }
+
+    /**
+     * Returns the horizontal scroll value, i.e. thumb position.
+     * This is equivalent to {@link javafx.scene.control.ScrollBar#getValue()}.
+     * @param view
+     * @return horizontal scroll value
+     * credit to miho on SO
+     */
+    public int getHScrollValue(WebView view) {
+        return (Integer) view.getEngine().executeScript("document.body.scrollLeft");
+    }
+
+
 
     /**
      * a function to call when you click a link to selcet it
      *
      * @param linkText name of the note to sellect
+     *
      */
     public void linkClick(String linkText) {
         clearSearchBar();
@@ -441,6 +500,27 @@ public class OverviewCtrl {
     }
 
     /**
+     * Cycles to the next collection.
+     */
+    public void goToNextCollection() {
+        int index = collectionsBox.getSelectionModel().getSelectedIndex();
+        int lastIndex = collectionsBox.getItems().indexOf(collectionsBox.getItems().getLast()) - 1;
+        if (index != lastIndex) {
+            collectionsBox.getSelectionModel().selectNext();
+        }
+    }
+
+    /**
+     * Cycles to the previous collection.
+     */
+    public void goToPreviousCollection() {
+        int index = collectionsBox.getSelectionModel().getSelectedIndex();
+        if (index != 0) {
+            collectionsBox.getSelectionModel().selectPrevious();
+        }
+    }
+
+    /**
      * When add button is clicked,
      * create a new note, with default "Untitled" title.
      * We'll figure out how to rename later.
@@ -449,7 +529,7 @@ public class OverviewCtrl {
 
         currentNote = new Note("Untitled","");
         currentNote.setCollection(config.findDefaultCollection());
-        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+        currentNoteCollection.setText(config.getCollectionClientName(currentNote.getCollection()));
         noteContent.setText("");
         title.setText("Untitled");
 
@@ -468,7 +548,7 @@ public class OverviewCtrl {
         notificationBuilder.position(Pos.BOTTOM_RIGHT);
         notificationBuilder.owner(main.getPrimaryStage());
         notificationBuilder.show();
-
+        updateHtml();
     }
 
 
@@ -819,6 +899,8 @@ public class OverviewCtrl {
                 filePane.getChildren().add(fileLabel);
                 System.out.println("Successfully added new file " +
                     file.getName());
+                fileAlter = true;
+                updateHtml();
             } else {
                 Alert alert = new Alert(Alert.AlertType.ERROR);
                 alert.setContentText("Could not upload file, " +
@@ -827,9 +909,11 @@ public class OverviewCtrl {
                 System.out.println("Failed to add file " + file.getName());
             }
         }
+
     }
 
     public void deleteFile(EmbedFile file){
+        fileAlter = true;
         Optional<Label> searchedLabel = filePane.getChildren()
                 .stream().map(node -> (Label) node).filter(label -> label.getText().equals(file.getFileName())).findFirst();
 
@@ -837,10 +921,19 @@ public class OverviewCtrl {
             Label label = searchedLabel.get();
             filePane.getChildren().remove(label);
             server.deleteEmbeddedFile(file.getFileId());
+            updateHtml();
 
         }else{
             return;
         }
+    }
+
+    public void handleRedLink(String link){
+        addNote();
+        title.setText(link);
+        Platform.runLater(this::updateHtml);
+        save();
+
     }
 
     public void fetchFiles(){
@@ -928,6 +1021,7 @@ public class OverviewCtrl {
     }
 
     public void renameFile(EmbedFile file, Label fileLabel) {
+        fileAlter = true;
         TextInputDialog dialog = new TextInputDialog(file.getFileName());
         dialog.setTitle("Rename File");
         dialog.setHeaderText("Rename File");
@@ -940,6 +1034,7 @@ public class OverviewCtrl {
             file.setFileName(newName);
             fileLabel.setText(newName);
             server.renameFile(file.getFileId(), newName);
+            updateHtml();
         });
     }
 
@@ -1046,47 +1141,75 @@ public class OverviewCtrl {
     }
     //endregion
 
-    /**
-     * Sets up the selection box for currently available collections.
-     */
+
     public void setupLanguageSelect() {
 
-        HBox[] languageConfig = {
-            generateHBox("en"),
-            generateHBox("nl"),
-            generateHBox("de"),
-            generateHBox("fr"),
-            generateHBox("ru")
-        };
+        ObservableList<LanguageItem> languageItems = FXCollections.observableArrayList(
+                new LanguageItem("en", language.getBundle()
+                        .getString("main.lang.english"), "client/scenes/icons/united-states.png"),
+                new LanguageItem("nl", language.getBundle()
+                        .getString("main.lang.dutch"), "client/scenes/icons/netherlands.png"),
+                new LanguageItem("ru", language.getBundle()
+                        .getString("main.lang.russian"), "client/scenes/icons/russia.png"),
+                new LanguageItem("de", language.getBundle()
+                        .getString("main.lang.german"), "client/scenes/icons/germany.png"),
+                new LanguageItem("fr", language.getBundle()
+                        .getString("main.lang.french"), "client/scenes/icons/france.png")
+        );
+        languageSelect.setItems(languageItems);
 
-        if (language.getLocale().equals(new Locale("en", "US"))) {
-            languageSelect.setValue(generateHBox("en"));
-        } else if (language.getLocale().equals(new Locale("nl", "NL"))) {
-            languageSelect.setValue(generateHBox("nl"));
-        } else if (language.getLocale().equals(new Locale("ru", "RU"))) {
-            languageSelect.setValue(generateHBox("ru"));
-        } else if (language.getLocale().equals(new Locale("de", "DE"))) {
-            languageSelect.setValue(generateHBox("de"));
-        }else if (language.getLocale().equals(new Locale("fr", "FR"))) {
-            languageSelect.setValue(generateHBox("fr"));
+
+        languageSelect.setCellFactory(param -> new ListCell<LanguageItem>() {
+            @Override
+            protected void updateItem(LanguageItem item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(createLanguageHBox(item));
+                }
+            }
+        });
+
+        languageSelect.setButtonCell(new ListCell<LanguageItem>() {
+            @Override
+            protected void updateItem(LanguageItem item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(createLanguageHBox(item));
+                }
+            }
+        });
+
+        Locale locale = language.getLocale();
+        for (LanguageItem item : languageItems) {
+            if (locale.getLanguage().equals(item.getLanguageCode())) {
+                languageSelect.setValue(item);
+                break;
+            }
         }
-
-        languageSelect.getItems().addAll(languageConfig);
     }
 
-    public void swapLanguageListener(){
+    private HBox createLanguageHBox(LanguageItem item) {
+        Label label = new Label(item.getLabel());
+        label.setTextFill(Color.BLACK);
+        label.setFont(new Font(12));
+
+        ImageView imageView = generateImage(item.getIconPath(), 21, 8);
+        HBox hBox = new HBox(imageView, label);
+        hBox.setAlignment(Pos.CENTER_LEFT);
+        hBox.setSpacing(5);
+
+        return hBox;
+    }
+
+    public void swapLanguageListener() {
         languageSelect.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            Optional<Label> label = languageSelect.getValue().getChildren()
-                    .stream().filter(node -> node instanceof Label)
-                    .map(node -> (Label) node).findFirst();
+            String selectedLang = newValue.getLanguageCode();
 
-            String selectedLang = language.getBundle().getString("main.lang.english");
-            if (label.isPresent()) {
-                selectedLang = label.get().getText();
-            }
-
-
-            if (selectedLang.equals(language.getBundle().getString("main.lang.english"))) {
+            if (selectedLang.equals("en")) {
                 if (!language.getLocale().equals(new Locale("en", "US"))) {
                     language.swapLanguage(new Locale("en", "US"));
 
@@ -1097,9 +1220,8 @@ public class OverviewCtrl {
                     MainScreen.reload(language.getLocale());
 
                 }
-                language.swapLanguage(new Locale("en", "US"));
-            } else if (selectedLang
-                    .equals(language.getBundle().getString("main.lang.dutch"))) {
+
+            } else if (selectedLang.equals("nl")) {
 
                 if (!language.getLocale().equals(new Locale("nl", "NL"))) {
                     language.swapLanguage(new Locale("nl", "NL"));
@@ -1110,8 +1232,7 @@ public class OverviewCtrl {
 
                     MainScreen.reload(language.getLocale());
                 }
-            } else if (selectedLang
-                    .equals(language.getBundle().getString("main.lang.russian"))) {
+            } else if (selectedLang.equals("ru")) {
                 if (!language.getLocale().equals(new Locale("ru", "RU"))) {
                     language.swapLanguage(new Locale("ru", "RU"));
 
@@ -1121,8 +1242,7 @@ public class OverviewCtrl {
 
                     MainScreen.reload(language.getLocale());
                 }
-            } else if (selectedLang
-                    .equals(language.getBundle().getString("main.lang.french"))) {
+            } else if (selectedLang.equals("fr")) {
                 if (!language.getLocale().equals(new Locale("fr", "FR"))) {
                     language.swapLanguage(new Locale("fr", "FR"));
 
@@ -1132,8 +1252,7 @@ public class OverviewCtrl {
 
                     MainScreen.reload(language.getLocale());
                 }
-            }else if (selectedLang
-                    .equals(language.getBundle().getString("main.lang.german"))) {
+            }else if (selectedLang.equals("de")) {
                 if (!language.getLocale().equals(new Locale("de", "DE"))) {
                     language.swapLanguage(new Locale("de", "DE"));
 
@@ -1146,11 +1265,6 @@ public class OverviewCtrl {
             }
         });
     }
-
-
-
-
-
 
     /**
      * Sets up the selection box for currently available collections.
@@ -1174,6 +1288,7 @@ public class OverviewCtrl {
     public void collectionsSelectListener() {
         collectionsBox.valueProperty()
             .addListener(((_, _, selectedCollection) -> {
+                collectionSwapped = true;
                 // TODO change list of notes shown based on selected collection.
             }));
     }
@@ -1223,7 +1338,7 @@ public class OverviewCtrl {
             server.addCollection(c);
             config.addCollection(c, clientName);
         }
-        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+        currentNoteCollection.setText(config.getCollectionClientName(currentNote.getCollection()));
         save();
         setupCollectionsSelect();
     }
@@ -1294,7 +1409,7 @@ public class OverviewCtrl {
             config.addCollection(config.findDefaultCollection(), clientName);
         }
         currentNote.setCollection(config.findDefaultCollection());
-        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+        currentNoteCollection.setText(config.getCollectionClientName(currentNote.getCollection()));
         save();
         setupCollectionsSelect();
     }
