@@ -271,5 +271,10 @@ public class MainCtrl {
         overviewCtrl.deleteCollection();
     }
 
+    public void closeCollectionCtrl(){
+        overviewCtrl.onCollectionEditClose();
+        collectionStage.close();
+    }
+
     //endregion
 }

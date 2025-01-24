@@ -1344,10 +1344,17 @@ public class OverviewCtrl {
     }
 
     public void deleteCollection(){
-        currentNote.setCollection(config.findDefaultCollection());
-        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
-        save();
-        loadNotes();
+        if(currentNote != null) {
+            currentNote.setCollection(config.findDefaultCollection());
+            currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+            save();
+            loadNotes();
+        }
+    }
+
+    public void onCollectionEditClose(){
+        config = ConfigUtils.readConfig();
+        setupCollectionsSelect();
     }
 
     public ArrayList<Note> getNotesInCollection(Collection collection){

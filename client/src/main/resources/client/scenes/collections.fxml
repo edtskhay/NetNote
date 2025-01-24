@@ -131,8 +131,13 @@
             </AnchorPane>
             <AnchorPane style="-fx-background-color: #FDFFF7;" GridPane.columnIndex="2" GridPane.columnSpan="2" GridPane.rowIndex="5">
                <children>
-                  <HBox spacing="10.0" style="-fx-background-color: #FDFFF7;" AnchorPane.bottomAnchor="4.0" AnchorPane.leftAnchor="190.0" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="2.0">
+                  <HBox layoutX="118.0" prefHeight="27.0" prefWidth="244.0" spacing="10.0" style="-fx-background-color: #FDFFF7;" AnchorPane.bottomAnchor="4.0" AnchorPane.leftAnchor="118.0" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="2.0">
                      <children>
+                        <Button fx:id="backButton" mnemonicParsing="false" onAction="#close" style="-fx-background-color: #496E51;" text="Back" textFill="WHITE">
+                           <font>
+                              <Font name="Calibri" size="14.0" />
+                           </font>
+                        </Button>
                         <Button fx:id="defaultButton" mnemonicParsing="false" onAction="#makeDefault" style="-fx-background-color: #496E51;" text="Make Default" textFill="WHITE">
                            <font>
                               <Font name="Calibri" size="14.0" />

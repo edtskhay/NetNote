@@ -33,6 +33,8 @@ public class CollectionsCtrl {
     @FXML
     private Button saveButton;
     @FXML
+    private Button backButton;
+    @FXML
     private TextField titleText;
     @FXML
     private TextField serverText;
@@ -169,46 +171,58 @@ public class CollectionsCtrl {
     }
 
     public void remove() {
-        if (currentCollection != null) {
-            if(currentCollection.equals(config.findDefaultCollection())){
-                Alert defaultDeletionAlert = new Alert(Alert.AlertType.WARNING,
-                        "The default collection cannot be deleted. Make another collection default and try again");
-                defaultDeletionAlert.showAndWait()
-                        .filter(response -> response == ButtonType.OK);
-                return;
-            }
-
-            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-            alert.setTitle(language.getBundle().getString("conf.del.title"));
-            alert.setHeaderText(language.getBundle()
-                    .getString("conf.del.header") + " '" + config.getCollectionClientName(currentCollection) + "'");
-            alert.setContentText(language.getBundle()
-                    .getString("conf.del.text"));
-            ((Button) alert.getDialogPane().lookupButton(ButtonType.OK))
-                    .setText(language.getBundle().getString("conf.ok"));
-            ((Button) alert.getDialogPane().lookupButton(ButtonType.CANCEL))
-                    .setText(language.getBundle().getString("conf.cancel"));
-            Optional<ButtonType> result = alert.showAndWait();
-
-            if(result.isPresent() && result.get() == ButtonType.OK){
-                server.deleteCollection(currentCollection, config.findDefaultCollection());
-                config.deleteCollection(currentCollection);
-                main.deleteCollection(); // Remove all notes from collection on frontend
-                currentCollection = config.findDefaultCollection(); // Select default collection because why not
-                loadCollections();
-
-                collectionsList.requestFocus();
-                collectionsList.getSelectionModel().select(getDefaultIndex());
-                setTextFields(currentCollection);
-            }
-
-        }
-        else {
+        if (currentCollection == null) {
             Alert alert = new Alert(Alert.AlertType.WARNING,
                     "A collection must be selected in order to delete.");
             alert.showAndWait()
                     .filter(response -> response == ButtonType.OK);
+            return;
         }
+
+        if(currentCollection.equals(config.findDefaultCollection())){
+            Alert defaultDeletionAlert = new Alert(Alert.AlertType.WARNING,
+                    "The default collection cannot be deleted. Make another collection default and try again");
+            defaultDeletionAlert.showAndWait()
+                    .filter(response -> response == ButtonType.OK);
+            return;
+        }
+
+        if(newlyAdded.contains(currentCollection)){
+            Alert unsavedDeletionAlert = new Alert(Alert.AlertType.WARNING,
+                    "Cannot delete an unsaved collection");
+            unsavedDeletionAlert.showAndWait()
+                    .filter(response -> response == ButtonType.OK);
+            return;
+        }
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle(language.getBundle().getString("conf.del.title"));
+        alert.setHeaderText(language.getBundle()
+                .getString("conf.del.header") + " '" + config.getCollectionClientName(currentCollection) + "'");
+        alert.setContentText(language.getBundle()
+                .getString("conf.del.text"));
+        ((Button) alert.getDialogPane().lookupButton(ButtonType.OK))
+                .setText(language.getBundle().getString("conf.ok"));
+        ((Button) alert.getDialogPane().lookupButton(ButtonType.CANCEL))
+                .setText(language.getBundle().getString("conf.cancel"));
+        Optional<ButtonType> result = alert.showAndWait();
+
+        if(result.isPresent() && result.get() == ButtonType.OK){
+            server.deleteCollection(currentCollection, config.findDefaultCollection());
+            config.deleteCollection(currentCollection);
+            main.deleteCollection(); // Remove all notes from collection on frontend
+            currentCollection = config.findDefaultCollection(); // Select default collection because why not
+            loadCollections();
+
+            collectionsList.requestFocus();
+            collectionsList.getSelectionModel().select(getDefaultIndex());
+            setTextFields(currentCollection);
+        }
+    }
+
+    public void close(){
+        ConfigUtils.writeConfig(config);
+        main.closeCollectionCtrl();
     }
 
     public int getDefaultIndex() {
