@@ -49,10 +49,10 @@ public class CollectionController {
      * @return The collection status
      */
     @GetMapping("/status/{name}")
-    public String checkCollection(@PathVariable("name") String name,
+    public Status checkCollection(@PathVariable("name") String name,
                                   @RequestParam(name = "new", required = false)
                                   boolean forCreation) {
-        return getStatus(name, forCreation).getExplanation();
+        return getStatus(name, forCreation);
     }
 
     private Status getStatus(String collectionName) {
