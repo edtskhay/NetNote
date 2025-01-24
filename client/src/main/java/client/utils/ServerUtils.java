@@ -29,6 +29,7 @@ import java.util.List;
 import commons.Collection;
 import commons.EmbedFile;
 import commons.Note;
+import commons.Status;
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.client.Client;
 import org.glassfish.jersey.client.ClientConfig;
@@ -107,6 +108,20 @@ public class ServerUtils {
                 .target(SERVER).path("api/collections/update/" + collection.getName() + "/" + newName)
                 .request(APPLICATION_JSON)
                 .post(null, Collection.class);
+    }
+
+    /**
+     * Fetches the status of the collection name from the server
+     * @param collectionName The collection name to be checked
+     * @return The status of a collection with given name
+     */
+    public Status checkCollectionStatus(String collectionName){
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/collections/status/" + collectionName)
+                .request(APPLICATION_JSON)
+                .get(new GenericType<Status>(){
+
+                });
     }
 
     /**
@@ -202,6 +217,20 @@ public class ServerUtils {
                 .target(SERVER) //
                 .request(APPLICATION_JSON) //
                 .get();
+        } catch (ProcessingException e) {
+            if (e.getCause() instanceof ConnectException) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean isServerAvailable(String server){
+        try {
+            ClientBuilder.newClient(new ClientConfig()) //
+                    .target(server) //
+                    .request(APPLICATION_JSON) //
+                    .get();
         } catch (ProcessingException e) {
             if (e.getCause() instanceof ConnectException) {
                 return false;
