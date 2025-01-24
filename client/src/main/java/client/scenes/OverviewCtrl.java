@@ -168,9 +168,6 @@ public class OverviewCtrl {
         if (server.getCollections().isEmpty()) {
             createDefaultCollection();
         }
-        else {
-            config.setDefaultCollectionName(server.getCollections().get(0));
-        }
 
         updatTagList();
         searchSetup();
