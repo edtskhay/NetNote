@@ -122,6 +122,8 @@ public class OverviewCtrl {
     private boolean contentEditing;
 
     private int previousIndex;
+    private String previousText = "";
+    private boolean fileAlter = false;
 
     private ArrayList<EmbedFile> currentFiles;
 
@@ -358,9 +360,17 @@ public class OverviewCtrl {
      * Updates the HTML displayed in the WebView control.
      */
     public void updateHtml() {
-        WebEngine e = webView.getEngine();
-        e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
-            .getResource("webview.css")).toString());
+
+        if(!previousText.equals(noteContent.getText()) || fileAlter){
+
+            int scrollValueV = getVScrollValue(webView);
+            int scrollValueH = getHScrollValue(webView);
+            fileAlter = false;
+            previousText = noteContent.getText();
+
+            WebEngine e = webView.getEngine();
+            e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
+                    .getResource("webview.css")).toString());
 
         Collection collection = null;
         if (currentNote != null) {
@@ -370,24 +380,67 @@ public class OverviewCtrl {
                 currentNote, collection);
         e.loadContent(resultingHtml);
 
-        // wait for the page loading to complete
-        e.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
-            if (newState == Worker.State.SUCCEEDED) {
-                JSObject window = (JSObject) e.executeScript("window");
-                // make `this` available in JS with the name `ctrl`
-                window.setMember("crtl", this);
-            }
-        });
-        e.setJavaScriptEnabled(true);
-        e.setOnAlert(event -> {
-            System.out.println("JavaScript Alert: " + event.getData());
-        });
+            // wait for the page loading to complete
+            e.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+
+                if (newState == Worker.State.SUCCEEDED) {
+
+                    Platform.runLater(() -> {
+                        JSObject window = (JSObject) e.executeScript("window");
+                        window.setMember("crtl", this);
+                        scrollTo(webView, scrollValueH, scrollValueV);
+                    });
+                }
+            });
+            e.setJavaScriptEnabled(true);
+            e.setOnAlert(event -> {
+                System.out.println("JavaScript Alert: " + event.getData());
+            });
+
+        }
+
     }
+
+    /**
+     * Scrolls to the specified position.
+     * @param view web view that shall be scrolled
+     * @param x horizontal scroll value
+     * @param y vertical scroll value
+     * credit to miho on SO
+     */
+    public void scrollTo(WebView view, int x, int y) {
+        view.getEngine().executeScript("window.scrollTo(" + x + ", " + y + ")");
+    }
+
+    /**
+     * Returns the vertical scroll value, i.e. thumb position.
+     * This is equivalent to {@link javafx.scene.control.ScrollBar#getValue().
+     * @param view
+     * @return vertical scroll value
+     * credit to miho on SO
+     */
+    public int getVScrollValue(WebView view) {
+        return (Integer) view.getEngine().executeScript("document.body.scrollTop");
+    }
+
+    /**
+     * Returns the horizontal scroll value, i.e. thumb position.
+     * This is equivalent to {@link javafx.scene.control.ScrollBar#getValue()}.
+     * @param view
+     * @return horizontal scroll value
+     * credit to miho on SO
+     */
+    public int getHScrollValue(WebView view) {
+        return (Integer) view.getEngine().executeScript("document.body.scrollLeft");
+    }
+
+
 
     /**
      * a function to call when you click a link to selcet it
      *
      * @param linkText name of the note to sellect
+     *
      */
     public void linkClick(String linkText) {
         clearSearchBar();
@@ -843,6 +896,8 @@ public class OverviewCtrl {
                 filePane.getChildren().add(fileLabel);
                 System.out.println("Successfully added new file " +
                     file.getName());
+                fileAlter = true;
+                updateHtml();
             } else {
                 Alert alert = new Alert(Alert.AlertType.ERROR);
                 alert.setContentText("Could not upload file, " +
@@ -851,9 +906,11 @@ public class OverviewCtrl {
                 System.out.println("Failed to add file " + file.getName());
             }
         }
+
     }
 
     public void deleteFile(EmbedFile file){
+        fileAlter = true;
         Optional<Label> searchedLabel = filePane.getChildren()
                 .stream().map(node -> (Label) node).filter(label -> label.getText().equals(file.getFileName())).findFirst();
 
@@ -861,6 +918,7 @@ public class OverviewCtrl {
             Label label = searchedLabel.get();
             filePane.getChildren().remove(label);
             server.deleteEmbeddedFile(file.getFileId());
+            updateHtml();
 
         }else{
             return;
@@ -960,6 +1018,7 @@ public class OverviewCtrl {
     }
 
     public void renameFile(EmbedFile file, Label fileLabel) {
+        fileAlter = true;
         TextInputDialog dialog = new TextInputDialog(file.getFileName());
         dialog.setTitle("Rename File");
         dialog.setHeaderText("Rename File");
@@ -972,6 +1031,7 @@ public class OverviewCtrl {
             file.setFileName(newName);
             fileLabel.setText(newName);
             server.renameFile(file.getFileId(), newName);
+            updateHtml();
         });
     }
 
