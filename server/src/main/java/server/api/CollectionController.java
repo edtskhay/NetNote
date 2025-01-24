@@ -2,6 +2,7 @@ package server.api;
 
 import commons.Collection;
 import commons.Note;
+import commons.Status;
 import jakarta.persistence.PostUpdate;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -18,24 +19,6 @@ public class CollectionController {
 
     private final CollectionService collectionService;
     private final NoteService noteService;
-
-    private enum Status {
-        EXISTS("The collection exists"),
-        NOT_FOUND("There is no collection with such identifier"),
-        DUPLICATE("There is already a collection with this identifier"),
-        TO_CREATE("The collection will be created"),
-        ERROR("An internal error has occurred");
-
-        private final String explanation;
-
-        Status(String explanation) {
-            this.explanation = explanation;
-        }
-
-        public String getExplanation() {
-            return this.explanation;
-        }
-    }
 
     /**
      * Constructor for the Collection controller
