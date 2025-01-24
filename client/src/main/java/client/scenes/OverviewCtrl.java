@@ -8,6 +8,7 @@ import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -66,13 +67,22 @@ public class OverviewCtrl {
     private FlowPane filePane;
 
     @FXML
-    private VBox editingArea;
+    private ScrollPane imagePool;
+
+    @FXML
+    private Button uploadButton;
 
     @FXML
     private Label noNoteSelected;
 
     @FXML
     private Label emptyNotes;
+
+    @FXML
+    private Label addNotePrompt;
+
+    @FXML
+    private Label noNotePrompt;
 
     @FXML
     private ComboBox<LanguageItem> languageSelect;
@@ -137,7 +147,6 @@ public class OverviewCtrl {
      * Sets up any necessary listeners or other configurations.
      */
     public void setup() {
-
         previousIndex = -1;
 
         titleEditing = false;
@@ -162,15 +171,20 @@ public class OverviewCtrl {
         else {
             config.setDefaultCollectionName(server.getCollections().get(0));
         }
-        if (server.getNotes().isEmpty()) {
-            addNote(); //if the server is empty and client opens, make a default note.
-        } else {
-            setDefaultSelect();
-        }
+
         updatTagList();
         searchSetup();
         setDefaultSelect();
         setEditingArea();
+
+    }
+
+    public void toggleEditing(boolean visible){
+        noteContent.setVisible(visible);
+        uploadButton.setVisible(visible);
+        title.setVisible(visible);
+        filePane.setVisible(visible);
+        currentNoteCollection.setVisible(visible);
     }
 
     //region Notes
@@ -196,23 +210,26 @@ public class OverviewCtrl {
         boolean emptyCollection = getNotesInCollection().isEmpty();
         boolean noSelection = (notesList.getSelectionModel().isEmpty());
 
-        //editingArea.setVisible(!emptyCollection && !noSelection);
 
         displayAddRequest(emptyCollection);
         displaySelectRequest(emptyCollection, noSelection);
     }
 
     public void displayAddRequest(boolean emptyCollection) {
-        //emptyNotes.setVisible(emptyCollection);
+        toggleEditing(!emptyCollection);
+        addNotePrompt.setVisible(emptyCollection);
     }
 
     public void displaySelectRequest(boolean emptyCollection, boolean noSelection) {
+        toggleEditing(!emptyCollection);
         if (!emptyCollection) {
-            //noNoteSelected.setVisible(noSelection);
+            toggleEditing(!noSelection);
+            noNotePrompt.setVisible(noSelection);
+         
+        }else{
+            noNotePrompt.setVisible(false);
         }
-
     }
-
 
     /**
      * Used by reload button.
