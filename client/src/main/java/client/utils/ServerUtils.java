@@ -113,11 +113,12 @@ public class ServerUtils {
     /**
      * Fetches the status of the collection name from the server
      * @param collectionName The collection name to be checked
+     * @param forCreation Whether a collection is intended to be created server-side
      * @return The status of a collection with given name
      */
-    public Status checkCollectionStatus(String collectionName){
+    public Status checkCollectionStatus(String collectionName, boolean forCreation){
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/collections/status/" + collectionName)
+                .target(SERVER).path("api/collections/status/" + collectionName + "?new=" + forCreation)
                 .request(APPLICATION_JSON)
                 .get(new GenericType<Status>(){
 

@@ -7,6 +7,7 @@ import client.utils.ConfigUtils;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import commons.Collection;
+import commons.Status;
 import jakarta.inject.Inject;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -94,6 +95,7 @@ public class CollectionsCtrl {
         titleText.setText("");
         serverText.setText("");
         serverNameText.setText("");
+        statusLabel.setText("Server not reachable");
     }
 
     public void showCollectionListener() {
@@ -168,18 +170,26 @@ public class CollectionsCtrl {
     }
 
     public void onTitleType(){
-
+        updateStatusLabel();
     }
 
     public void onServerType(){
-
+        updateStatusLabel();
     }
 
     public void onServerNameType(){
-
+        updateStatusLabel();
     }
 
-    public void updateStatusLabel() {}
+    public void updateStatusLabel() {
+        if(!server.isServerAvailable(serverText.getText())){
+            statusLabel.setText("Server not reachable");
+            return;
+        }
+        Status collectionStatus = server.checkCollectionStatus(serverNameText.getText(), newlyAdded.contains(currentCollection));
+        statusLabel.setText(collectionStatus.getExplanation());
+
+    }
 
 
 }
