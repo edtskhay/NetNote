@@ -88,6 +88,12 @@ public class EmbedFile {
             '}';
     }
 
+    public String Info() {
+        return "Created: " + new Date(metadata.get(0)) +
+                "\nModified: " + new Date(metadata.get(1)) +
+                "\nAccessed: " + new Date(metadata.get(2));
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
