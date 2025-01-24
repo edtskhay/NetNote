@@ -147,7 +147,6 @@ public class OverviewCtrl {
      * Sets up any necessary listeners or other configurations.
      */
     public void setup() {
-
         previousIndex = -1;
 
         titleEditing = false;
@@ -177,6 +176,7 @@ public class OverviewCtrl {
         searchSetup();
         setDefaultSelect();
         setEditingArea();
+
     }
 
     public void toggleEditing(boolean visible){
@@ -225,6 +225,7 @@ public class OverviewCtrl {
         if (!emptyCollection) {
             toggleEditing(!noSelection);
             noNotePrompt.setVisible(noSelection);
+         
         }else{
             noNotePrompt.setVisible(false);
         }
