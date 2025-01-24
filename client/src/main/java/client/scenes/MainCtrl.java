@@ -99,9 +99,8 @@ public class MainCtrl {
             refreshShortcut(keyEvent);
             saveShortcut(keyEvent);
             editCollectionsShortcut(keyEvent);
-            // TODO switch to next/previous available collection:
-            // - Ctrl + Shift + L -> switch to next available collection
-            // - Ctrl + Shift + K -> switch to the previous available collection
+            nextCollectionShortcut(keyEvent);
+            prevCollectionShortcut(keyEvent);
         });
     }
 
@@ -223,6 +222,35 @@ public class MainCtrl {
         }
     }
 
+    /**
+     * Handles shortcut to cycle to the next collection.
+     * Shortcut = Ctrl + Shift + L
+     * @param keyEvent Key pressed.
+     */
+    public void nextCollectionShortcut(KeyEvent keyEvent) {
+        final KeyCombination nextColKC = new KeyCodeCombination(KeyCode.L,
+                KeyCombination.CONTROL_DOWN, KeyCombination.SHIFT_DOWN);
+        if (nextColKC.match(keyEvent)) {
+            keyEvent.consume();
+            overviewCtrl.goToNextCollection();
+        }
+    }
+
+    /**
+     * Handles shortcut to cycle to the previous collection.
+     * Shortcut = Ctrl + Shift + K
+     * @param keyEvent Key pressed.
+     */
+    public void prevCollectionShortcut(KeyEvent keyEvent) {
+        final KeyCombination prevColKC = new KeyCodeCombination(KeyCode.K,
+                KeyCombination.CONTROL_DOWN, KeyCombination.SHIFT_DOWN);
+        if (prevColKC.match(keyEvent)) {
+            keyEvent.consume();
+            overviewCtrl.goToPreviousCollection();
+        }
+    }
+
+    //endregion
 
     public Stage getPrimaryStage(){
         return this.primaryStage;
@@ -236,6 +264,4 @@ public class MainCtrl {
         overviewCtrl.makeCollectionDefault(title, clientName);
         collectionStage.close();
     }
-
-    //endregion
 }
