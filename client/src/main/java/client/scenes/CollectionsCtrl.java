@@ -157,8 +157,8 @@ public class CollectionsCtrl {
             config.deleteCollectionByName(currentCollection.getName());
             currentCollection = server.updateCollection(currentCollection, serverNameText.getText());
             config.addCollection(currentCollection, titleText.getText());
-            ConfigUtils.writeConfig(config);
         }
+        ConfigUtils.writeConfig(config);
         main.saveCollection(serverNameText.getText(), titleText.getText());
     }
 
@@ -169,6 +169,14 @@ public class CollectionsCtrl {
 
     public void remove() {
         if (currentCollection != null) {
+            if(currentCollection.equals(config.findDefaultCollection())){
+                Alert defaultDeletionAlert = new Alert(Alert.AlertType.WARNING,
+                        "The default collection cannot be deleted. Make another collection default and try again");
+                defaultDeletionAlert.showAndWait()
+                        .filter(response -> response == ButtonType.OK);
+                return;
+            }
+
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
             alert.setTitle(language.getBundle().getString("conf.del.title"));
             alert.setHeaderText(language.getBundle()
@@ -182,12 +190,15 @@ public class CollectionsCtrl {
             Optional<ButtonType> result = alert.showAndWait();
 
             if(result.isPresent() && result.get() == ButtonType.OK){
+                main.deleteCollection(currentCollection); // Remove all notes from collection on frontend
                 server.deleteCollection(currentCollection, config.findDefaultCollection());
                 config.deleteCollection(currentCollection);
-                currentCollection = null;
+                currentCollection = config.findDefaultCollection(); // Select default collection because why not
                 loadCollections();
+
                 collectionsList.requestFocus();
-                collectionsList.getSelectionModel().select(previousIndex);
+                collectionsList.getSelectionModel().select(getDefaultIndex());
+                setTextFields(currentCollection);
             }
 
         }
@@ -197,6 +208,18 @@ public class CollectionsCtrl {
             alert.showAndWait()
                     .filter(response -> response == ButtonType.OK);
         }
+    }
+
+    public int getDefaultIndex() {
+        int idx = -1;
+        List<Collection> items = collectionsList.getItems();
+        for(int i = 0; i < items.size(); i++){
+            if(items.get(i).equals(config.findDefaultCollection())){
+                idx = i;
+                break;
+            }
+        }
+        return idx;
     }
 
     public void onTitleType(){

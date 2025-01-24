@@ -1228,6 +1228,33 @@ public class OverviewCtrl {
         setupCollectionsSelect();
     }
 
+    public void deleteCollection(Collection collection){
+        List<Note> notes = getNotesInCollection(collection);
+        for(Note note: notes){
+            if(note.equals(currentNote)){
+                currentNote.setCollection(config.findDefaultCollection()); // idk how it works, but it does
+                note.setCollection(config.findDefaultCollection());
+                currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+            }
+            else{
+                note.setCollection(config.findDefaultCollection());
+            }
+        }
+        save();
+        loadNotes();
+    }
+
+    public ArrayList<Note> getNotesInCollection(Collection collection){
+        ArrayList<Note> notes = new ArrayList<>(server.getNotes());
+        ArrayList<Note> result = new ArrayList<>();
+        for(Note note: notes){
+            if(note.getCollection().equals(collection)){
+                result.add(note);
+            }
+        }
+        return result;
+    }
+
     public ArrayList<Note> getNotesInCollection() {
         collectionsBox.setCellFactory(listView -> new ListCell<>() {
             @Override

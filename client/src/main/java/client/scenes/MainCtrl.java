@@ -2,6 +2,7 @@ package client.scenes;
 
 import client.utils.LanguageUtils;
 import client.utils.ServerUtils;
+import commons.Collection;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;
@@ -232,9 +233,14 @@ public class MainCtrl {
         overviewCtrl.saveCollection(title, clientName);
         collectionStage.close();
     }
+
     public void makeCollectionDefault(String title, String clientName){
         overviewCtrl.makeCollectionDefault(title, clientName);
         collectionStage.close();
+    }
+
+    public void deleteCollection(Collection collection){
+        overviewCtrl.deleteCollection(collection);
     }
 
     //endregion
