@@ -191,9 +191,9 @@ public class CollectionsCtrl {
             Optional<ButtonType> result = alert.showAndWait();
 
             if(result.isPresent() && result.get() == ButtonType.OK){
-                main.deleteCollection(currentCollection); // Remove all notes from collection on frontend
                 server.deleteCollection(currentCollection, config.findDefaultCollection());
                 config.deleteCollection(currentCollection);
+                main.deleteCollection(); // Remove all notes from collection on frontend
                 currentCollection = config.findDefaultCollection(); // Select default collection because why not
                 loadCollections();
 

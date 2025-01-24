@@ -239,8 +239,8 @@ public class MainCtrl {
         collectionStage.close();
     }
 
-    public void deleteCollection(Collection collection){
-        overviewCtrl.deleteCollection(collection);
+    public void deleteCollection(){
+        overviewCtrl.deleteCollection();
     }
 
     //endregion

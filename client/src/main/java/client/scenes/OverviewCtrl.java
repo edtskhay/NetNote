@@ -1228,18 +1228,9 @@ public class OverviewCtrl {
         setupCollectionsSelect();
     }
 
-    public void deleteCollection(Collection collection){
-        List<Note> notes = getNotesInCollection(collection);
-        for(Note note: notes){
-            if(note.equals(currentNote)){
-                currentNote.setCollection(config.findDefaultCollection()); // idk how it works, but it does
-                note.setCollection(config.findDefaultCollection());
-                currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
-            }
-            else{
-                note.setCollection(config.findDefaultCollection());
-            }
-        }
+    public void deleteCollection(){
+        currentNote.setCollection(config.findDefaultCollection());
+        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
         save();
         loadNotes();
     }
