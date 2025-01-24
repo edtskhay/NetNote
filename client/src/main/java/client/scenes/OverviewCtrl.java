@@ -127,6 +127,8 @@ public class OverviewCtrl {
 
     private ArrayList<EmbedFile> currentFiles;
 
+    private boolean collectionSwapped;
+
     /**
      * Constructor for OverviewCtrl:
      * Injects dependency w/ Primary stage
@@ -277,7 +279,8 @@ public class OverviewCtrl {
                         int newIndex = notesList.getSelectionModel().getSelectedIndex();
                         currentNote = note;
 
-                        if(newIndex != -1  && newIndex != previousIndex){
+                        if((newIndex != -1  && newIndex != previousIndex)|| collectionSwapped ){
+                            collectionSwapped = false;
                             previousIndex = newIndex;
                             setTextFields(note);
                             fetchFiles();
@@ -1285,6 +1288,7 @@ public class OverviewCtrl {
     public void collectionsSelectListener() {
         collectionsBox.valueProperty()
             .addListener(((_, _, selectedCollection) -> {
+                collectionSwapped = true;
                 // TODO change list of notes shown based on selected collection.
             }));
     }
