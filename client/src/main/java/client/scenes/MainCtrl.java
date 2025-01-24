@@ -35,6 +35,8 @@ public class MainCtrl {
                            Pair<OverviewCtrl, Parent> overview,
                            Pair<CollectionsCtrl, Parent> collections) {
         this.primaryStage = primaryStage;
+
+        primaryStage.setTitle("NetNote");
         this.overviewCtrl = overview.getKey();
         this.overviewScene = new Scene(overview.getValue());
         this.collectionsCtrl = collections.getKey();

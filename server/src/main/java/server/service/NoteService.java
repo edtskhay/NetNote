@@ -19,6 +19,11 @@ public class NoteService {
     NoteRepository noteRepo;
     private LinkUtils linkUtils = new LinkUtils();
 
+
+    /**
+     * Constructor for NoteService (for testing purposes only).
+     * @param noteRepo
+     */
     public NoteService(NoteRepository noteRepo) {
         this.noteRepo = noteRepo;
     }
