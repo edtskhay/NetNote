@@ -1,11 +1,13 @@
 package server.api;
 
 import commons.Collection;
+import commons.EmbedFile;
 import commons.Note;
 import jakarta.persistence.PostUpdate;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import server.service.CollectionService;
+import server.service.EmbedFileService;
 import server.service.NoteService;
 
 import java.util.ArrayList;
@@ -18,6 +20,7 @@ public class CollectionController {
 
     private final CollectionService collectionService;
     private final NoteService noteService;
+    private final EmbedFileService fileService;
 
     private enum Status {
         EXISTS("The collection exists"),
@@ -42,10 +45,12 @@ public class CollectionController {
      *
      * @param collectionService The service for the connection with the collections repository (Auto-injected)
      * @param noteService The service for the connection with the notes repository (Auto-injected)
+     * @param fileService The service for the connection with embedded files repository (Auto-injected)
      */
-    public CollectionController(CollectionService collectionService, NoteService noteService) {
+    public CollectionController(CollectionService collectionService, NoteService noteService, EmbedFileService fileService) {
         this.collectionService = collectionService;
         this.noteService = noteService;
+        this.fileService = fileService;
     }
 
     /**
@@ -188,6 +193,10 @@ public class CollectionController {
         List<Note> notes = noteService.getAllNotesForCollection(oldCollection);
         for(Note note: notes){
             noteService.transferNote(note.getNoteId(), transferCollection);
+            List<EmbedFile> files = fileService.getAllByNote(note.getNoteTitle(), oldCollection.getName());
+            for(EmbedFile file: files){
+                fileService.transferFile(file.getFileId(), transferCollection);
+            }
         }
         collectionService.deleteByName(name);
     }
