@@ -145,7 +145,6 @@ public class OverviewCtrl {
         config = ConfigUtils.readConfig();
         this.language.swapLanguage(config.getLanguage());
 
-
         loadNotes();
         showNoteListener();
         searchBarListener();
@@ -197,19 +196,19 @@ public class OverviewCtrl {
         boolean emptyCollection = getNotesInCollection().isEmpty();
         boolean noSelection = (notesList.getSelectionModel().isEmpty());
 
-        editingArea.setVisible(!emptyCollection && !noSelection);
+        //editingArea.setVisible(!emptyCollection && !noSelection);
 
         displayAddRequest(emptyCollection);
         displaySelectRequest(emptyCollection, noSelection);
     }
 
     public void displayAddRequest(boolean emptyCollection) {
-        emptyNotes.setVisible(emptyCollection);
+        //emptyNotes.setVisible(emptyCollection);
     }
 
     public void displaySelectRequest(boolean emptyCollection, boolean noSelection) {
         if (!emptyCollection) {
-            noNoteSelected.setVisible(noSelection);
+            //noNoteSelected.setVisible(noSelection);
         }
 
     }
@@ -269,7 +268,7 @@ public class OverviewCtrl {
                         }
 
                         updateHtml();
-                        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+                        currentNoteCollection.setText(config.getCollectionClientName(currentNote.getCollection()));
                         updatTagList();
                         setEditingArea();
 
@@ -439,7 +438,7 @@ public class OverviewCtrl {
 
         currentNote = new Note("Untitled","");
         currentNote.setCollection(config.findDefaultCollection());
-        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+        currentNoteCollection.setText(config.getCollectionClientName(currentNote.getCollection()));
         noteContent.setText("");
         title.setText("Untitled");
 
@@ -1240,7 +1239,7 @@ public class OverviewCtrl {
             server.addCollection(c);
             config.addCollection(c, clientName);
         }
-        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+        currentNoteCollection.setText(config.getCollectionClientName(currentNote.getCollection()));
         save();
         setupCollectionsSelect();
     }
@@ -1293,7 +1292,7 @@ public class OverviewCtrl {
             config.addCollection(config.findDefaultCollection(), clientName);
         }
         currentNote.setCollection(config.findDefaultCollection());
-        currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+        currentNoteCollection.setText(config.getCollectionClientName(currentNote.getCollection()));
         save();
         setupCollectionsSelect();
     }
