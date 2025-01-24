@@ -17,6 +17,7 @@ public class NoteService {
 
     @Autowired
     NoteRepository noteRepo;
+    private LinkUtils linkUtils = new LinkUtils();
 
     public NoteService(NoteRepository noteRepo) {
         this.noteRepo = noteRepo;
@@ -38,13 +39,13 @@ public class NoteService {
                         noteRepo.findById(note.getNoteId()).get().getNoteTitle()))) {
             String newTitle = note.getNoteTitle();
             String oldTitle = noteRepo.findById(note.getNoteId()).get().getNoteTitle();
-            LinkUtils.findReplace(note,
+            linkUtils.findReplace(note,
                     "[[" + oldTitle + "]]", "[[" + newTitle + "]]");
             noteRepo.save(note);
 
             ArrayList<Note> notes = new ArrayList<>(noteRepo.findAll());
             for (int i = 0; i < notes.size(); i++) {
-                noteRepo.save(LinkUtils.findReplace(notes.get(i),
+                noteRepo.save(linkUtils.findReplace(notes.get(i),
                         "[[" + oldTitle + "]]",
                         "[[" + newTitle + "]]"));
             }
