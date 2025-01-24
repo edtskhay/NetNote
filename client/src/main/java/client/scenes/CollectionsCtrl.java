@@ -61,6 +61,7 @@ public class CollectionsCtrl {
      * Injects dependency w/ Primary stage
      * @param server ServerUtils
      * @param main primary stage
+     * @param language The language switching utility
      */
     @Inject
     public CollectionsCtrl(ServerUtils server, MainCtrl main, LanguageUtils language) {
