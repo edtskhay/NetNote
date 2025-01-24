@@ -444,6 +444,27 @@ public class OverviewCtrl {
     }
 
     /**
+     * Cycles to the next collection.
+     */
+    public void goToNextCollection() {
+        int index = collectionsBox.getSelectionModel().getSelectedIndex();
+        int lastIndex = collectionsBox.getItems().indexOf(collectionsBox.getItems().getLast()) - 1;
+        if (index != lastIndex) {
+            collectionsBox.getSelectionModel().selectNext();
+        }
+    }
+
+    /**
+     * Cycles to the previous collection.
+     */
+    public void goToPreviousCollection() {
+        int index = collectionsBox.getSelectionModel().getSelectedIndex();
+        if (index != 0) {
+            collectionsBox.getSelectionModel().selectPrevious();
+        }
+    }
+
+    /**
      * When add button is clicked,
      * create a new note, with default "Untitled" title.
      * We'll figure out how to rename later.
