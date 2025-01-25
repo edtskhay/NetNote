@@ -660,7 +660,7 @@ public class OverviewCtrl {
 
                 if (result.isPresent() && result.get() == ButtonType.OK) {
                     int index = notesList.getSelectionModel().getSelectedIndex();
-                    server.deletNoteByIdx(currentNote.getNoteId());
+                    server.deleteNoteByID(currentNote.getNoteId());
                     Notifications notificationBuilder = Notifications.create();
                     notificationBuilder.title(currentNote.getNoteTitle()
                             + " " + language.getBundle().getString("notif.del"));
