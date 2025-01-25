@@ -1,6 +1,5 @@
 package client.scenes;
 
-import client.MyFXML;
 import client.MyModule;
 import com.google.inject.Injector;
 import commons.Note;
@@ -15,7 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class OverviewCtrlTest {
 
     private static final Injector INJECTOR = createInjector(new MyModule());
-    private static final MyFXML FXML = new MyFXML(INJECTOR);
 
     @Nested
     class testSearchChoiceBox{
@@ -42,7 +40,7 @@ public class OverviewCtrlTest {
 
         @DisplayName("Filter by content and title: filter by apple")
         @Test
-        public void checkCaseSenstive() {
+        public void checkCaseSensitive() {
             OverviewCtrl overviewCtrl = INJECTOR.getInstance(OverviewCtrl.class);
             String keyWord = "aPPlE";
             ArrayList<Note> notesExpected = new ArrayList<>(Arrays.asList(nApple, nApplesAndOranges));

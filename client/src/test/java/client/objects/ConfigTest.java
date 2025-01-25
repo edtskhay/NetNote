@@ -34,20 +34,6 @@ public class ConfigTest {
         assertEquals(config, resultingConfig);
     }
 
-//    @Test
-//    public void invalidDefaultTest() {
-//        List<Collection> collections = config.getCollections();
-//        collections = collections.stream().map(x -> x.partialCopy(false)).toList();
-//        Config wrongConfig = Config.create();
-//        wrongConfig.setCollections(collections);
-//        ConfigUtils.writeConfig(wrongConfig);
-//        wrongConfig.setDefaultCollectionByURL("www.url/col1");
-//
-//        Config resultingConfig = ConfigUtils.readConfig();
-//        assertEquals(new ClientCollection(
-//                "Collection 1", "www.url/", "col1", true), resultingConfig.returnDefaultCollection());
-//    }
-
     @Test
     public void deleteByNameTest() {
         config.deleteCollectionByName("collection-1");
@@ -78,11 +64,4 @@ public class ConfigTest {
     public void defaultLocaleTest(){
         assertEquals(new Locale("en", "US"), config.getLanguage());
     }
-
-//    @Test
-//    public void defaultSetTest() {
-//        config.setDefaultCollectionByURL("www.url/col1");
-//        assertEquals(new ClientCollection(
-//                "Collection 1", "www.url/", "col1", true), config.returnDefaultCollection());
-//    }
 }
