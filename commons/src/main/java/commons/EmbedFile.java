@@ -78,6 +78,10 @@ public class EmbedFile {
         return collection;
     }
 
+    public void setCollection(Collection collection){
+        this.collection = collection;
+    }
+
     @Override
     public String toString() {
         return "EmbedFile{" +

@@ -109,6 +109,13 @@ public class ServerUtils {
                 .post(null, Collection.class);
     }
 
+    public void deleteCollection(Collection deletedCollection, Collection transferCollection) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/collections/" + deletedCollection.getName() + "/" + transferCollection.getName())
+                .request(APPLICATION_JSON)
+                .delete(Collection.class);
+    }
+
     /**
      * this method reccives a note and post it to the server
      *

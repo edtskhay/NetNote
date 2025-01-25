@@ -1358,6 +1358,31 @@ public class OverviewCtrl {
         setupCollectionsSelect();
     }
 
+    public void deleteCollection(){
+        if(currentNote != null) {
+            currentNote.setCollection(config.findDefaultCollection());
+            currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+            save();
+            loadNotes();
+        }
+    }
+
+    public void onCollectionEditClose(){
+        config = ConfigUtils.readConfig();
+        setupCollectionsSelect();
+    }
+
+    public ArrayList<Note> getNotesInCollection(Collection collection){
+        ArrayList<Note> notes = new ArrayList<>(server.getNotes());
+        ArrayList<Note> result = new ArrayList<>();
+        for(Note note: notes){
+            if(note.getCollection().equals(collection)){
+                result.add(note);
+            }
+        }
+        return result;
+    }
+
     public ArrayList<Note> getNotesInCollection() {
         collectionsBox.setCellFactory(listView -> new ListCell<>() {
             @Override
