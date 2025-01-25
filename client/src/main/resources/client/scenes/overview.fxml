@@ -83,7 +83,7 @@
                   <ComboBox fx:id="collectionsBox" layoutX="10.0" layoutY="10.0" onAction="#setCollection" prefHeight="30.0" prefWidth="270.0" style="-fx-background-color: #B6CEBB; -fx-border-color: #B6CEBB; -fx-border-radius: 5;" AnchorPane.bottomAnchor="3.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="7.0" />
                </children>
             </AnchorPane>
-            <ListView fx:id="notesList" prefHeight="200.0" prefWidth="200.0" style="-fx-background-color: #ffffff; -fx-border-color: #E0E0E0;" GridPane.rowIndex="3" GridPane.rowSpan="2" />
+            <ListView fx:id="notesList" prefHeight="200.0" style="-fx-background-color: #ffffff; -fx-border-color: #E0E0E0;" GridPane.rowIndex="3" GridPane.rowSpan="2" />
             <AnchorPane prefHeight="200.0" prefWidth="200.0" style="-fx-background-color: #E0E0E0; -fx-border-color: #E0E0E0;" GridPane.rowIndex="4">
                <children>
                   <HBox prefHeight="80.0" spacing="13.0" AnchorPane.bottomAnchor="10.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="10.0">
@@ -172,14 +172,14 @@
             <AnchorPane fx:id="editingArea" prefHeight="200.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="3">
                <children>
                   <TextArea fx:id="noteContent" layoutX="4.0" layoutY="-1.0" onKeyReleased="#updateHtml" style="-fx-background-color: #ffffff;" wrapText="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
-                  <Label fx:id="addNotePrompt" layoutX="111.0" layoutY="243.0" opacity="0.55" text="Press + to add a new note" visible="false">
+                  <Label fx:id="addNotePrompt" layoutX="130.0" layoutY="234.0" minHeight="0.0" minWidth="0.0" opacity="0.55" prefHeight="38.0" prefWidth="287.0" text="%prompt.addNote" textAlignment="CENTER" visible="false" wrapText="true">
                      <font>
-                        <Font name="System Bold" size="26.0" />
+                        <Font name="System Bold" size="18.0" />
                      </font>
                   </Label>
-                  <Label fx:id="noNotePrompt" layoutX="167.0" layoutY="243.0" opacity="0.55" text="No note selected" textAlignment="CENTER" visible="false">
+                  <Label fx:id="noNotePrompt" layoutX="134.0" layoutY="235.0" minHeight="0.0" minWidth="0.0" opacity="0.55" prefHeight="36.0" prefWidth="280.0" text="%prompt.noNote" textAlignment="CENTER" visible="false" wrapText="true">
                      <font>
-                        <Font name="System Bold" size="26.0" />
+                        <Font name="System Bold" size="18.0" />
                      </font>
                   </Label>
                </children>
