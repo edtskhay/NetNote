@@ -279,7 +279,26 @@ public class CollectionsCtrl {
         }
         if(!serverNameText.getText().isEmpty()) {
             Status collectionStatus = server.checkCollectionStatus(serverNameText.getText(), newlyAdded.contains(currentCollection));
-            statusLabel.setText(collectionStatus.getExplanation());
+
+            switch(collectionStatus.getExplanation()){
+                case "Collection already exists":
+                    statusLabel.setText(language.getBundle().getString("status.alreadyexists"));
+                    break;
+                case "Collection will be updated":
+                    statusLabel.setText(language.getBundle().getString("status.notfound"));
+                    break;
+                case "Duplicate exists":
+                    statusLabel.setText(language.getBundle().getString("status.duplicate"));
+                    break;
+                case "The collection will be created":
+                    statusLabel.setText(language.getBundle().getString("status.created"));
+                    break;
+                case "An internal error has occurred":
+                    statusLabel.setText(language.getBundle().getString("status.error"));
+                    break;
+                default:
+                    statusLabel.setText(language.getBundle().getString("status.error"));
+            }
         }
         else{
             statusLabel.setText(language.getBundle().getString("collect.status.empty"));
