@@ -13,8 +13,6 @@ import javafx.scene.Parent;
 import javafx.stage.Stage;
 import javafx.util.Pair;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
@@ -30,7 +28,7 @@ public class Main extends Application {
     private static Stage primaryStage;
 
     /**
-     * a normal main method
+     * Main method.
      * @param args arguments
      */
     public static void main(String[] args) {
@@ -40,50 +38,40 @@ public class Main extends Application {
     /**
      * Starts the process of setting up the Primary stage.
      * @param stage primary stage
-     * @throws IOException if the FXML file(s) does not exist.
      */
     @Override
-    public void start(Stage stage) throws IOException, URISyntaxException {
+    public void start(Stage stage) {
+        primaryStage = stage;
 
-        try{
-            primaryStage = stage;
+        ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
+        ResourceBundle languageBundle = ResourceBundle
+                .getBundle("language", ConfigUtils.readConfig().getLanguage());
 
-            ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
-            LanguageUtils languageUtils = INJECTOR.getInstance(LanguageUtils.class);
-            ResourceBundle languageBundle = ResourceBundle
-                    .getBundle("language", ConfigUtils.readConfig().getLanguage());
+        if (!serverUtils.isServerAvailable()) {
+            String msg = "Server needs to be started before the client,"
+                    +" but it does not seem to be available. Shutting down.";
+            System.err.println(msg);
 
-            if (!serverUtils.isServerAvailable()) {
-                String msg = "Server needs to be started before the client,"
-                        +" but it does not seem to be available. Shutting down.";
-                System.err.println(msg);
-
-                System.exit(1);
-                //Added a system exit in order to actually have the application shut down.
-            }
-
-            Pair<OverviewCtrl, Parent> overview =
-                    FXML.load(OverviewCtrl.class,
-                            languageBundle, "client", "scenes", "overview.fxml");
-            Pair<CollectionsCtrl, Parent> collections =
-                    FXML.load(CollectionsCtrl.class,
-                            languageBundle, "client", "scenes", "collections.fxml");
-
-            MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
-            main.initialize(languageUtils, serverUtils, primaryStage, overview, collections);
-        } catch (Exception e) {
-            e.printStackTrace();
+            System.exit(1);
+            //Added a system exit in order to actually have the application shut down.
         }
 
+        Pair<OverviewCtrl, Parent> overview =
+                FXML.load(OverviewCtrl.class,
+                        languageBundle, "client", "scenes", "overview.fxml");
+        Pair<CollectionsCtrl, Parent> collections =
+                FXML.load(CollectionsCtrl.class,
+                        languageBundle, "client", "scenes", "collections.fxml");
+
+        MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
+        main.initialize(primaryStage, overview, collections);
     }
 
     /**
-     * Reloader for application FXML, mainly used right now for language swapping and highContrast
-     * @param locale
+     * Re-loader for application FXML, to reload when swapping languages.
+     * @param locale locale
      */
     public static void reload(Locale locale){
-
-        ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
         LanguageUtils languageUtils = INJECTOR.getInstance(LanguageUtils.class);
         languageUtils.swapLanguage(locale);
         ResourceBundle resourceBundle =
@@ -97,9 +85,8 @@ public class Main extends Application {
                         resourceBundle, "client", "scenes", "collections.fxml");
 
         MainCtrl main = INJECTOR.getInstance(MainCtrl.class);
-        main.initialize(languageUtils, serverUtils, primaryStage, overview, collections);
+        main.initialize(primaryStage, overview, collections);
     }
-
 
     /**
      * Overriding stop() method to ensure application thread actually exits

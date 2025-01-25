@@ -1,9 +1,7 @@
 package client.scenes;
 
 import client.utils.DebounceAutosaveUtils;
-import client.utils.LanguageUtils;
 import client.utils.PeriodicAutosaveUtils;
-import client.utils.ServerUtils;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;
@@ -13,6 +11,8 @@ import javafx.scene.input.KeyEvent;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.Pair;
+
+import java.util.Objects;
 
 public class MainCtrl {
 
@@ -27,13 +27,11 @@ public class MainCtrl {
 
     /**
      * Initializes the Primary stage.
-     * @param languageutils dependency injection for languageUtils
-     * @param serverUtils  dependency injection of serverUtils
      * @param primaryStage Primary stage
      * @param overview     Overview scene
      * @param collections  Collections scene
      */
-    public void initialize(LanguageUtils languageutils, ServerUtils serverUtils, Stage primaryStage,
+    public void initialize(Stage primaryStage,
                            Pair<OverviewCtrl, Parent> overview,
                            Pair<CollectionsCtrl, Parent> collections) {
         this.primaryStage = primaryStage;
@@ -44,7 +42,8 @@ public class MainCtrl {
         this.collectionsCtrl = collections.getKey();
         this.collectionsScene = new Scene(collections.getValue());
 
-        String css = this.getClass().getResource("overviewStyle.css").toExternalForm();
+        String css = Objects.requireNonNull(this.getClass().
+                getResource("overviewStyle.css")).toExternalForm();
         overviewScene.getStylesheets().add(css);
         showOverview();
         overviewCtrl.setup();
@@ -53,9 +52,7 @@ public class MainCtrl {
 
         collectionStage = new Stage();
         collectionStage.initModality(Modality.APPLICATION_MODAL);
-        collectionStage.setOnCloseRequest(r -> {
-            overviewCtrl.setupCollectionsSelect();
-        });
+        collectionStage.setOnCloseRequest(e -> overviewCtrl.setupCollectionsSelect());
 
         new Thread(new DebounceAutosaveUtils(overviewCtrl)).start();
         new Thread(new PeriodicAutosaveUtils(overviewCtrl)).start();
@@ -78,7 +75,6 @@ public class MainCtrl {
     }
 
     //region Shortcuts
-
     /**
      * Sets up the keyboard shortcuts for the Overview scene.
      * Shortcuts:
@@ -89,6 +85,8 @@ public class MainCtrl {
      * - Ctrl + S -> save current note
      * - Ctrl + Shift + . -> go to next note in the list
      * - Ctrl + Shift + , -> go to the previous note in the list
+     * - Ctrl + Shift + K -> cycle to previous collection
+     * - Ctrl + Shift + L -> cycle to next collection
      * - Ctrl + Shift + C -> open edit collections window
      */
     public void setupShortcuts() {
@@ -113,7 +111,6 @@ public class MainCtrl {
      */
     public void searchShortcut(KeyEvent keyEvent) {
         if (keyEvent.getCode() == KeyCode.ESCAPE) {
-            System.out.println("Key pressed: " + keyEvent.getCode());
             keyEvent.consume();
             overviewCtrl.focusOnSearch();
         }
@@ -128,7 +125,6 @@ public class MainCtrl {
         final KeyCombination newNoteKC = new KeyCodeCombination(KeyCode.N,
                 KeyCombination.CONTROL_DOWN);
         if (newNoteKC.match(keyEvent)) {
-            System.out.println("Key Pressed: " + newNoteKC);
             keyEvent.consume();
             overviewCtrl.addNote();
         }
@@ -143,7 +139,6 @@ public class MainCtrl {
         final KeyCombination nextNoteKC = new KeyCodeCombination(KeyCode.PERIOD,
                 KeyCombination.CONTROL_DOWN, KeyCombination.SHIFT_DOWN);
         if (nextNoteKC.match(keyEvent)) {
-            System.out.println("Key Pressed: " + nextNoteKC);
             keyEvent.consume();
             overviewCtrl.goToNextNote();
         }
@@ -158,7 +153,6 @@ public class MainCtrl {
         final KeyCombination prevNoteKC = new KeyCodeCombination(KeyCode.COMMA,
                 KeyCombination.CONTROL_DOWN, KeyCombination.SHIFT_DOWN);
         if (prevNoteKC.match(keyEvent)) {
-            System.out.println("Key Pressed: " + prevNoteKC);
             keyEvent.consume();
             overviewCtrl.goToPreviousNote();
         }
@@ -173,7 +167,6 @@ public class MainCtrl {
         final KeyCombination collectionsKC = new KeyCodeCombination(KeyCode.C,
                 KeyCombination.CONTROL_DOWN, KeyCombination.SHIFT_DOWN);
         if (collectionsKC.match(keyEvent)) {
-            System.out.println("Key Pressed: " + collectionsKC);
             keyEvent.consume();
             showCollections();
         }
@@ -188,7 +181,6 @@ public class MainCtrl {
         final KeyCombination deleteNoteKC = new KeyCodeCombination(KeyCode.D,
                 KeyCombination.CONTROL_DOWN);
         if (deleteNoteKC.match(keyEvent)) {
-            System.out.println("Key Pressed: " + deleteNoteKC);
             keyEvent.consume();
             overviewCtrl.delete();
         }
@@ -203,7 +195,6 @@ public class MainCtrl {
         final KeyCombination refreshKC = new KeyCodeCombination(KeyCode.R,
                 KeyCombination.CONTROL_DOWN);
         if (refreshKC.match(keyEvent)) {
-            System.out.println("Key Pressed: " + refreshKC);
             keyEvent.consume();
             overviewCtrl.loadNotes();
         }
@@ -218,7 +209,6 @@ public class MainCtrl {
         final KeyCombination saveKC = new KeyCodeCombination(KeyCode.S,
                 KeyCombination.CONTROL_DOWN);
         if (saveKC.match(keyEvent)) {
-            System.out.println("Key Pressed: " + saveKC);
             keyEvent.consume();
             overviewCtrl.save();
         }
@@ -251,7 +241,6 @@ public class MainCtrl {
             overviewCtrl.goToPreviousCollection();
         }
     }
-
     //endregion
 
     public Stage getPrimaryStage(){
@@ -276,6 +265,4 @@ public class MainCtrl {
         overviewCtrl.onCollectionEditClose();
         collectionStage.close();
     }
-
-    //endregion
 }
