@@ -121,6 +121,9 @@ public class OverviewCtrl {
      * @param server        ServerUtils
      * @param languageUtils languageUtils
      * @param main          primary stage
+     * @param configUtils ConfigUtils
+     * @param tagUtils TagUtils
+     * @param markdownUtils MarkdownUtils
      */
     @Inject
     public OverviewCtrl(LanguageUtils languageUtils, ServerUtils server, ConfigUtils configUtils,
