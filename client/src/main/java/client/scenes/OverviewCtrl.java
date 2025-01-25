@@ -995,6 +995,10 @@ public class OverviewCtrl {
         dialog.setTitle(language.getBundle().getString("file.renameFile"));
         dialog.setHeaderText(language.getBundle().getString("file.renameFile"));
         dialog.setContentText(language.getBundle().getString("file.renamePrompt"));
+        ((Button) dialog.getDialogPane().lookupButton(ButtonType.OK))
+                .setText(language.getBundle().getString("conf.ok"));
+        ((Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL))
+                .setText(language.getBundle().getString("conf.cancel"));
         Optional<String> result = dialog.showAndWait();
         result.ifPresent(newName -> {
             if (newName.isEmpty()) {
