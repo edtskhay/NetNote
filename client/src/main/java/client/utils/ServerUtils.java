@@ -23,15 +23,13 @@ import java.io.InputStreamReader;
 import java.net.ConnectException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.ArrayList;
 import java.util.List;
 
 import commons.Collection;
 import commons.EmbedFile;
 import commons.Note;
 import commons.Status;
-import jakarta.ws.rs.HttpMethod;
-import jakarta.ws.rs.client.Client;
+
 import jakarta.ws.rs.core.UriBuilderException;
 import org.glassfish.jersey.client.ClientConfig;
 
@@ -39,7 +37,6 @@ import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
-import org.glassfish.jersey.client.ClientProperties;
 
 public class ServerUtils {
 

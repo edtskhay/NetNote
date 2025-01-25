@@ -128,7 +128,7 @@ public class CollectionController {
             noteService.transferNote(note.getNoteId(), transferCollection);
             List<EmbedFile> files = fileService.getAllByNote(note.getNoteTitle(), oldCollection.getName());
             for(EmbedFile file: files){
-                fileService.transferFile(file.getFileId(), transferCollection);
+                fileService.transferFile(file.getFileId(), (java.util.Collection) transferCollection);
             }
         }
         collectionService.deleteByName(name);

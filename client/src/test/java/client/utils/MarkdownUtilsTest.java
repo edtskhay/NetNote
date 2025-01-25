@@ -21,7 +21,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script><script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script><script>\n" +
                     "function handleRedLink(linkText) {\n" +
@@ -42,7 +42,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -64,7 +64,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -86,7 +86,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -108,7 +108,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -130,7 +130,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -145,7 +145,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -167,7 +167,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -189,7 +189,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -216,7 +216,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script><script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"+ "<script>\n" +
                     "function handleRedLink(linkText) {\n" +
@@ -238,7 +238,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script><script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"+ "<script>\n" +
                     "function handleRedLink(linkText) {\n" +
@@ -260,7 +260,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script><script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"+ "<script>\n" +
                     "function handleRedLink(linkText) {\n" +
@@ -284,7 +284,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -306,7 +306,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -332,7 +332,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -354,7 +354,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -376,7 +376,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -398,7 +398,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -420,7 +420,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -442,7 +442,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -468,7 +468,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -490,7 +490,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -512,7 +512,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -534,7 +534,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -557,7 +557,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -583,7 +583,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -606,7 +606,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -629,7 +629,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -652,7 +652,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -675,7 +675,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -698,7 +698,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -725,7 +725,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -748,7 +748,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -776,7 +776,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -804,7 +804,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -834,7 +834,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -871,7 +871,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -907,7 +907,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -939,7 +939,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -978,7 +978,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -1010,7 +1010,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -1040,7 +1040,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -1076,7 +1076,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -1108,7 +1108,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -1140,7 +1140,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -1179,7 +1179,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -1219,7 +1219,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -1262,7 +1262,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -1301,7 +1301,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -1328,7 +1328,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +
@@ -1351,7 +1351,7 @@ public class MarkdownUtilsTest {
                     "}\n" +
                     "</script>"+"<script>\n" +
                     "function handleTagClick(linkText) {\n" +
-                    "    window.crtl.TagClick(linkText);\n" +
+                    "    window.crtl.tagClick(linkText);\n" +
                     "}\n" +
                     "</script>"
                     + "<script>\n" +

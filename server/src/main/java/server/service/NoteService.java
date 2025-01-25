@@ -2,7 +2,6 @@ package server.service;
 
 import commons.Collection;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import commons.Note;
 import server.Utils.LinkUtils;
@@ -16,8 +15,9 @@ import java.util.NoSuchElementException;
 public class NoteService {
 
     @Autowired
-    NoteRepository noteRepo;
+    private NoteRepository noteRepo;
     private LinkUtils linkUtils = new LinkUtils();
+
 
 
     /**

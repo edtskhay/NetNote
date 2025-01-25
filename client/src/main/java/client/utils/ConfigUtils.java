@@ -18,11 +18,11 @@ public class ConfigUtils {
      */
     public static Config readConfig() {
         Config config;
-        ObjectMapper OM = new ObjectMapper();
+        ObjectMapper om = new ObjectMapper();
         File configFile = new File("./client/user.conf");
         try {
             String configJson = FileUtils.readFileToString(configFile, StandardCharsets.UTF_8);
-            config = OM.readValue(configJson, Config.class);
+            config = om.readValue(configJson, Config.class);
         }
         catch(Exception e){
             config = new Config();
@@ -36,11 +36,11 @@ public class ConfigUtils {
      * @param config The config to be written
      */
     public static void writeConfig(Config config){
-        ObjectMapper OM = new ObjectMapper();
+        ObjectMapper om = new ObjectMapper();
         File configFile = new File("./client/user.conf");
         configFile.delete();
         try {
-            String configAsJson = OM.writeValueAsString(config);
+            String configAsJson = om.writeValueAsString(config);
             FileUtils.write(configFile, configAsJson, StandardCharsets.UTF_8);
         }
         catch(JsonProcessingException e){

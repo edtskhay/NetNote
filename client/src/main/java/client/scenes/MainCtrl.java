@@ -2,7 +2,6 @@ package client.scenes;
 
 import client.utils.LanguageUtils;
 import client.utils.ServerUtils;
-import commons.Collection;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;
@@ -52,7 +51,7 @@ public class MainCtrl {
 
         collectionStage = new Stage();
         collectionStage.initModality(Modality.APPLICATION_MODAL);
-        collectionStage.setOnCloseRequest(_ -> {
+        collectionStage.setOnCloseRequest(r -> {
             overviewCtrl.setupCollectionsSelect();
         });
 

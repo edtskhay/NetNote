@@ -35,7 +35,8 @@ public class LanguageUtils {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         LanguageUtils that = (LanguageUtils) o;
-        return Objects.equals(bundleName, that.bundleName) && Objects.equals(locale, that.locale) && Objects.equals(bundle, that.bundle);
+        return Objects.equals(bundleName, that.bundleName)
+                && Objects.equals(locale, that.locale) && Objects.equals(bundle, that.bundle);
     }
 
     @Override
