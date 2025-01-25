@@ -69,7 +69,7 @@
             </AnchorPane>
             <AnchorPane prefHeight="36.0" style="-fx-background-color: #FDFFF7;" GridPane.columnIndex="3" GridPane.rowIndex="1">
                <children>
-                  <TextField fx:id="titleText" layoutY="24.8" maxHeight="25.0" onAction="#onTitleType" style="-fx-border-color: #2F4634; -fx-border-radius: 4; -fx-background-color: #ffffff;" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="4.0" AnchorPane.topAnchor="20.0">
+                  <TextField fx:id="titleText" layoutY="24.8" maxHeight="25.0" onKeyTyped="#onTitleType" style="-fx-border-color: #2F4634; -fx-border-radius: 4; -fx-background-color: #ffffff;" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="4.0" AnchorPane.topAnchor="20.0">
                      <font>
                         <Font name="Calibri" size="12.0" />
                      </font>
@@ -78,7 +78,7 @@
             </AnchorPane>
             <AnchorPane layoutX="185.0" layoutY="29.0" prefHeight="36.0" style="-fx-background-color: #FDFFF7;" GridPane.columnIndex="3" GridPane.rowIndex="2">
                <children>
-                  <TextField fx:id="serverText" layoutY="24.8" maxHeight="25.0" onAction="#onServerType" style="-fx-background-color: #ffffff; -fx-border-color: #2F4634; -fx-border-radius: 4;" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="4.0" AnchorPane.topAnchor="20.0">
+                  <TextField fx:id="serverText" layoutY="24.8" maxHeight="25.0" onKeyTyped="#onServerType" style="-fx-background-color: #ffffff; -fx-border-color: #2F4634; -fx-border-radius: 4;" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="4.0" AnchorPane.topAnchor="20.0">
                      <font>
                         <Font name="Calibri" size="12.0" />
                      </font>
@@ -87,7 +87,7 @@
             </AnchorPane>
             <AnchorPane layoutX="10.0" layoutY="1.0" prefHeight="36.0" style="-fx-background-color: #FDFFF7;" GridPane.columnIndex="3" GridPane.rowIndex="3">
                <children>
-                  <TextField fx:id="serverNameText" layoutY="24.8" maxHeight="25.0" onAction="#onServerNameType" style="-fx-background-color: #ffffff; -fx-border-color: #2F4634; -fx-border-radius: 4;" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="4.0" AnchorPane.topAnchor="20.0">
+                  <TextField fx:id="serverNameText" layoutY="24.8" maxHeight="25.0" onKeyTyped="#onServerNameType" style="-fx-background-color: #ffffff; -fx-border-color: #2F4634; -fx-border-radius: 4;" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="4.0" AnchorPane.topAnchor="20.0">
                      <font>
                         <Font name="Calibri" size="12.0" />
                      </font>

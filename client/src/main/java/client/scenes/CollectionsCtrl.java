@@ -9,12 +9,15 @@ import com.google.inject.Injector;
 import commons.Collection;
 import commons.Status;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.core.UriBuilderException;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 
 import javafx.scene.control.*;
+import org.apache.commons.validator.routines.UrlValidator;
 
+import java.net.URISyntaxException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -174,20 +177,41 @@ public class CollectionsCtrl {
     }
 
     public void onServerType(){
-        updateStatusLabel();
+        if(validateURL()) {
+            updateStatusLabel();
+        }
+        else{
+            statusLabel.setText("Not a valid server URL");
+        }
     }
 
     public void onServerNameType(){
         updateStatusLabel();
     }
 
+    public boolean validateURL() {
+        UrlValidator urlValidator = new UrlValidator(UrlValidator.ALLOW_LOCAL_URLS);
+        return urlValidator.isValid(serverText.getText());
+    }
+
     public void updateStatusLabel() {
-        if(!server.isServerAvailable(serverText.getText())){
-            statusLabel.setText("Server not reachable");
+        try {
+            if (!server.isServerAvailable(serverText.getText())) {
+                statusLabel.setText("Server not reachable");
+                return;
+            }
+        }
+        catch(UriBuilderException _){
+            statusLabel.setText("Not a valid server URL");
             return;
         }
-        Status collectionStatus = server.checkCollectionStatus(serverNameText.getText(), newlyAdded.contains(currentCollection));
-        statusLabel.setText(collectionStatus.getExplanation());
+        if(!serverNameText.getText().isEmpty()) {
+            Status collectionStatus = server.checkCollectionStatus(serverNameText.getText(), newlyAdded.contains(currentCollection));
+            statusLabel.setText(collectionStatus.getExplanation());
+        }
+        else{
+            statusLabel.setText("Empty collection name");
+        }
 
     }
 
