@@ -43,6 +43,8 @@ public class MainCtrl {
         this.collectionsCtrl = collections.getKey();
         this.collectionsScene = new Scene(collections.getValue());
 
+        String css = this.getClass().getResource("overviewStyle.css").toExternalForm();
+        overviewScene.getStylesheets().add(css);
         showOverview();
         overviewCtrl.setup();
         primaryStage.show();
