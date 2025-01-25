@@ -34,20 +34,18 @@ public class NoteController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Note> getById(@PathVariable("id") Long id) {
-        try { return ResponseEntity.ok(noteService.getById(id)); }
-        catch (NoSuchElementException _) { return ResponseEntity.badRequest().build(); }
+        try{
+            return ResponseEntity.ok(noteService.getById(id));
+        } catch (NoSuchElementException _) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     @PostMapping("/add/{collectionName}")
-    public ResponseEntity<Note> addNote(@RequestBody Note note, @PathVariable String collectionName) {
-        Collection collection = collectionService.getByName(collectionName);
-        try {
-            return ResponseEntity.ok(noteService.addNote(note, collection));
-        }
-        catch (Exception e) {
-            note.nextTitleNumber();
-            return addNote(note, collectionName);
-        }
+    public ResponseEntity<Note> addNote(@RequestBody Note note,
+                                        @PathVariable String collectionName) {
+
+        return ResponseEntity.ok(noteService.addNote(note, collectionName, collectionService));
     }
 
     @DeleteMapping("/{id}")
