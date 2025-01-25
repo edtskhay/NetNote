@@ -18,6 +18,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.web.WebEngine;
@@ -88,6 +89,8 @@ public class OverviewCtrl {
     private ListView<CheckBox> tagsBox;
     @FXML
     private Label currentNoteCollection;
+    @FXML
+    private StackPane notePane;
 
     @FXML
     private AnchorPane editingArea;
@@ -169,7 +172,8 @@ public class OverviewCtrl {
         addNotePrompt.prefWidthProperty().bind(editingArea.prefWidthProperty());
         noNotePrompt.prefHeightProperty().bind(editingArea.prefHeightProperty());
         addNotePrompt.prefHeightProperty().bind(editingArea.prefHeightProperty());
-
+        notePane.prefWidthProperty().bind(editingArea.widthProperty());
+        notePane.prefHeightProperty().bind(editingArea.heightProperty());
 
 
 
