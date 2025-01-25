@@ -45,8 +45,10 @@ public class OverviewCtrl {
     private static final Injector INJECTOR = createInjector(new MyModule());
     private static final MyFXML FXML = new MyFXML(INJECTOR);
     private final ServerUtils server;
-    private final MainCtrl main;
     private final LanguageUtils language;
+    private final ConfigUtils configUtils;
+    private final TagUtils tagUtils;
+    private final MainCtrl main;
     @FXML
     private TextField searchBar;
     @FXML
@@ -120,9 +122,12 @@ public class OverviewCtrl {
      * @param main          primary stage
      */
     @Inject
-    public OverviewCtrl(LanguageUtils languageUtils, ServerUtils server, MainCtrl main) {
+    public OverviewCtrl(LanguageUtils languageUtils, ServerUtils server, ConfigUtils configUtils,
+                        TagUtils tagUtils, MainCtrl main) {
         this.server = server;
         this.language = languageUtils;
+        this.configUtils = configUtils;
+        this.tagUtils = tagUtils;
         this.main = main;
         this.currentNote = null;
         this.currentFiles = null;
@@ -137,7 +142,7 @@ public class OverviewCtrl {
 
         titleEditing = false;
 
-        config = ConfigUtils.readConfig();
+        config = configUtils.readConfig();
         this.language.swapLanguage(config.getLanguage());
 
         loadNotes();
@@ -612,7 +617,7 @@ public class OverviewCtrl {
 
             currentNote.setNoteText(noteContent.getText());
             currentNote.setNoteTitle(title.getText());
-            currentNote.setTags(TagUtils.findTags(noteContent.getText()));
+            currentNote.setTags(tagUtils.findTags(noteContent.getText()));
             if (currentNote.getNoteTitle().isBlank()) {
                 currentNote.setNoteTitle("Untitled");
                 title.setText("Untitled"); //Make title appear as Untitled
@@ -625,7 +630,7 @@ public class OverviewCtrl {
             searchSetup();
 
             textSelectSetter(lastClickedText);
-            ConfigUtils.writeConfig(config);
+            configUtils.writeConfig(config);
 
 
             textSelectSetter(lastClickedText);
@@ -1165,7 +1170,7 @@ public class OverviewCtrl {
 
                     config.setLanguage(language.getBundle().getLocale());
 
-                    ConfigUtils.writeConfig(config);
+                    configUtils.writeConfig(config);
 
                     Main.reload(language.getLocale());
 
@@ -1178,7 +1183,7 @@ public class OverviewCtrl {
                     config.setLanguage(language.getBundle().getLocale());
 
 
-                    ConfigUtils.writeConfig(config);
+                    configUtils.writeConfig(config);
 
                     Main.reload(language.getLocale());
                 }
@@ -1188,7 +1193,7 @@ public class OverviewCtrl {
 
                     config.setLanguage(language.getBundle().getLocale());
 
-                    ConfigUtils.writeConfig(config);
+                    configUtils.writeConfig(config);
 
                     Main.reload(language.getLocale());
                 }
@@ -1198,7 +1203,7 @@ public class OverviewCtrl {
 
                     config.setLanguage(language.getBundle().getLocale());
 
-                    ConfigUtils.writeConfig(config);
+                    configUtils.writeConfig(config);
 
                     Main.reload(language.getLocale());
                 }
@@ -1208,7 +1213,7 @@ public class OverviewCtrl {
 
                     config.setLanguage(language.getBundle().getLocale());
 
-                    ConfigUtils.writeConfig(config);
+                    configUtils.writeConfig(config);
 
                     Main.reload(language.getLocale());
                 }
@@ -1250,7 +1255,7 @@ public class OverviewCtrl {
 
         try {
             if (selected.equals(language.getBundle().getString("main.collectConfig.edit"))) {
-                ConfigUtils.writeConfig(config);
+                configUtils.writeConfig(config);
                 main.showCollections();
             }
             searchSetup();
@@ -1272,7 +1277,7 @@ public class OverviewCtrl {
     }
 
     public void saveCollection(String title, String clientName) {
-        config = ConfigUtils.readConfig();
+        config = configUtils.readConfig();
         currentNote = server.getNoteByTitle(this.title.getText());
 
         if (config.hasCollection(new Collection(title))) {
@@ -1299,7 +1304,7 @@ public class OverviewCtrl {
     }
 
     public void onCollectionEditClose(){
-        config = ConfigUtils.readConfig();
+        config = configUtils.readConfig();
         setupCollectionsSelect();
     }
 
@@ -1478,7 +1483,7 @@ public class OverviewCtrl {
 
     public void updatTagList() {
         ArrayList<CheckBox> currentItems = new ArrayList<CheckBox>(tagsBox.getItems());
-        List<String> tags = TagUtils.findTags(getNotesInCollection());
+        List<String> tags = tagUtils.findTags(getNotesInCollection());
         boolean updateNeeded = currentItems.size() != tags.size();
         if (!updateNeeded) {
             for (int i = 0; i < currentItems.size(); i++) {
@@ -1521,7 +1526,7 @@ public class OverviewCtrl {
 
     private void eliminateIreleventTags() {
         List<String> relevantTags =
-                TagUtils.findTags(new ArrayList<>(notesList.getItems()));
+                tagUtils.findTags(new ArrayList<>(notesList.getItems()));
         for (int i = 0; i < tagsBox.getItems().size(); i++) {
             if (!tagsBox.getItems().get(i).isSelected() && !relevantTags.contains(tagsBox.getItems().get(i).getText())) {
                 tagsBox.getItems().remove(i);

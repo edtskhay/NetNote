@@ -12,7 +12,9 @@ import java.util.Locale;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ConfigTest {
-    Config config;
+
+    private final ConfigUtils configUtils = new ConfigUtils();
+    private Config config;
 
     @BeforeEach
     public void setExample() {
@@ -29,8 +31,8 @@ public class ConfigTest {
 
     @Test
     public void writeTest() {
-        ConfigUtils.writeConfig(this.config);
-        Config resultingConfig = ConfigUtils.readConfig();
+        configUtils.writeConfig(this.config);
+        Config resultingConfig = configUtils.readConfig();
         assertEquals(config, resultingConfig);
     }
 

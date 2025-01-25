@@ -49,9 +49,10 @@ public class CollectionsCtrl {
     private ListView<Collection> collectionsList;
 
     private final ServerUtils server;
+    private final LanguageUtils language;
+    private final ConfigUtils configUtils;
     private final MainCtrl main;
     private Config config;
-    private final LanguageUtils language;
 
     private int previousIndex;
     private int untitledNumber;
@@ -69,10 +70,11 @@ public class CollectionsCtrl {
      * @param language The language switching utility
      */
     @Inject
-    public CollectionsCtrl(ServerUtils server, MainCtrl main, LanguageUtils language) {
+    public CollectionsCtrl(ServerUtils server, MainCtrl main, LanguageUtils language, ConfigUtils configUtils) {
         this.server = server;
         this.main = main;
         this.language = language;
+        this.configUtils = configUtils;
         this.previousIndex = -1;
         currentCollection = null;
         untitledNumber = 1;
@@ -80,7 +82,7 @@ public class CollectionsCtrl {
     }
 
     public void setup() {
-        config = ConfigUtils.readConfig();
+        config = configUtils.readConfig();
         newlyAdded.clear();
         showCollectionListener();
         loadCollections();
@@ -168,7 +170,7 @@ public class CollectionsCtrl {
             currentCollection = server.updateCollection(currentCollection, serverNameText.getText());
             config.addCollection(currentCollection, titleText.getText());
         }
-        ConfigUtils.writeConfig(config);
+        configUtils.writeConfig(config);
         main.saveCollection(serverNameText.getText(), titleText.getText());
     }
 
@@ -228,7 +230,7 @@ public class CollectionsCtrl {
     }
 
     public void close(){
-        ConfigUtils.writeConfig(config);
+        configUtils.writeConfig(config);
         main.closeCollectionCtrl();
     }
 

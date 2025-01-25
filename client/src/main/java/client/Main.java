@@ -44,8 +44,9 @@ public class Main extends Application {
         primaryStage = stage;
 
         ServerUtils serverUtils = INJECTOR.getInstance(ServerUtils.class);
+        ConfigUtils configUtils = INJECTOR.getInstance(ConfigUtils.class);
         ResourceBundle languageBundle = ResourceBundle
-                .getBundle("language", ConfigUtils.readConfig().getLanguage());
+                .getBundle("language", configUtils.readConfig().getLanguage());
 
         if (!serverUtils.isServerAvailable()) {
             String msg = "Server needs to be started before the client,"

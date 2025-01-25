@@ -14,9 +14,8 @@ public class ConfigUtils {
     /**
      * Reads the config data structure from the user.conf file
      * @return The current config
-     * @throws IOException
      */
-    public static Config readConfig() {
+    public Config readConfig() {
         Config config;
         ObjectMapper om = new ObjectMapper();
         File configFile = new File("./client/user.conf");
@@ -35,7 +34,7 @@ public class ConfigUtils {
      * Writes config contents to file before closing the overview control
      * @param config The config to be written
      */
-    public static void writeConfig(Config config){
+    public void writeConfig(Config config){
         ObjectMapper om = new ObjectMapper();
         File configFile = new File("./client/user.conf");
         configFile.delete();
