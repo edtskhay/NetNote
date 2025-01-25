@@ -3,7 +3,7 @@ package server.api;
 import commons.Collection;
 import commons.EmbedFile;
 import commons.Note;
-import jakarta.persistence.PostUpdate;
+import commons.Status;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +13,6 @@ import server.service.CollectionService;
 import server.service.EmbedFileService;
 import server.service.NoteService;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -56,18 +55,10 @@ public class CollectionController {
      * @return The collection status
      */
     @GetMapping("/status/{name}")
-    public ResponseEntity<String> checkCollection(@PathVariable("name") String name,
+    public ResponseEntity<Status> checkCollection(@PathVariable("name") String name,
                                   @RequestParam(name = "new", required = false)
                                   boolean forCreation) {
-        return ResponseEntity.ok(collectionService.checkCollection(name, forCreation));
-    }
-
-    private ResponseEntity<CollectionService.Status> getStatus(String collectionName) {
-        return ResponseEntity.ok(collectionService.getStatus(collectionName));
-    }
-
-    private ResponseEntity<CollectionService.Status> getStatus(String collectionName, boolean forCreation) {
-        return ResponseEntity.ok(collectionService.getStatus(collectionName, forCreation));
+        return ResponseEntity.ok(collectionService.getStatus(name, forCreation));
     }
 
     /**

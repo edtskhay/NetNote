@@ -29,8 +29,10 @@ import java.util.List;
 import commons.Collection;
 import commons.EmbedFile;
 import commons.Note;
+import commons.Status;
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.core.UriBuilderException;
 import org.glassfish.jersey.client.ClientConfig;
 
 import jakarta.ws.rs.ProcessingException;
@@ -114,6 +116,20 @@ public class ServerUtils {
                 .target(SERVER).path("api/collections/" + deletedCollection.getName() + "/" + transferCollection.getName())
                 .request(APPLICATION_JSON)
                 .delete(Collection.class);
+    }
+
+    /**
+     * Fetches the status of the collection name from the server
+     * @param collectionName The collection name to be checked
+     * @param forCreation Whether a collection is intended to be created server-side
+     * @return The status of a collection with given name
+     */
+    public Status checkCollectionStatus(String collectionName, boolean forCreation){
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/collections/status/" + collectionName)
+                .queryParam("new", forCreation)
+                .request(APPLICATION_JSON)
+                .get(Status.class);
     }
 
     /**
@@ -210,6 +226,21 @@ public class ServerUtils {
                 .request(APPLICATION_JSON) //
                 .get();
         } catch (ProcessingException e) {
+            if (e.getCause() instanceof ConnectException) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean isServerAvailable(String server) throws UriBuilderException {
+        try {
+            ClientBuilder.newClient(new ClientConfig()) //
+                    .target(server) //
+                    .request(APPLICATION_JSON) //
+                    .get();
+        }
+        catch (ProcessingException e) {
             if (e.getCause() instanceof ConnectException) {
                 return false;
             }
