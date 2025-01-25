@@ -91,16 +91,6 @@ public class CollectionController {
         return collectionService.getTagsFromCollection(name);
     }
 
-    /**
-     * this method cheak the tags in every single note
-     * it makes sure all the tags are stored once in the collaction's list
-     * @param noteName
-     */
-    @PostMapping("/update/{name}")
-    public void updateCollectionTags(@PathVariable("name") String noteName){
-        collectionService.updateCollectionTags(noteName, noteService);
-    }
-
 
     /**
      * Method for creating a collection

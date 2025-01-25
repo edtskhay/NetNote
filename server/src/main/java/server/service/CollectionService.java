@@ -97,20 +97,7 @@ public class CollectionService {
         }
     }
 
-    public void updateCollectionTags(String noteName, NoteService noteService){
-        Collection collection = null;// getCollectionByNote(noteName);
-        List<Note> notes = noteService.getAllNotesForCollection(collection);
-        List<String> tags = new ArrayList<String>();
-        for (Note note : notes) {
-            for (int j = 0; j < note.getTags().size(); j++) {
-                if (!tags.contains(note.getTags().get(j))) {
-                    tags.add(note.getTags().get(j));
-                }
-            }
-        }
-        collection.setTags(tags);
-        this.saveCollection(collection);
-    }
+
 
     public Collection addCollection(Collection collection){
         if (!this.exists(collection.getName())) {
