@@ -4,7 +4,6 @@ import commons.Collection;
 import commons.EmbedFile;
 import commons.Note;
 import commons.Status;
-import jakarta.persistence.PostUpdate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +13,6 @@ import server.service.CollectionService;
 import server.service.EmbedFileService;
 import server.service.NoteService;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -24,7 +22,6 @@ public class CollectionController {
 
     private final CollectionService collectionService;
     private final NoteService noteService;
-
     private final EmbedFileService fileService;
 
     /**
