@@ -230,6 +230,21 @@ public class ServerUtils {
     }
 
     /**
+     * Returns a file with specified ID.
+     *
+     * @param id file id
+     * @return embedded file
+     */
+    public EmbedFile getFileByID(Long id) {
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(
+                        "api/files/" +
+                                id)
+                .request(APPLICATION_JSON)
+                .get(EmbedFile.class);
+    }
+
+    /**
      * Returns the embedded files of a specified note.
      *
      * @param collectionName collection name

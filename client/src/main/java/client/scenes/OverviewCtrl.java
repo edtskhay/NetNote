@@ -4,7 +4,6 @@ import client.*;
 import client.objects.Config;
 import client.objects.LanguageItem;
 import client.utils.*;
-import com.google.inject.Injector;
 import commons.Collection;
 import commons.EmbedFile;
 import commons.Note;
@@ -40,12 +39,8 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
 import java.util.*;
 
-import static com.google.inject.Guice.createInjector;
-
 public class OverviewCtrl {
 
-    private static final Injector INJECTOR = createInjector(new MyModule());
-    private static final MyFXML FXML = new MyFXML(INJECTOR);
     private final ServerUtils server;
     private final LanguageUtils language;
     private final ConfigUtils configUtils;
@@ -96,9 +91,9 @@ public class OverviewCtrl {
     private Label currentNoteCollection;
     @FXML
     private StackPane notePane;
-
     @FXML
     private AnchorPane editingArea;
+
     private ObservableList<Note> items;
     private boolean titleTyped;
     private boolean contentTyped;
@@ -111,7 +106,6 @@ public class OverviewCtrl {
     private int highlightEnd;
 
     private boolean titleEditing;
-    private boolean contentEditing;
 
     private int previousIndex;
     private String previousText = "";
@@ -151,7 +145,6 @@ public class OverviewCtrl {
      */
     public void setup() {
         previousIndex = -1;
-
         titleEditing = false;
 
         config = configUtils.readConfig();
@@ -167,31 +160,29 @@ public class OverviewCtrl {
         setupCollectionsSelect();
         setupLanguageSelect();
         collectionsSelectListener();
-
-        if (server.getCollections().isEmpty()) {
-            createDefaultCollection();
-        }
-
         updatTagList();
         searchSetup();
         setDefaultSelect();
         setEditingArea();
+        setupNotePrompts();
 
+        if (server.getCollections().isEmpty()) {
+            createDefaultCollection();
+        }
+    }
+
+    private void setupNotePrompts() {
         addNotePrompt.setWrapText(true);
         noNotePrompt.setWrapText(true);
-
         noNotePrompt.prefWidthProperty().bind(editingArea.prefWidthProperty());
         addNotePrompt.prefWidthProperty().bind(editingArea.prefWidthProperty());
         noNotePrompt.prefHeightProperty().bind(editingArea.prefHeightProperty());
         addNotePrompt.prefHeightProperty().bind(editingArea.prefHeightProperty());
         notePane.prefWidthProperty().bind(editingArea.widthProperty());
         notePane.prefHeightProperty().bind(editingArea.heightProperty());
-
-
-
     }
 
-    public void toggleEditing(boolean visible) {
+    private void toggleEditing(boolean visible) {
         noteContent.setVisible(visible);
         uploadButton.setVisible(visible);
         title.setVisible(visible);
@@ -205,34 +196,27 @@ public class OverviewCtrl {
      * Loads & displays all notes from DB to ListView.
      */
     public void loadNotes() {
-
-
         List<Note> notes = getNotesInCollection();
         items = FXCollections.observableList(notes);
         notesList.setItems(items);
-
         setEditingArea();
-
-
         updatTagList();
     }
 
-    public void setEditingArea() {
-
+    private void setEditingArea() {
         boolean emptyCollection = getNotesInCollection().isEmpty();
         boolean noSelection = (notesList.getSelectionModel().isEmpty());
-
 
         displayAddRequest(emptyCollection);
         displaySelectRequest(emptyCollection, noSelection);
     }
 
-    public void displayAddRequest(boolean emptyCollection) {
+    private void displayAddRequest(boolean emptyCollection) {
         toggleEditing(!emptyCollection);
         addNotePrompt.setVisible(emptyCollection);
     }
 
-    public void displaySelectRequest(boolean emptyCollection, boolean noSelection) {
+    private void displaySelectRequest(boolean emptyCollection, boolean noSelection) {
         toggleEditing(!emptyCollection);
         if (!emptyCollection) {
             toggleEditing(!noSelection);
@@ -249,7 +233,6 @@ public class OverviewCtrl {
     public void reloadNotes() {
         if (server.isServerAvailable()) {
             loadNotes();
-
             clearTags();
             clearSearchBar();
 
@@ -480,14 +463,15 @@ public class OverviewCtrl {
         }
     }
 
-
     /**
      * Selects the next note in the list (if any).
      */
     public void goToNextNote() {
         int index = notesList.getSelectionModel().getSelectedIndex();
         int lastIndex = notesList.getItems().indexOf(notesList.getItems().getLast());
-        if (index != lastIndex) {
+        if (index == -1 && !notesList.getItems().isEmpty()) {
+            notesList.getSelectionModel().selectFirst();
+        } else if (index != lastIndex) {
             notesList.getSelectionModel().selectNext();
         }
     }
@@ -497,7 +481,9 @@ public class OverviewCtrl {
      */
     public void goToPreviousNote() {
         int index = notesList.getSelectionModel().getSelectedIndex();
-        if (index != 0) {
+        if (index == -1 && !notesList.getItems().isEmpty()) {
+            notesList.getSelectionModel().selectFirst();
+        } else if (index != 0) {
             notesList.getSelectionModel().selectPrevious();
         }
     }
@@ -897,15 +883,29 @@ public class OverviewCtrl {
     public void deleteFile(EmbedFile file) {
         fileAlter = true;
         Optional<Label> searchedLabel = filePane.getChildren()
-                .stream().map(node -> (Label) node).filter(label -> label.getText().equals(file.getFileName())).findFirst();
+                .stream().map(node -> (Label) node)
+                .filter(label -> label.getText().equals(file.getFileName())).findFirst();
 
         if (searchedLabel.isPresent()) {
-            Label label = searchedLabel.get();
-            filePane.getChildren().remove(label);
-            server.deleteEmbeddedFile(file.getFileId());
-            updateHtml();
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+            alert.setTitle(language.getBundle().
+                    getString("conf.delfile.title"));
+            alert.setHeaderText(language.getBundle().
+                    getString("conf.del.header") + " '" + file.getFileName() + "'");
+            alert.setContentText(language.getBundle().
+                    getString("conf.del.text"));
+            ((Button) alert.getDialogPane().lookupButton(ButtonType.OK))
+                    .setText(language.getBundle().getString("conf.ok"));
+            ((Button) alert.getDialogPane().lookupButton(ButtonType.CANCEL))
+                    .setText(language.getBundle().getString("conf.cancel"));
+            Optional<ButtonType> result = alert.showAndWait();
 
-        } else {
+            if (result.isPresent() && result.get() == ButtonType.OK) {
+                Label label = searchedLabel.get();
+                filePane.getChildren().remove(label);
+                server.deleteEmbeddedFile(file.getFileId());
+                updateHtml();
+            }
         }
     }
 
@@ -1007,7 +1007,7 @@ public class OverviewCtrl {
 
     public void renameFile(EmbedFile file, Label fileLabel) {
         fileAlter = true;
-        TextInputDialog dialog = new TextInputDialog(file.getFileName());
+        TextInputDialog dialog = new TextInputDialog("");
         dialog.setTitle(language.getBundle().getString("file.renameFile"));
         dialog.setHeaderText(language.getBundle().getString("file.renameFile"));
         dialog.setContentText(language.getBundle().getString("file.renamePrompt"));
@@ -1020,9 +1020,9 @@ public class OverviewCtrl {
             if (newName.isEmpty()) {
                 return;
             }
-            file.setFileName(newName);
-            fileLabel.setText(newName);
             server.renameFile(file.getFileId(), newName);
+            String newFileName = server.getFileByID(file.getFileId()).getFileName();
+            fileLabel.setText(newFileName);
             updateHtml();
         });
     }
