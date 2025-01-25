@@ -692,7 +692,7 @@ public class OverviewCtrl {
                     notesList.getSelectionModel().select(currentNote);
                 }
             } else {
-                Alert alert = new Alert(Alert.AlertType.WARNING, "A note must be selected in order to delete.");
+                Alert alert = new Alert(Alert.AlertType.WARNING, language.getBundle().getString("main.notif.selectToDelete"));
                 alert.showAndWait().filter(response -> response == ButtonType.OK);
             }
         } else {
@@ -818,7 +818,7 @@ public class OverviewCtrl {
 
     public void addFile() {
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Please select a file:");
+        fileChooser.setTitle(language.getBundle().getString("file.selectFile"));
         File file = fileChooser.showOpenDialog(null);
         List<Long> metadata = null;
         if (file != null) {
@@ -855,7 +855,7 @@ public class OverviewCtrl {
                 updateHtml();
             } else {
                 Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setContentText("Could not upload file, " + "this file already exists in this note!");
+                alert.setContentText(language.getBundle().getString("file.uploadFail"));
                 alert.showAndWait();
                 System.out.println("Failed to add file " + file.getName());
             }
@@ -913,10 +913,10 @@ public class OverviewCtrl {
 
     public void addFileMenu(EmbedFile embedFile, Label fileLabel) {
         ContextMenu contextMenu = new ContextMenu();
-        MenuItem downloadItem = new MenuItem("Download file");
-        MenuItem renameItem = new MenuItem("Rename File");
-        MenuItem deleteItem = new MenuItem("Delete File");
-        MenuItem infoItem = new MenuItem(("View file info"));
+        MenuItem downloadItem = new MenuItem(language.getBundle().getString("menufile.download"));
+        MenuItem renameItem = new MenuItem(language.getBundle().getString("menufile.rename"));
+        MenuItem deleteItem = new MenuItem(language.getBundle().getString("menufile.delete"));
+        MenuItem infoItem = new MenuItem((language.getBundle().getString("menufile.viewinfo")));
 
         downloadItem.setOnAction(e -> downloadFile(embedFile));
         renameItem.setOnAction(e -> renameFile(embedFile, fileLabel));
@@ -933,7 +933,7 @@ public class OverviewCtrl {
 
     public void showFileInfo(EmbedFile embedFile) {
         Dialog<String> infoDialog = new Dialog<>();
-        infoDialog.setTitle(embedFile.getFileName() + " Properties");
+        infoDialog.setTitle(embedFile.getFileName() + " " + language.getBundle().getString("file.properties"));
         ButtonType button = new ButtonType("Ok", ButtonBar.ButtonData.OK_DONE);
         infoDialog.setContentText(embedFile.info());
         infoDialog.getDialogPane().getButtonTypes().add(button);
@@ -944,7 +944,7 @@ public class OverviewCtrl {
         File file = null;
         file = convertToFile(embedFile);
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Download the file");
+        fileChooser.setTitle(language.getBundle().getString("file.download"));
         String fileName = file.getName();
         String fileType = "";
         int fileTypeDot = fileName.lastIndexOf(".");
@@ -968,7 +968,7 @@ public class OverviewCtrl {
             } catch (IOException e) {
                 Alert alert = new Alert(Alert.AlertType.ERROR);
                 alert.initModality(Modality.APPLICATION_MODAL);
-                alert.setContentText("Could not download file, please try again!");
+                alert.setContentText(language.getBundle().getString("file.downloadFail"));
                 alert.showAndWait();
             }
         }
@@ -977,9 +977,9 @@ public class OverviewCtrl {
     public void renameFile(EmbedFile file, Label fileLabel) {
         fileAlter = true;
         TextInputDialog dialog = new TextInputDialog(file.getFileName());
-        dialog.setTitle("Rename File");
-        dialog.setHeaderText("Rename File");
-        dialog.setContentText("Please enter a new file name");
+        dialog.setTitle(language.getBundle().getString("file.renameFile"));
+        dialog.setHeaderText(language.getBundle().getString("file.renameFile"));
+        dialog.setContentText(language.getBundle().getString("file.renamePrompt"));
         Optional<String> result = dialog.showAndWait();
         result.ifPresent(newName -> {
             if (newName.isEmpty()) {
