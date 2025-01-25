@@ -19,9 +19,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import server.configuration.StorageProperties;
 
-@EnableConfigurationProperties(StorageProperties.class)
 @SpringBootApplication
 @EntityScan(basePackages = { "commons", "server" })
 public class Main {

@@ -7,6 +7,7 @@ import commons.EmbedFile;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.FlowPane;
@@ -14,8 +15,10 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.scene.text.Text;
 import javafx.stage.FileChooser;
 import javafx.stage.Modality;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 import com.google.inject.Injector;
 import commons.Note;
@@ -972,17 +975,29 @@ public class OverviewCtrl {
         MenuItem downloadItem = new MenuItem("Download file");
         MenuItem renameItem = new MenuItem("Rename File");
         MenuItem deleteItem = new MenuItem("Delete File");
+        MenuItem infoItem = new MenuItem(("View file info"));
 
         downloadItem.setOnAction(e -> downloadFile(embedFile));
         renameItem.setOnAction(e -> renameFile(embedFile, fileLabel));
         deleteItem.setOnAction(e -> deleteFile(embedFile));
+        infoItem.setOnAction(e -> showFileInfo(embedFile));
 
         contextMenu.getItems().add(downloadItem);
         contextMenu.getItems().add(renameItem);
         contextMenu.getItems().add(deleteItem);
+        contextMenu.getItems().add(infoItem);
 
         fileLabel.setOnContextMenuRequested(e -> contextMenu
             .show(fileLabel, e.getScreenX(), e.getScreenY()));
+    }
+
+    public void showFileInfo(EmbedFile embedFile) {
+        Dialog<String> infoDialog = new Dialog<>();
+        infoDialog.setTitle(embedFile.getFileName() + " Properties");
+        ButtonType button = new ButtonType("Ok", ButtonBar.ButtonData.OK_DONE);
+        infoDialog.setContentText(embedFile.Info());
+        infoDialog.getDialogPane().getButtonTypes().add(button);
+        infoDialog.showAndWait();
     }
 
     public void downloadFile(EmbedFile embedFile) {
@@ -1341,6 +1356,31 @@ public class OverviewCtrl {
         currentNoteCollection.setText(config.getCollectionClientName(currentNote.getCollection()));
         save();
         setupCollectionsSelect();
+    }
+
+    public void deleteCollection(){
+        if(currentNote != null) {
+            currentNote.setCollection(config.findDefaultCollection());
+            currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+            save();
+            loadNotes();
+        }
+    }
+
+    public void onCollectionEditClose(){
+        config = ConfigUtils.readConfig();
+        setupCollectionsSelect();
+    }
+
+    public ArrayList<Note> getNotesInCollection(Collection collection){
+        ArrayList<Note> notes = new ArrayList<>(server.getNotes());
+        ArrayList<Note> result = new ArrayList<>();
+        for(Note note: notes){
+            if(note.getCollection().equals(collection)){
+                result.add(note);
+            }
+        }
+        return result;
     }
 
     public ArrayList<Note> getNotesInCollection() {

@@ -1,14 +1,18 @@
 package server.api;
 
 import commons.Collection;
+import commons.EmbedFile;
 import commons.Note;
-import jakarta.persistence.PostUpdate;
+import commons.Status;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import server.service.CollectionService;
+import server.service.EmbedFileService;
 import server.service.NoteService;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -18,34 +22,19 @@ public class CollectionController {
 
     private final CollectionService collectionService;
     private final NoteService noteService;
-
-    private enum Status {
-        EXISTS("The collection exists"),
-        NOT_FOUND("There is no collection with such identifier"),
-        DUPLICATE("There is already a collection with this identifier"),
-        TO_CREATE("The collection will be created"),
-        ERROR("An internal error has occurred");
-
-        private final String explanation;
-
-        Status(String explanation) {
-            this.explanation = explanation;
-        }
-
-        public String getExplanation() {
-            return this.explanation;
-        }
-    }
+    private final EmbedFileService fileService;
 
     /**
      * Constructor for the Collection controller
      *
      * @param collectionService The service for the connection with the collections repository (Auto-injected)
      * @param noteService The service for the connection with the notes repository (Auto-injected)
+     * @param fileService The service for the connection with embedded files repository (Auto-injected)
      */
-    public CollectionController(CollectionService collectionService, NoteService noteService) {
+    public CollectionController(CollectionService collectionService, NoteService noteService, EmbedFileService fileService) {
         this.collectionService = collectionService;
         this.noteService = noteService;
+        this.fileService = fileService;
     }
 
     /**
@@ -66,38 +55,10 @@ public class CollectionController {
      * @return The collection status
      */
     @GetMapping("/status/{name}")
-    public String checkCollection(@PathVariable("name") String name,
+    public ResponseEntity<Status> checkCollection(@PathVariable("name") String name,
                                   @RequestParam(name = "new", required = false)
                                   boolean forCreation) {
-        return getStatus(name, forCreation).getExplanation();
-    }
-
-    private Status getStatus(String collectionName) {
-        return getStatus(collectionName, false);
-    }
-
-    private Status getStatus(String collectionName, boolean forCreation) {
-        try {
-            if (collectionService.exists(collectionName)) {
-                if (!forCreation) {
-                    return Status.EXISTS;
-                }
-                else {
-                    return Status.DUPLICATE;
-                }
-            }
-            else {
-                if (!forCreation) {
-                    return Status.NOT_FOUND;
-                }
-                else {
-                    return Status.TO_CREATE;
-                }
-            }
-        }
-        catch (Exception _) {
-            return Status.ERROR;
-        }
+        return ResponseEntity.ok(collectionService.getStatus(name, forCreation));
     }
 
     /**
@@ -108,12 +69,12 @@ public class CollectionController {
      * @return The collection
      */
     @GetMapping("/get/{name}")
-    public Collection getCollection(@PathVariable("name") String name) {
+    public ResponseEntity<Collection> getCollection(@PathVariable("name") String name) {
         try {
-            return collectionService.getByName(name);
+            return ResponseEntity.ok(collectionService.getByName(name));
         }
         catch (NoSuchElementException _) {
-            throw new IllegalArgumentException("No collection with this name");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
     }
 
@@ -123,28 +84,7 @@ public class CollectionController {
      * @return the tags that exist in the collection
      */
     public List<String> getTagsFromCollection(String name){
-        return getCollection(name).getTags();
-    }
-
-    /**
-     * this method cheak the tags in every single note
-     * it makes sure all the tags are stored once in the collaction's list
-     * @param noteName
-     */
-    @PostMapping("/update/{name}")
-    public void updateCollectionTags(@PathVariable("name") String noteName){
-        Collection collection = null;// getCollectionByNote(noteName);
-        List<Note> notes = noteService.getAllNotesForCollection(collection);
-        List<String> tags = new ArrayList<String>();
-        for (int i = 0; i < notes.size(); i++) {
-            for (int j = 0; j < notes.get(i).getTags().size(); j++) {
-                if (!tags.contains(notes.get(i).getTags().get(j))) {
-                    tags.add(notes.get(i).getTags().get(j));
-                }
-            }
-        }
-        collection.setTags(tags);
-        collectionService.saveCollection(collection);
+        return collectionService.getTagsFromCollection(name);
     }
 
 
@@ -156,13 +96,11 @@ public class CollectionController {
      * @return The collection object
      */
     @PostMapping("/add")
-    public Collection addCollection(@RequestBody Collection collection) {
-        if (!collectionService.exists(collection.getName())) {
-            collectionService.saveCollection(collection);
-            return collection;
-        }
-        else {
-            throw new IllegalArgumentException("Collection with this name already exists");
+    public ResponseEntity<Collection> addCollection(@RequestBody Collection collection) {
+        try{
+            return ResponseEntity.ok(collectionService.addCollection(collection));
+        }catch(IllegalArgumentException e){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
     }
 
@@ -171,15 +109,29 @@ public class CollectionController {
      * Be careful: not safe! Check the name before passing it
      *
      * @param name The name of the collection
+     * @param transferName The name of the collection to which the notes will be transferred from the deleted one
      */
-    @DeleteMapping("/{name}")
-    public void deleteCollection(@PathVariable("name") String name) {
+    @Transactional
+    @DeleteMapping("/{name}/{transferName}")
+    public void deleteCollection(@PathVariable("name") String name, @PathVariable("transferName") String transferName) {
+        Collection oldCollection = null;
+        Collection transferCollection = null;
         try {
-            collectionService.deleteByName(name);
+            oldCollection = collectionService.getByName(name);
+            transferCollection = collectionService.getByName(transferName);
         }
         catch (IllegalArgumentException _) {
-            throw new IllegalArgumentException("No collection with this name");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        List<Note> notes = noteService.getAllNotesForCollection(oldCollection);
+        for(Note note: notes){
+            noteService.transferNote(note.getNoteId(), transferCollection);
+            List<EmbedFile> files = fileService.getAllByNote(note.getNoteTitle(), oldCollection.getName());
+            for(EmbedFile file: files){
+                fileService.transferFile(file.getFileId(), transferCollection);
+            }
+        }
+        collectionService.deleteByName(name);
     }
 
     /**
@@ -190,17 +142,12 @@ public class CollectionController {
      */
     @Transactional
     @PostMapping("/update/{name}/{newName}")
-    public Collection updateCollection(@PathVariable("name") String name, @PathVariable("newName") String newName){
-        Collection collection = null;
-        try {
-            collection = collectionService.getByName(name);
+    public ResponseEntity<Collection> updateCollection(@PathVariable("name") String name, @PathVariable("newName") String newName){
+        try{
+            return ResponseEntity.ok(collectionService.updateCollection(name, newName));
+        }catch (IllegalArgumentException _) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        catch (IllegalArgumentException _) {
-            throw new IllegalArgumentException("No collection with this name");
-        }
-        collection.setName(newName);
-        collectionService.saveCollection(collection);
-        return collectionService.getByName(newName);
     }
 
 }

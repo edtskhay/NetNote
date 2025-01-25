@@ -4,18 +4,24 @@ import client.Config;
 import client.MyFXML;
 import client.MyModule;
 import client.utils.ConfigUtils;
+import client.utils.LanguageUtils;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import commons.Collection;
+import commons.Status;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.core.UriBuilderException;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 
 import javafx.scene.control.*;
+import org.apache.commons.validator.routines.UrlValidator;
 
+import java.net.URISyntaxException;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static com.google.inject.Guice.createInjector;
@@ -31,6 +37,8 @@ public class CollectionsCtrl {
     @FXML
     private Button saveButton;
     @FXML
+    private Button backButton;
+    @FXML
     private TextField titleText;
     @FXML
     private TextField serverText;
@@ -44,6 +52,7 @@ public class CollectionsCtrl {
     private final ServerUtils server;
     private final MainCtrl main;
     private Config config;
+    private final LanguageUtils language;
 
     private int previousIndex;
     private int untitledNumber;
@@ -58,11 +67,13 @@ public class CollectionsCtrl {
      * Injects dependency w/ Primary stage
      * @param server ServerUtils
      * @param main primary stage
+     * @param language The language switching utility
      */
     @Inject
-    public CollectionsCtrl(ServerUtils server, MainCtrl main) {
+    public CollectionsCtrl(ServerUtils server, MainCtrl main, LanguageUtils language) {
         this.server = server;
         this.main = main;
+        this.language = language;
         this.previousIndex = -1;
         currentCollection = null;
         untitledNumber = 1;
@@ -94,6 +105,7 @@ public class CollectionsCtrl {
         titleText.setText("");
         serverText.setText("");
         serverNameText.setText("");
+        statusLabel.setText("Server not reachable");
     }
 
     public void showCollectionListener() {
@@ -153,8 +165,8 @@ public class CollectionsCtrl {
             config.deleteCollectionByName(currentCollection.getName());
             currentCollection = server.updateCollection(currentCollection, serverNameText.getText());
             config.addCollection(currentCollection, titleText.getText());
-            ConfigUtils.writeConfig(config);
         }
+        ConfigUtils.writeConfig(config);
         main.saveCollection(serverNameText.getText(), titleText.getText());
     }
 
@@ -164,22 +176,114 @@ public class CollectionsCtrl {
     }
 
     public void remove() {
+        if (currentCollection == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING,
+                    "A collection must be selected in order to delete.");
+            alert.showAndWait()
+                    .filter(response -> response == ButtonType.OK);
+            return;
+        }
 
+        if(currentCollection.equals(config.findDefaultCollection())){
+            Alert defaultDeletionAlert = new Alert(Alert.AlertType.WARNING,
+                    "The default collection cannot be deleted. Make another collection default and try again");
+            defaultDeletionAlert.showAndWait()
+                    .filter(response -> response == ButtonType.OK);
+            return;
+        }
+
+        if(newlyAdded.contains(currentCollection)){
+            Alert unsavedDeletionAlert = new Alert(Alert.AlertType.WARNING,
+                    "Cannot delete an unsaved collection");
+            unsavedDeletionAlert.showAndWait()
+                    .filter(response -> response == ButtonType.OK);
+            return;
+        }
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle(language.getBundle().getString("conf.del.title"));
+        alert.setHeaderText(language.getBundle()
+                .getString("conf.del.header") + " '" + config.getCollectionClientName(currentCollection) + "'");
+        alert.setContentText(language.getBundle()
+                .getString("conf.del.text"));
+        ((Button) alert.getDialogPane().lookupButton(ButtonType.OK))
+                .setText(language.getBundle().getString("conf.ok"));
+        ((Button) alert.getDialogPane().lookupButton(ButtonType.CANCEL))
+                .setText(language.getBundle().getString("conf.cancel"));
+        Optional<ButtonType> result = alert.showAndWait();
+
+        if(result.isPresent() && result.get() == ButtonType.OK){
+            server.deleteCollection(currentCollection, config.findDefaultCollection());
+            config.deleteCollection(currentCollection);
+            main.deleteCollection(); // Remove all notes from collection on frontend
+            currentCollection = config.findDefaultCollection(); // Select default collection because why not
+            loadCollections();
+
+            collectionsList.requestFocus();
+            collectionsList.getSelectionModel().select(getDefaultIndex());
+            setTextFields(currentCollection);
+        }
+    }
+
+    public void close(){
+        ConfigUtils.writeConfig(config);
+        main.closeCollectionCtrl();
+    }
+
+    public int getDefaultIndex() {
+        int idx = -1;
+        List<Collection> items = collectionsList.getItems();
+        for(int i = 0; i < items.size(); i++){
+            if(items.get(i).equals(config.findDefaultCollection())){
+                idx = i;
+                break;
+            }
+        }
+        return idx;
     }
 
     public void onTitleType(){
-
+        updateStatusLabel();
     }
 
     public void onServerType(){
-
+        if(validateURL()) {
+            updateStatusLabel();
+        }
+        else{
+            statusLabel.setText("Not a valid server URL");
+        }
     }
 
     public void onServerNameType(){
-
+        updateStatusLabel();
     }
 
-    public void updateStatusLabel() {}
+    public boolean validateURL() {
+        UrlValidator urlValidator = new UrlValidator(UrlValidator.ALLOW_LOCAL_URLS);
+        return urlValidator.isValid(serverText.getText());
+    }
+
+    public void updateStatusLabel() {
+        try {
+            if (!server.isServerAvailable(serverText.getText())) {
+                statusLabel.setText("Server not reachable");
+                return;
+            }
+        }
+        catch(UriBuilderException _){
+            statusLabel.setText("Not a valid server URL");
+            return;
+        }
+        if(!serverNameText.getText().isEmpty()) {
+            Status collectionStatus = server.checkCollectionStatus(serverNameText.getText(), newlyAdded.contains(currentCollection));
+            statusLabel.setText(collectionStatus.getExplanation());
+        }
+        else{
+            statusLabel.setText("Empty collection name");
+        }
+
+    }
 
 
 }

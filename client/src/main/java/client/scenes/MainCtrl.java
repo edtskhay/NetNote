@@ -2,6 +2,7 @@ package client.scenes;
 
 import client.utils.LanguageUtils;
 import client.utils.ServerUtils;
+import commons.Collection;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;
@@ -35,6 +36,8 @@ public class MainCtrl {
                            Pair<OverviewCtrl, Parent> overview,
                            Pair<CollectionsCtrl, Parent> collections) {
         this.primaryStage = primaryStage;
+
+        primaryStage.setTitle("NetNote");
         this.overviewCtrl = overview.getKey();
         this.overviewScene = new Scene(overview.getValue());
         this.collectionsCtrl = collections.getKey();
@@ -262,8 +265,20 @@ public class MainCtrl {
         overviewCtrl.saveCollection(title, clientName);
         collectionStage.close();
     }
+
     public void makeCollectionDefault(String title, String clientName){
         overviewCtrl.makeCollectionDefault(title, clientName);
         collectionStage.close();
     }
+
+    public void deleteCollection(){
+        overviewCtrl.deleteCollection();
+    }
+
+    public void closeCollectionCtrl(){
+        overviewCtrl.onCollectionEditClose();
+        collectionStage.close();
+    }
+
+    //endregion
 }

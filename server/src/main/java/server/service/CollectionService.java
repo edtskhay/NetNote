@@ -1,10 +1,11 @@
 package server.service;
 
 import commons.Collection;
-import commons.Note;
+import commons.Status;
 import org.springframework.stereotype.Service;
 import server.database.CollectionRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -22,6 +23,39 @@ public class CollectionService {
         this.collectionRepository = collectionRepository;
     }
 
+    public String checkCollection(String name, boolean forCreation){
+
+        return getStatus(name, forCreation).getExplanation();
+    }
+
+    public Status getStatus(String collectionName){
+        return getStatus(collectionName, false);
+    }
+
+    public Status getStatus(String collectionName, boolean forCreation){
+        try {
+            if (this.exists(collectionName)) {
+                if (!forCreation) {
+                    return Status.EXISTS;
+                }
+                else {
+                    return Status.DUPLICATE;
+                }
+            }
+            else {
+                if (!forCreation) {
+                    return Status.NOT_FOUND;
+                }
+                else {
+                    return Status.TO_CREATE;
+                }
+            }
+        }
+        catch (Exception _) {
+            return Status.ERROR;
+        }
+    }
+
     /**
      * Gets the collection by name
      *
@@ -36,6 +70,40 @@ public class CollectionService {
     public Collection getByID(Long collectionID) {
         return collectionRepository.findCollectionByCollectionId(collectionID).orElseThrow();
     }
+
+    public List<String> getTagsFromCollection(String name){
+        try{
+            return this.getByName(name).getTags();
+        }catch(NoSuchElementException e){
+            return new ArrayList<>();
+        }
+    }
+
+
+
+    public Collection addCollection(Collection collection){
+        if (!this.exists(collection.getName())) {
+            this.saveCollection(collection);
+            return collection;
+        }
+        else {
+            throw new IllegalArgumentException("Collection with this name already exists");
+        }
+    }
+
+    public Collection updateCollection(String name, String newName) throws IllegalArgumentException {
+        Collection collection = null;
+        try {
+            collection = this.getByName(name);
+        }
+        catch (IllegalArgumentException _) {
+            throw new IllegalArgumentException("No collection with this name");
+        }
+        collection.setName(newName);
+        this.saveCollection(collection);
+        return this.getByName(newName);
+    }
+
 
     /**
      * Checks if the collection exists
