@@ -15,6 +15,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
@@ -87,6 +88,9 @@ public class OverviewCtrl {
     private ListView<CheckBox> tagsBox;
     @FXML
     private Label currentNoteCollection;
+
+    @FXML
+    private AnchorPane editingArea;
     private ObservableList<Note> items;
     private boolean titleTyped;
     private boolean contentTyped;
@@ -157,6 +161,17 @@ public class OverviewCtrl {
         searchSetup();
         setDefaultSelect();
         setEditingArea();
+
+        addNotePrompt.setWrapText(true);
+        noNotePrompt.setWrapText(true);
+
+        noNotePrompt.prefWidthProperty().bind(editingArea.prefWidthProperty());
+        addNotePrompt.prefWidthProperty().bind(editingArea.prefWidthProperty());
+        noNotePrompt.prefHeightProperty().bind(editingArea.prefHeightProperty());
+        addNotePrompt.prefHeightProperty().bind(editingArea.prefHeightProperty());
+
+
+
 
     }
 
