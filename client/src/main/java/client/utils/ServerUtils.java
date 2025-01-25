@@ -32,6 +32,7 @@ import commons.Note;
 import commons.Status;
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.core.UriBuilderException;
 import org.glassfish.jersey.client.ClientConfig;
 
 import jakarta.ws.rs.ProcessingException;
@@ -118,11 +119,10 @@ public class ServerUtils {
      */
     public Status checkCollectionStatus(String collectionName, boolean forCreation){
         return ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/collections/status/" + collectionName + "?new=" + forCreation)
+                .target(SERVER).path("api/collections/status/" + collectionName)
+                .queryParam("new", forCreation)
                 .request(APPLICATION_JSON)
-                .get(new GenericType<Status>(){
-
-                });
+                .get(Status.class);
     }
 
     /**
@@ -226,13 +226,14 @@ public class ServerUtils {
         return true;
     }
 
-    public boolean isServerAvailable(String server){
+    public boolean isServerAvailable(String server) throws UriBuilderException {
         try {
             ClientBuilder.newClient(new ClientConfig()) //
                     .target(server) //
                     .request(APPLICATION_JSON) //
                     .get();
-        } catch (ProcessingException e) {
+        }
+        catch (ProcessingException e) {
             if (e.getCause() instanceof ConnectException) {
                 return false;
             }

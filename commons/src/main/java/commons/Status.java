@@ -3,7 +3,7 @@ package commons;
 public enum Status {
     EXISTS("Collection already exists"),
     NOT_FOUND("Collection will be updated"),
-    DUPLICATE("There is already a collection with this identifier"),
+    DUPLICATE("Duplicate exists"),
     TO_CREATE("The collection will be created"),
     ERROR("An internal error has occurred");
 
