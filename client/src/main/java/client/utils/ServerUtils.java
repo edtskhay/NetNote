@@ -111,6 +111,13 @@ public class ServerUtils {
                 .post(null, Collection.class);
     }
 
+    public void deleteCollection(Collection deletedCollection, Collection transferCollection) {
+        ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path("api/collections/" + deletedCollection.getName() + "/" + transferCollection.getName())
+                .request(APPLICATION_JSON)
+                .delete(Collection.class);
+    }
+
     /**
      * Fetches the status of the collection name from the server
      * @param collectionName The collection name to be checked

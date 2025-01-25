@@ -114,4 +114,16 @@ public class EmbedFileService {
         fileRepo.save(file);
         return file;
     }
+
+    /**
+     * Transfers a file to a different collection
+     * @param fileId The id of the file to be transferred
+     * @param target The collection to transfer the file to
+     */
+    public void transferFile(Long fileId, Collection target) {
+        System.out.println("Changing the collection of the file with id " + fileId + " to " + target);
+        EmbedFile file = getById(fileId);
+        file.setCollection(target);
+        fileRepo.save(file);
+    }
 }

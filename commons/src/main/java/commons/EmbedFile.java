@@ -78,6 +78,10 @@ public class EmbedFile {
         return collection;
     }
 
+    public void setCollection(Collection collection){
+        this.collection = collection;
+    }
+
     @Override
     public String toString() {
         return "EmbedFile{" +
@@ -86,6 +90,12 @@ public class EmbedFile {
             ", note=" + note +
             ", collection=" + collection +
             '}';
+    }
+
+    public String Info() {
+        return "Created: " + new Date(metadata.get(0)) +
+                "\nModified: " + new Date(metadata.get(1)) +
+                "\nAccessed: " + new Date(metadata.get(2));
     }
 
     @Override

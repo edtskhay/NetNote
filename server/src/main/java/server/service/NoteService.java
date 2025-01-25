@@ -2,6 +2,7 @@ package server.service;
 
 import commons.Collection;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import commons.Note;
 import server.Utils.LinkUtils;
@@ -16,7 +17,13 @@ public class NoteService {
 
     @Autowired
     NoteRepository noteRepo;
+    private LinkUtils linkUtils = new LinkUtils();
 
+
+    /**
+     * Constructor for NoteService (for testing purposes only).
+     * @param noteRepo
+     */
     public NoteService(NoteRepository noteRepo) {
         this.noteRepo = noteRepo;
     }
@@ -37,13 +44,13 @@ public class NoteService {
                         noteRepo.findById(note.getNoteId()).get().getNoteTitle()))) {
             String newTitle = note.getNoteTitle();
             String oldTitle = noteRepo.findById(note.getNoteId()).get().getNoteTitle();
-            LinkUtils.findReplace(note,
+            linkUtils.findReplace(note,
                     "[[" + oldTitle + "]]", "[[" + newTitle + "]]");
             noteRepo.save(note);
 
             ArrayList<Note> notes = new ArrayList<>(noteRepo.findAll());
             for (int i = 0; i < notes.size(); i++) {
-                noteRepo.save(LinkUtils.findReplace(notes.get(i),
+                noteRepo.save(linkUtils.findReplace(notes.get(i),
                         "[[" + oldTitle + "]]",
                         "[[" + newTitle + "]]"));
             }
@@ -63,7 +70,7 @@ public class NoteService {
     }
 
     /**
-     * get a note by it's name
+     * get a note by its name
      *
      * @param name name of the note
      * @return note with that name if there is one
@@ -71,6 +78,17 @@ public class NoteService {
      */
     public Note getByName(String name) throws NoSuchElementException {
         return noteRepo.findByNoteTitle(name).orElseThrow();
+    }
+
+    public Note addNote(Note note, String collectionName, CollectionService collectionService) {
+        Collection collection = collectionService.getByName(collectionName);
+        try {
+            return this.addNote(note, collection);
+        }
+        catch (Exception e) {
+            note.nextTitleNumber();
+            return addNote(note, collectionName, collectionService);
+        }
     }
 
     /**

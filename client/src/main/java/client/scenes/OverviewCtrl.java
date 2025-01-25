@@ -7,6 +7,7 @@ import commons.EmbedFile;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.FlowPane;
@@ -14,8 +15,10 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.scene.text.Text;
 import javafx.stage.FileChooser;
 import javafx.stage.Modality;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 import com.google.inject.Injector;
 import commons.Note;
@@ -122,8 +125,12 @@ public class OverviewCtrl {
     private boolean contentEditing;
 
     private int previousIndex;
+    private String previousText = "";
+    private boolean fileAlter = false;
 
     private ArrayList<EmbedFile> currentFiles;
+
+    private boolean collectionSwapped;
 
     /**
      * Constructor for OverviewCtrl:
@@ -275,7 +282,8 @@ public class OverviewCtrl {
                         int newIndex = notesList.getSelectionModel().getSelectedIndex();
                         currentNote = note;
 
-                        if(newIndex != -1  && newIndex != previousIndex){
+                        if((newIndex != -1  && newIndex != previousIndex)|| collectionSwapped ){
+                            collectionSwapped = false;
                             previousIndex = newIndex;
                             setTextFields(note);
                             fetchFiles();
@@ -358,9 +366,17 @@ public class OverviewCtrl {
      * Updates the HTML displayed in the WebView control.
      */
     public void updateHtml() {
-        WebEngine e = webView.getEngine();
-        e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
-            .getResource("webview.css")).toString());
+
+        if(!previousText.equals(noteContent.getText()) || fileAlter){
+
+            int scrollValueV = getVScrollValue(webView);
+            int scrollValueH = getHScrollValue(webView);
+            fileAlter = false;
+            previousText = noteContent.getText();
+
+            WebEngine e = webView.getEngine();
+            e.setUserStyleSheetLocation(Objects.requireNonNull(getClass()
+                    .getResource("webview.css")).toString());
 
         Collection collection = null;
         if (currentNote != null) {
@@ -370,24 +386,67 @@ public class OverviewCtrl {
                 currentNote, collection);
         e.loadContent(resultingHtml);
 
-        // wait for the page loading to complete
-        e.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
-            if (newState == Worker.State.SUCCEEDED) {
-                JSObject window = (JSObject) e.executeScript("window");
-                // make `this` available in JS with the name `ctrl`
-                window.setMember("crtl", this);
-            }
-        });
-        e.setJavaScriptEnabled(true);
-        e.setOnAlert(event -> {
-            System.out.println("JavaScript Alert: " + event.getData());
-        });
+            // wait for the page loading to complete
+            e.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+
+                if (newState == Worker.State.SUCCEEDED) {
+
+                    Platform.runLater(() -> {
+                        JSObject window = (JSObject) e.executeScript("window");
+                        window.setMember("crtl", this);
+                        scrollTo(webView, scrollValueH, scrollValueV);
+                    });
+                }
+            });
+            e.setJavaScriptEnabled(true);
+            e.setOnAlert(event -> {
+                System.out.println("JavaScript Alert: " + event.getData());
+            });
+
+        }
+
     }
+
+    /**
+     * Scrolls to the specified position.
+     * @param view web view that shall be scrolled
+     * @param x horizontal scroll value
+     * @param y vertical scroll value
+     * credit to miho on SO
+     */
+    public void scrollTo(WebView view, int x, int y) {
+        view.getEngine().executeScript("window.scrollTo(" + x + ", " + y + ")");
+    }
+
+    /**
+     * Returns the vertical scroll value, i.e. thumb position.
+     * This is equivalent to {@link javafx.scene.control.ScrollBar#getValue().
+     * @param view
+     * @return vertical scroll value
+     * credit to miho on SO
+     */
+    public int getVScrollValue(WebView view) {
+        return (Integer) view.getEngine().executeScript("document.body.scrollTop");
+    }
+
+    /**
+     * Returns the horizontal scroll value, i.e. thumb position.
+     * This is equivalent to {@link javafx.scene.control.ScrollBar#getValue()}.
+     * @param view
+     * @return horizontal scroll value
+     * credit to miho on SO
+     */
+    public int getHScrollValue(WebView view) {
+        return (Integer) view.getEngine().executeScript("document.body.scrollLeft");
+    }
+
+
 
     /**
      * a function to call when you click a link to selcet it
      *
      * @param linkText name of the note to sellect
+     *
      */
     public void linkClick(String linkText) {
         clearSearchBar();
@@ -440,6 +499,27 @@ public class OverviewCtrl {
         int index = notesList.getSelectionModel().getSelectedIndex();
         if (index != 0) {
             notesList.getSelectionModel().selectPrevious();
+        }
+    }
+
+    /**
+     * Cycles to the next collection.
+     */
+    public void goToNextCollection() {
+        int index = collectionsBox.getSelectionModel().getSelectedIndex();
+        int lastIndex = collectionsBox.getItems().indexOf(collectionsBox.getItems().getLast()) - 1;
+        if (index != lastIndex) {
+            collectionsBox.getSelectionModel().selectNext();
+        }
+    }
+
+    /**
+     * Cycles to the previous collection.
+     */
+    public void goToPreviousCollection() {
+        int index = collectionsBox.getSelectionModel().getSelectedIndex();
+        if (index != 0) {
+            collectionsBox.getSelectionModel().selectPrevious();
         }
     }
 
@@ -822,6 +902,8 @@ public class OverviewCtrl {
                 filePane.getChildren().add(fileLabel);
                 System.out.println("Successfully added new file " +
                     file.getName());
+                fileAlter = true;
+                updateHtml();
             } else {
                 Alert alert = new Alert(Alert.AlertType.ERROR);
                 alert.setContentText("Could not upload file, " +
@@ -830,9 +912,11 @@ public class OverviewCtrl {
                 System.out.println("Failed to add file " + file.getName());
             }
         }
+
     }
 
     public void deleteFile(EmbedFile file){
+        fileAlter = true;
         Optional<Label> searchedLabel = filePane.getChildren()
                 .stream().map(node -> (Label) node).filter(label -> label.getText().equals(file.getFileName())).findFirst();
 
@@ -840,6 +924,7 @@ public class OverviewCtrl {
             Label label = searchedLabel.get();
             filePane.getChildren().remove(label);
             server.deleteEmbeddedFile(file.getFileId());
+            updateHtml();
 
         }else{
             return;
@@ -890,17 +975,29 @@ public class OverviewCtrl {
         MenuItem downloadItem = new MenuItem("Download file");
         MenuItem renameItem = new MenuItem("Rename File");
         MenuItem deleteItem = new MenuItem("Delete File");
+        MenuItem infoItem = new MenuItem(("View file info"));
 
         downloadItem.setOnAction(e -> downloadFile(embedFile));
         renameItem.setOnAction(e -> renameFile(embedFile, fileLabel));
         deleteItem.setOnAction(e -> deleteFile(embedFile));
+        infoItem.setOnAction(e -> showFileInfo(embedFile));
 
         contextMenu.getItems().add(downloadItem);
         contextMenu.getItems().add(renameItem);
         contextMenu.getItems().add(deleteItem);
+        contextMenu.getItems().add(infoItem);
 
         fileLabel.setOnContextMenuRequested(e -> contextMenu
             .show(fileLabel, e.getScreenX(), e.getScreenY()));
+    }
+
+    public void showFileInfo(EmbedFile embedFile) {
+        Dialog<String> infoDialog = new Dialog<>();
+        infoDialog.setTitle(embedFile.getFileName() + " Properties");
+        ButtonType button = new ButtonType("Ok", ButtonBar.ButtonData.OK_DONE);
+        infoDialog.setContentText(embedFile.Info());
+        infoDialog.getDialogPane().getButtonTypes().add(button);
+        infoDialog.showAndWait();
     }
 
     public void downloadFile(EmbedFile embedFile) {
@@ -939,6 +1036,7 @@ public class OverviewCtrl {
     }
 
     public void renameFile(EmbedFile file, Label fileLabel) {
+        fileAlter = true;
         TextInputDialog dialog = new TextInputDialog(file.getFileName());
         dialog.setTitle("Rename File");
         dialog.setHeaderText("Rename File");
@@ -951,6 +1049,7 @@ public class OverviewCtrl {
             file.setFileName(newName);
             fileLabel.setText(newName);
             server.renameFile(file.getFileId(), newName);
+            updateHtml();
         });
     }
 
@@ -1204,6 +1303,7 @@ public class OverviewCtrl {
     public void collectionsSelectListener() {
         collectionsBox.valueProperty()
             .addListener(((_, _, selectedCollection) -> {
+                collectionSwapped = true;
                 // TODO change list of notes shown based on selected collection.
             }));
     }
@@ -1256,6 +1356,31 @@ public class OverviewCtrl {
         currentNoteCollection.setText(config.getCollectionClientName(currentNote.getCollection()));
         save();
         setupCollectionsSelect();
+    }
+
+    public void deleteCollection(){
+        if(currentNote != null) {
+            currentNote.setCollection(config.findDefaultCollection());
+            currentNoteCollection.setText("collection: " + config.getCollectionClientName(currentNote.getCollection()));
+            save();
+            loadNotes();
+        }
+    }
+
+    public void onCollectionEditClose(){
+        config = ConfigUtils.readConfig();
+        setupCollectionsSelect();
+    }
+
+    public ArrayList<Note> getNotesInCollection(Collection collection){
+        ArrayList<Note> notes = new ArrayList<>(server.getNotes());
+        ArrayList<Note> result = new ArrayList<>();
+        for(Note note: notes){
+            if(note.getCollection().equals(collection)){
+                result.add(note);
+            }
+        }
+        return result;
     }
 
     public ArrayList<Note> getNotesInCollection() {
