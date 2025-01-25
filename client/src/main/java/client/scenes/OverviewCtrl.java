@@ -48,6 +48,7 @@ public class OverviewCtrl {
     private final LanguageUtils language;
     private final ConfigUtils configUtils;
     private final TagUtils tagUtils;
+    private final MarkdownUtils markdownUtils;
     private final MainCtrl main;
     @FXML
     private TextField searchBar;
@@ -123,11 +124,12 @@ public class OverviewCtrl {
      */
     @Inject
     public OverviewCtrl(LanguageUtils languageUtils, ServerUtils server, ConfigUtils configUtils,
-                        TagUtils tagUtils, MainCtrl main) {
+                        TagUtils tagUtils, MarkdownUtils markdownUtils, MainCtrl main) {
         this.server = server;
         this.language = languageUtils;
         this.configUtils = configUtils;
         this.tagUtils = tagUtils;
+        this.markdownUtils = markdownUtils;
         this.main = main;
         this.currentNote = null;
         this.currentFiles = null;
@@ -358,7 +360,7 @@ public class OverviewCtrl {
             if (currentNote != null) {
                 collection = currentNote.getCollection();
             }
-            String resultingHtml = MarkdownUtils.renderHtml(noteContent.getText(), server, currentNote, collection);
+            String resultingHtml = markdownUtils.renderHtml(noteContent.getText(), server, currentNote, collection);
             e.loadContent(resultingHtml);
 
             // wait for the page loading to complete

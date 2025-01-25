@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 public class MarkdownUtils {
 
-    public static String renderHtml(String markdown, ServerUtils server, Note note, Collection collection) {
+    public String renderHtml(String markdown, ServerUtils server, Note note, Collection collection) {
         Parser parser = Parser.builder().build();
         Node document = parser.parse(markdown);
         HtmlRenderer renderer = HtmlRenderer.builder().escapeHtml(true).build();
@@ -24,15 +24,30 @@ public class MarkdownUtils {
     /**
      * the function takes a ready html and add buttons and links to it,
      * and embeds any images.
-     * @param htmlContent previues html
-     * @param server server to cheak if the note exist
+     * @param htmlContent previous html
+     * @param server server to check if the note exist
      * @param note the selected note
      * @param collection the collection of the selected note
-     * @return new html with ther relvent changes
+     * @return new html with the relevant changes
      */
-    public static String convertMarkdown(String htmlContent,ServerUtils server, Note note, Collection collection) {
+    public String convertMarkdown(String htmlContent,ServerUtils server, Note note, Collection collection) {
         //written by chatGPT mainly with minimal changes
         // Step 1: Convert #word to a styled <span>
+        String tagContent = convertToTags(htmlContent);
+
+        // Step 2: Convert [[words ... words]] to a styled <a> (link)
+        String linkContent = convertToLinks(tagContent, server);
+
+        // Converting ![alt](image.jpg) to a styled <img>
+        String embedContent = convertToEmbedded(linkContent, server, collection, note);
+
+        // Step 3: Add JavaScript for link handling
+        String javascript = getJavaScript();
+
+        return embedContent + javascript;
+    }
+
+    private String convertToTags(String htmlContent) {
         String wordRegex = "#(\\w+)";
         Pattern wordPattern = Pattern.compile(wordRegex);
         Matcher wordMatcher = wordPattern.matcher(htmlContent);
@@ -49,11 +64,13 @@ public class MarkdownUtils {
             wordMatcher.appendReplacement(updatedContent, replacement);
         }
         wordMatcher.appendTail(updatedContent);
+        return updatedContent.toString();
+    }
 
-        // Step 2: Convert [[words ... words]] to a styled <a> (link)
+    private String convertToLinks(String tagContent, ServerUtils server) {
         String linkRegex = "\\[\\[(.+?)\\]\\]";
         Pattern linkPattern = Pattern.compile(linkRegex);
-        Matcher linkMatcher = linkPattern.matcher(updatedContent.toString());
+        Matcher linkMatcher = linkPattern.matcher(tagContent);
 
         StringBuffer linkContent = new StringBuffer();
 
@@ -87,11 +104,13 @@ public class MarkdownUtils {
         }
 
         linkMatcher.appendTail(linkContent);
+        return linkContent.toString();
+    }
 
-        // Converting ![alt](image.jpg) to a styled <img>
+    private String convertToEmbedded(String linkContent, ServerUtils server, Collection collection, Note note) {
         String embedRegex = "<img src=\"(.+?)\" alt=\"(.*?)\" \\/>";
         Pattern embedPattern = Pattern.compile(embedRegex);
-        Matcher embedMatcher = embedPattern.matcher(linkContent.toString());
+        Matcher embedMatcher = embedPattern.matcher(linkContent);
 
         StringBuffer embedContent = new StringBuffer();
 
@@ -110,8 +129,10 @@ public class MarkdownUtils {
         }
 
         embedMatcher.appendTail(embedContent);
+        return embedContent.toString();
+    }
 
-        // Step 3: Add JavaScript for link handling
+    private String getJavaScript() {
         String javascript = "<script>\n" +
                 "function handleLinkClick(linkText) {\n" +
                 "    // Call the Java function through the scene controller\n" +
@@ -131,7 +152,6 @@ public class MarkdownUtils {
                 "    window.crtl.handleRedLink(linkText);\n" +
                 "}\n" +
                 "</script>";
-
-        return embedContent + javascript ;
+        return javascript;
     }
 }
