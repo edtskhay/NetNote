@@ -18,7 +18,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import org.apache.commons.validator.routines.UrlValidator;
 
-import java.net.URISyntaxException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -110,7 +109,7 @@ public class CollectionsCtrl {
 
     public void showCollectionListener() {
         collectionsList.getSelectionModel().selectedItemProperty().addListener(
-                (_, _, collection) -> {
+                (li, l, collection) -> {
                     try {
                         int newIndex = collectionsList.getSelectionModel().getSelectedIndex();
                         currentCollection = collection;
@@ -120,14 +119,16 @@ public class CollectionsCtrl {
                             setTextFields(collection);
                         }
                     }
-                    catch (NullPointerException _) {}
+                    catch (NullPointerException e) {}
                 }
         );
     }
 
     public void setTextFields(Collection collection) {
-        if(collection.getName().matches("untitled-[1-9]+[0-9]*")) { // check if a string is of form `untitled-<positive non-zero integer>`
-            int number = Integer.parseInt(collection.getName().split("-")[1]);
+        if(collection.getName().matches(
+                "untitled-[1-9]+[0-9]*")) { // check if a string is of form `untitled-<positive non-zero integer>`
+            int number = Integer.parseInt(
+                    collection.getName().split("-")[1]);
             titleText.setText("Untitled " + number);
         }
         else {
@@ -150,7 +151,8 @@ public class CollectionsCtrl {
 
     private void updateUntitledNumber(ObservableList<Collection> collections) {
         for(Collection collection: collections) {
-            if(collection.getName().matches("untitled-[1-9]+[0-9]*")) { // check if a string is of form `untitled-<positive non-zero integer>`
+            if(collection.getName().matches(
+                    "untitled-[1-9]+[0-9]*")) { // check if a string is of form `untitled-<positive non-zero integer>`
                 int number = Integer.parseInt(collection.getName().split("-")[1]);
                 untitledNumber = Math.max(untitledNumber, number + 1);
             }

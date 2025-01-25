@@ -1,14 +1,14 @@
 package server.service;
 
-import commons.Collection;
+
 import commons.EmbedFile;
-import commons.Note;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import server.database.EmbedFileRepository;
 
-import java.io.File;
+
 import java.util.*;
 import java.util.regex.Pattern;
 
@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 public class EmbedFileService {
 
     @Autowired
-    public EmbedFileRepository fileRepo;
+    private EmbedFileRepository fileRepo;
 
     /**
      * Returns all files in the DB (if any).
@@ -123,7 +123,7 @@ public class EmbedFileService {
     public void transferFile(Long fileId, Collection target) {
         System.out.println("Changing the collection of the file with id " + fileId + " to " + target);
         EmbedFile file = getById(fileId);
-        file.setCollection(target);
+        file.setCollection((commons.Collection) target);
         fileRepo.save(file);
     }
 }

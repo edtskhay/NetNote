@@ -17,8 +17,8 @@ public class MarkdownUtils {
         Parser parser = Parser.builder().build();
         Node document = parser.parse(markdown);
         HtmlRenderer renderer = HtmlRenderer.builder().escapeHtml(true).build();
-        String HtmlText = renderer.render(document);
-        return convertMarkdown(HtmlText,server, note, collection);
+        String htmlText = renderer.render(document);
+        return convertMarkdown(htmlText,server, note, collection);
     }
 
     /**
@@ -44,7 +44,8 @@ public class MarkdownUtils {
             String replacement = "<span style=\"display: inline-block; padding: 5px 10px; border-radius: 10px; " +
                     "background: linear-gradient(to bottom, #f0f0f0, #d0d0d0); border: 1px solid #999; " +
                     "font-size: 14px; font-family: Arial, sans-serif; color: #333; text-align: center; " +
-                    "box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);\"onclick=\"handleTagClick('" + word + "')\">" + word + "</span>";
+                    "box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);\"onclick=\"handleTagClick('"
+                    + word + "')\">" + word + "</span>";
             wordMatcher.appendReplacement(updatedContent, replacement);
         }
         wordMatcher.appendTail(updatedContent);
@@ -60,19 +61,27 @@ public class MarkdownUtils {
             String linkText = linkMatcher.group(1);
             try {
                 if (server.hasNote(linkText)) {
-                    String replacement = "<a href=\"#\" style=\"text-decoration: none; color: blue; font-size: 14px; font-family: Arial, sans-serif; " +
-                            "border-bottom: 1px dashed blue;\" onclick=\"handleLinkClick('" + linkText + "')\">" + linkText + "</a>";
+                    String replacement = "<a href=\"#\" style=\"text-decoration: none;" +
+                            " color: blue; font-size: 14px; font-family: Arial, sans-serif; " +
+                            "border-bottom: 1px dashed blue;\" onclick=\"handleLinkClick('"
+                            + linkText + "')\">" + linkText + "</a>";
                     linkMatcher.appendReplacement(linkContent, replacement);
                 }
                 else {
-                    String replacement = "<a href=\"#\" style=\"text-decoration: none; color: Red; font-size: 14px; font-family: Arial, sans-serif; " +
-                            "border-bottom: 1px dashed Red;\" onclick=\"handleRedLink('" + linkText + "')\">" + linkText + "</a>";
+                    String replacement = "<a href=\"#\" style=\"text-decoration: " +
+                            "none; color: Red; font-size: 14px; font-family:" +
+                            " Arial, sans-serif; " +
+                            "border-bottom: 1px dashed Red;\" onclick=\"handleRedLink('"
+                            + linkText + "')\">" + linkText + "</a>";
                     linkMatcher.appendReplacement(linkContent, replacement);
                 }
             }
             catch (NullPointerException e){
-                String replacement = "<a href=\"#\" style=\"text-decoration: none; color: blue; font-size: 14px; font-family: Arial, sans-serif; " +
-                        "border-bottom: 1px dashed blue;\" onclick=\"handleLinkClick('" + linkText + "')\">" + linkText + "</a>";
+                String replacement = "<a href=\"#\" style=\"" +
+                        "text-decoration: none;" +
+                        " color: blue; font-size: 14px; font-family: Arial, sans-serif; " +
+                        "border-bottom: 1px dashed blue;\" onclick=\"handleLinkClick('"
+                        + linkText + "')\">" + linkText + "</a>";
                 linkMatcher.appendReplacement(linkContent, replacement);
             }
         }
@@ -113,7 +122,7 @@ public class MarkdownUtils {
         //a second script written by me and not ai
         javascript += "<script>\n" +
                 "function handleTagClick(linkText) {\n" +
-                "    window.crtl.TagClick(linkText);\n" +
+                "    window.crtl.tagClick(linkText);\n" +
                 "}\n" +
                 "</script>";
         //a third script written by me and not ai

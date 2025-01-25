@@ -1,13 +1,10 @@
 package commons;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-import java.nio.file.attribute.FileTime;
 import java.util.*;
 
 @Entity
@@ -92,7 +89,7 @@ public class EmbedFile {
             '}';
     }
 
-    public String Info() {
+    public String info() {
         return "Created: " + new Date(metadata.get(0)) +
                 "\nModified: " + new Date(metadata.get(1)) +
                 "\nAccessed: " + new Date(metadata.get(2));
