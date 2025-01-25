@@ -1,6 +1,6 @@
 package server.service;
 
-
+import commons.Collection;
 import commons.EmbedFile;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -123,7 +123,7 @@ public class EmbedFileService {
     public void transferFile(Long fileId, Collection target) {
         System.out.println("Changing the collection of the file with id " + fileId + " to " + target);
         EmbedFile file = getById(fileId);
-        file.setCollection((commons.Collection) target);
+        file.setCollection(target);
         fileRepo.save(file);
     }
 }

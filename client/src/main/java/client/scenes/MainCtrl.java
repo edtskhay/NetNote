@@ -1,6 +1,8 @@
 package client.scenes;
 
+import client.utils.DebounceAutosaveUtils;
 import client.utils.LanguageUtils;
+import client.utils.PeriodicAutosaveUtils;
 import client.utils.ServerUtils;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -55,12 +57,8 @@ public class MainCtrl {
             overviewCtrl.setupCollectionsSelect();
         });
 
-//        primaryStage.setOnCloseRequest(_ -> {
-//            overviewCtrl.writeConfig();
-//        });
-
-        new Thread(new DebounceAutosave(overviewCtrl)).start();
-        new Thread(new PeriodicAutosave(overviewCtrl)).start();
+        new Thread(new DebounceAutosaveUtils(overviewCtrl)).start();
+        new Thread(new PeriodicAutosaveUtils(overviewCtrl)).start();
     }
 
     /**

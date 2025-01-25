@@ -1,6 +1,5 @@
-package client;
+package client.objects;
 
-import client.scenes.OverviewCtrl;
 import client.utils.ConfigUtils;
 import commons.Collection;
 import org.h2.store.fs.FileUtils;
@@ -8,7 +7,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.*;

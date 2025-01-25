@@ -1,4 +1,4 @@
-package client;
+package client.objects;
 
 public class LanguageItem {
     private final String languageCode;

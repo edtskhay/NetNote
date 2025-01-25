@@ -1,6 +1,8 @@
 package client.scenes;
 
 import client.*;
+import client.objects.Config;
+import client.objects.LanguageItem;
 import client.utils.*;
 import com.google.inject.Injector;
 import commons.Collection;
@@ -1165,7 +1167,7 @@ public class OverviewCtrl {
 
                     ConfigUtils.writeConfig(config);
 
-                    MainScreen.reload(language.getLocale());
+                    Main.reload(language.getLocale());
 
                 }
 
@@ -1178,7 +1180,7 @@ public class OverviewCtrl {
 
                     ConfigUtils.writeConfig(config);
 
-                    MainScreen.reload(language.getLocale());
+                    Main.reload(language.getLocale());
                 }
             } else if (selectedLang.equals("ru")) {
                 if (!language.getLocale().equals(new Locale("ru", "RU"))) {
@@ -1188,7 +1190,7 @@ public class OverviewCtrl {
 
                     ConfigUtils.writeConfig(config);
 
-                    MainScreen.reload(language.getLocale());
+                    Main.reload(language.getLocale());
                 }
             } else if (selectedLang.equals("fr")) {
                 if (!language.getLocale().equals(new Locale("fr", "FR"))) {
@@ -1198,7 +1200,7 @@ public class OverviewCtrl {
 
                     ConfigUtils.writeConfig(config);
 
-                    MainScreen.reload(language.getLocale());
+                    Main.reload(language.getLocale());
                 }
             } else if (selectedLang.equals("de")) {
                 if (!language.getLocale().equals(new Locale("de", "DE"))) {
@@ -1208,7 +1210,7 @@ public class OverviewCtrl {
 
                     ConfigUtils.writeConfig(config);
 
-                    MainScreen.reload(language.getLocale());
+                    Main.reload(language.getLocale());
                 }
             }
         });

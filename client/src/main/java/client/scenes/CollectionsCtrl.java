@@ -1,6 +1,6 @@
 package client.scenes;
 
-import client.Config;
+import client.objects.Config;
 import client.MyFXML;
 import client.MyModule;
 import client.utils.ConfigUtils;

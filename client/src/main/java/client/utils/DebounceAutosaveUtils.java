@@ -1,10 +1,12 @@
-package client.scenes;
+package client.utils;
 
 import java.util.Timer;
 import java.util.TimerTask;
+
+import client.scenes.OverviewCtrl;
 import javafx.application.Platform;
 
-public class DebounceAutosave implements Runnable {
+public class DebounceAutosaveUtils implements Runnable {
 
     private final OverviewCtrl noteHolder;
     private final int timeDelay;
@@ -12,9 +14,9 @@ public class DebounceAutosave implements Runnable {
 
     /**
      * Constructor for DebounceAutosave.
-     * @param noteHolder
+     * @param noteHolder OverviewCtrl
      */
-    public DebounceAutosave(OverviewCtrl noteHolder) {
+    public DebounceAutosaveUtils(OverviewCtrl noteHolder) {
         this.noteHolder = noteHolder;
         this.timeDelay = 1000; // debounce delay will be 1 second
         debounceTimer = new Timer();
@@ -22,7 +24,7 @@ public class DebounceAutosave implements Runnable {
 
     /**
      * Runnable method for class DebounceAutosave, performs an autosave on the condition that
-     * one of the 3 fields are typed in. If not, debounce isnt activated.
+     * one of the 3 fields are typed in. If not, debounce isn't activated.
      */
     @Override
     public void run() {
@@ -36,7 +38,7 @@ public class DebounceAutosave implements Runnable {
                     noteHolder.setTitleTyped(false);
                     noteHolder.setTagTyped(false);
                 }
-                Thread.sleep(100); //doesnt work without this
+                Thread.sleep(100);
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }

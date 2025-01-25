@@ -1,6 +1,6 @@
 package client.utils;
 
-import client.Config;
+import client.objects.Config;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.io.FileUtils;
