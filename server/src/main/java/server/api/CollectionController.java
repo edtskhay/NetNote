@@ -58,15 +58,7 @@ public class CollectionController {
     public ResponseEntity<Status> checkCollection(@PathVariable("name") String name,
                                   @RequestParam(name = "new", required = false)
                                   boolean forCreation) {
-        return ResponseEntity.ok(getStatus(name, forCreation));
-    }
-
-    private Status getStatus(String collectionName) {
-        return collectionService.getStatus(collectionName, false);
-    }
-
-    private Status getStatus(String collectionName, boolean forCreation) {
-        return collectionService.getStatus(collectionName, forCreation);
+        return ResponseEntity.ok(collectionService.getStatus(name, forCreation));
     }
 
     /**
