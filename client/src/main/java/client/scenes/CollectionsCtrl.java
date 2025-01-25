@@ -103,7 +103,7 @@ public class CollectionsCtrl {
         titleText.setText("");
         serverText.setText("");
         serverNameText.setText("");
-        statusLabel.setText("Server not reachable");
+        statusLabel.setText(language.getBundle().getString("collect.status.notreach"));
     }
 
     public void showCollectionListener() {
@@ -177,7 +177,7 @@ public class CollectionsCtrl {
     public void remove() {
         if (currentCollection == null) {
             Alert alert = new Alert(Alert.AlertType.WARNING,
-                    "A collection must be selected in order to delete.");
+                    language.getBundle().getString("collect.alert.noSelect"));
             alert.showAndWait()
                     .filter(response -> response == ButtonType.OK);
             return;
@@ -185,7 +185,7 @@ public class CollectionsCtrl {
 
         if(currentCollection.equals(config.findDefaultCollection())){
             Alert defaultDeletionAlert = new Alert(Alert.AlertType.WARNING,
-                    "The default collection cannot be deleted. Make another collection default and try again");
+                    language.getBundle().getString("collect.alert.noDefault"));
             defaultDeletionAlert.showAndWait()
                     .filter(response -> response == ButtonType.OK);
             return;
@@ -193,7 +193,7 @@ public class CollectionsCtrl {
 
         if(newlyAdded.contains(currentCollection)){
             Alert unsavedDeletionAlert = new Alert(Alert.AlertType.WARNING,
-                    "Cannot delete an unsaved collection");
+                    language.getBundle().getString("collect.alert.noRemove"));
             unsavedDeletionAlert.showAndWait()
                     .filter(response -> response == ButtonType.OK);
             return;
@@ -250,7 +250,7 @@ public class CollectionsCtrl {
             updateStatusLabel();
         }
         else{
-            statusLabel.setText("Not a valid server URL");
+            statusLabel.setText(language.getBundle().getString("collect.status.notvalid"));
         }
     }
 
@@ -266,20 +266,39 @@ public class CollectionsCtrl {
     public void updateStatusLabel() {
         try {
             if (!server.isServerAvailable(serverText.getText())) {
-                statusLabel.setText("Server not reachable");
+                statusLabel.setText(language.getBundle().getString("collect.status.notreach"));
                 return;
             }
         }
         catch(UriBuilderException _){
-            statusLabel.setText("Not a valid server URL");
+            statusLabel.setText(language.getBundle().getString("collect.status.notvalid"));
             return;
         }
         if(!serverNameText.getText().isEmpty()) {
             Status collectionStatus = server.checkCollectionStatus(serverNameText.getText(), newlyAdded.contains(currentCollection));
-            statusLabel.setText(collectionStatus.getExplanation());
+
+            switch(collectionStatus.getExplanation()){
+                case "Collection already exists":
+                    statusLabel.setText(language.getBundle().getString("status.alreadyexists"));
+                    break;
+                case "Collection will be updated":
+                    statusLabel.setText(language.getBundle().getString("status.notfound"));
+                    break;
+                case "Duplicate exists":
+                    statusLabel.setText(language.getBundle().getString("status.duplicate"));
+                    break;
+                case "The collection will be created":
+                    statusLabel.setText(language.getBundle().getString("status.created"));
+                    break;
+                case "An internal error has occurred":
+                    statusLabel.setText(language.getBundle().getString("status.error"));
+                    break;
+                default:
+                    statusLabel.setText(language.getBundle().getString("status.error"));
+            }
         }
         else{
-            statusLabel.setText("Empty collection name");
+            statusLabel.setText(language.getBundle().getString("collect.status.empty"));
         }
 
     }
