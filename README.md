@@ -45,7 +45,7 @@ All features were implemented. Below are specifications for some features:
 
 ### > Multi-Collection
 **Mandatory features:** 
-Everything implemented. The application only supports the http://localhost:8080/ server, so creating/checking the status of collections on different servers is not possible.
+Everything implemented. The collection combobox can be found just above the notes list on the left. The application only supports the http://localhost:8080/ server, so creating/checking the status of collections on different servers is not possible.
 
 **Extra features:** 
 There are extra possible status messages available, such as "Duplicate exists" (When trying to create a new collection) or "Collection will be updated" (When changing the server-side name of an already existing collection). 
@@ -58,10 +58,10 @@ It may be unintuitive, so to change the collection a note is in, you need to sel
 
 All requirements were implemented. Below are specifications for some requirements:
 - In order to download/rename/delete a file, the user must right-click on the respective file, which shows a menu to perform one of these three actions. 
-- Extra metadata was added & implemented, which can be seen by right-clicking a file and choosing 'View file info'. This will show the dates the file has last been created, modified, and accessed. 
-    - Note: The metadata 'last modified' does not change when renaming the file, since it is about changes to the file content, not the filename (just like in File Explorer).
 - Embedded files are stored server-side only, and the client only receives/displays the file's filename (a simplified abstraction as stated in the backlog) in the main window.
 - When embedding files in a note's content (using Markdown syntax \!\[alt text\](example.png) ), the client will automatically convert this to an HTML \<img> and uses the file's dedicated URL (as specified in the backlog) as source. 
+- Extra feature: Extra metadata was added & implemented, which can be seen by right-clicking a file and choosing 'View file info'. This will show the dates the file has last been created, modified, and accessed. 
+    - Note: The metadata 'last modified' does not change when renaming the file, since it is about changes to the file content, not the filename (just like in File Explorer).
 
 ### > Interconnected content
 
