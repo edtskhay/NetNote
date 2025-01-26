@@ -59,7 +59,7 @@ It may be unintuitive, so to change the collection a note is in, you need to sel
 All requirements were implemented. Below are specifications for some requirements:
 - In order to download/rename/delete a file, the user must right-click on the respective file, which shows a menu to perform one of these three actions. 
 - Extra metadata was added & implemented, which can be seen by right-clicking a file and choosing 'View file info'. This will show the dates the file has last been created, modified, and accessed. 
-    - Note: The metadata 'last modified' does not change when renaming the file, since it is about changes to the file content, not the filename, just like in File Explorer).
+    - Note: The metadata 'last modified' does not change when renaming the file, since it is about changes to the file content, not the filename (just like in File Explorer).
 - Embedded files are stored server-side only, and the client only receives/displays the file's filename (a simplified abstraction as stated in the backlog) in the main window.
 - When embedding files in a note's content (using Markdown syntax \!\[alt text\](example.png) ), the client will automatically convert this to an HTML \<img> and uses the file's dedicated URL (as specified in the backlog) as source. 
 
