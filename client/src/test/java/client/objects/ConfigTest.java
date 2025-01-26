@@ -7,7 +7,9 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -35,6 +37,7 @@ public class ConfigTest {
         Config resultingConfig = configUtils.readConfig();
         assertEquals(config, resultingConfig);
     }
+
 
     @Test
     public void deleteByNameTest() {
@@ -66,4 +69,22 @@ public class ConfigTest {
     public void defaultLocaleTest(){
         assertEquals(new Locale("en", "US"), config.getLanguage());
     }
+
+    @Test
+    public void clientNameMapIntegrityTest(){
+        Map<String, String> clientNameMap = config.getClientNameMap();
+        Map<String, String> expected = new HashMap<>();
+        expected.put("collection-1", "Collection 1");
+        expected.put("collection-2", "Collection 2");
+        expected.put("collection-3", "Collection 3");
+        assertEquals(expected, clientNameMap);
+    }
+
+    @Test
+    public void collectionClientNameTest(){
+        Collection newCollection = new Collection("new-collection");
+        config.setCollectionClientName(newCollection, "New Collection");
+        assertEquals("New Collection", config.getCollectionClientName(newCollection));
+    }
+
 }
