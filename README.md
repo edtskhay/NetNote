@@ -58,7 +58,7 @@ It may be unintuitive, so to change the collection a note is in, you need to sel
 
 All requirements were implemented. Below are specifications for some requirements:
 - In order to download/rename/delete a file, the user must right-click on the respective file, which shows a menu to perform one of these three actions. 
-- Extra metadata was added & implemented, which can be seen by right-clicking a file and choosing 'View file info'. This will show the dates the file has last been created, modified, and accessed.
+- Extra metadata was added & implemented, which can be seen by right-clicking a file and choosing 'View file info'. This will show the dates the file has last been created, modified, and accessed. this metadata can not be changed from the app (last modified is about changes to the file content, not title)
 
 ### > Interconnected content
 
