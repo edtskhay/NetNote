@@ -3,7 +3,6 @@ package server.api;
 import commons.Note;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import server.database.EmbedFileRepository;
 import server.service.CollectionService;
 import server.service.EmbedFileService;
 import server.service.NoteService;
@@ -17,16 +16,17 @@ import static org.springframework.http.HttpStatus.BAD_REQUEST;
 public class NoteControllerTest {
 
     private TestNoteRepository repository;
-    private TestCollectionRepository collectionRepo;
     private NoteController controller;
 
     @BeforeEach
     public void setup() {
         repository = new TestNoteRepository();
+        TestCollectionRepository collectionRepo = new TestCollectionRepository();
+        TestEmbedFileRepository fileRepo = new TestEmbedFileRepository();
         repository.setup();
         controller = new NoteController(new NoteService(repository),
                 new CollectionService(collectionRepo),
-                new EmbedFileService());
+                new EmbedFileService(fileRepo));
     }
 
     /**
@@ -66,12 +66,10 @@ public class NoteControllerTest {
      */
     @Test
     public void deleteNoteTest() {
-//        Note deletedNote = controller.getById(1L).getBody();
-//        controller.deleteById(1L);
-//        List<Note> result = controller.getAll().getBody();
-//        assert result != null;
-//        assertFalse(result.contains(deletedNote));
-
-        // TODO create test repository for embedded files, in order to test this method
+        Note deletedNote = controller.getById(1L).getBody();
+        controller.deleteById(1L);
+        List<Note> result = controller.getAll().getBody();
+        assert result != null;
+        assertFalse(result.contains(deletedNote));
     }
 }
