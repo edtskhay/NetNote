@@ -1,6 +1,8 @@
 package client.utils;
 
 import commons.Note;
+import javafx.collections.ObservableList;
+import javafx.scene.control.CheckBox;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -8,6 +10,7 @@ import java.util.List;
 import java.util.Scanner;
 
 public class TagUtils {
+
     /**
      * takes a String of tags for example
      * #cool#stuff#coolstuff
@@ -67,5 +70,26 @@ public class TagUtils {
             result.addAll(findTags(notes.get(i).getNoteText()));
         }
         return new ArrayList<>(new HashSet<>(result));
+    }
+
+    public ArrayList<Note> getFilteredNotes(ObservableList<Note> items, ArrayList<CheckBox> tags) {
+        ArrayList<String> filters = new ArrayList<>();
+        ArrayList<Note> arr = new ArrayList<>(items);
+
+        for (CheckBox tag : tags) {
+            if (tag.isSelected()) {
+                filters.add(tag.getText());
+            }
+        }
+        for (int i = 0; i < arr.size(); i++) {
+            for (String filter : filters) {
+                if (!arr.get(i).getTags().contains(filter)) {
+                    arr.remove(i);
+                    i--;
+                    break;
+                }
+            }
+        }
+        return arr;
     }
 }

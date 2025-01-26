@@ -210,7 +210,7 @@ public class MainCtrl {
                 KeyCombination.CONTROL_DOWN);
         if (saveKC.match(keyEvent)) {
             keyEvent.consume();
-            overviewCtrl.save();
+            overviewCtrl.saveButtonAction();
         }
     }
 
