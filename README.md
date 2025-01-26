@@ -66,8 +66,15 @@ All features were implemented. Below are specifications for some features:
 
 ### > Live Language Switch
 
-All features were implemented. Below are specifications for some features:
-- The application supports 5 languages: English, Dutch, Russian, German, and French (We are not fluent in all languages so there may be some grammar mistakes).
+All features were implemented. Below are specifications for said features
+- Language selection is done through the combobox found within the top right corner of the overview window. Any swaps will be indicated by the flag and text found within the collapsed combobox. 
+- The application supports 5 languages: English, Dutch, Russian, German, and French (We are not fluent in all languages so there may be some grammar mistakes). 
+- Language selection is persistent across client reboots, this is done by storing said selection within the users configuration file.
+- Translations are done via JavaFX Internationalization, using property files for each language. 
+- These files are implemented as resources into the FXML of our application by calling FXMLLoader.setResources on each swap.
+
+EXTENSION: 
+- The implementation of 3 extra languages (namely Russian, German and French) to our application consitutes as the extension to this feature. 
 
 ---
 
