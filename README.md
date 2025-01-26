@@ -1,26 +1,28 @@
-# CSEP Template Project
+# Description
 
-This repository contains the template for the CSE project. Please extend this README.md with sufficient instructions that will illustrate for your TA and the course staff how they can run your project.
+NetNote is a cutting edge, never before seen, all new note taking app. Using proprietary note taking technology, NetNote allows users to connect to a central server in order to write, delete and alter the contents of Notes.
 
-To run the template project from the command line, you either need to have [Maven](https://maven.apache.org/install.html) installed on your local system (`mvn`) or you need to use the Maven wrapper (`mvnw`). You can then execute
+# How to run the project
 
-	mvn clean install
+To run the  project from the command line, you either need to have Maven installed on your local system (mvn) or you need to use the Maven wrapper (mvnw). You can then execute
+
+    mvn clean install
 
 to package and install the artifacts for the three subprojects. Afterwards, you can run ...
 
-	cd server
-	mvn spring-boot:run
+    cd server
+    mvn spring-boot:run
 
 to start the server or ...
 
-	cd client
-	mvn javafx:run
+    cd client
+    mvn javafx:run
 
-to run the client. Please note that the server needs to be running, before you can start the client.
+to run the client. Please note that the server needs to be running, before you can start the client. 
 
-Once this is working, you can try importing the project into your favorite IDE.
+# Configuration File
 
----
+The client is configured through the file client/source/user.conf and contains the necessary information to properly configure the users language selection which is persistent through client resets, and collections which have been generated to organize notes.
 
 # Backlog Implementation
 
@@ -54,27 +56,29 @@ It may be unintuitive, so to change the collection a note is in, you need to sel
 
 ### > Embedded Files
 
-All features were implemented. Below are specifications for some features:
-- In order to download/rename/delete a file, the user must right-click on the respective file, which shows a menu to perform one of these three actions.
+All requirements were implemented. Below are specifications for some requirements:
+- In order to download/rename/delete a file, the user must right-click on the respective file, which shows a menu to perform one of these three actions. 
 - Extra metadata was added & implemented, which can be seen by right-clicking a file and choosing 'View file info'. This will show the dates the file has last been created, modified, and accessed.
 
 ### > Interconnected content
 
-All features were implemented. Below are specifications for some features:
+All requirements were implemented. Below are specifications for some requirements:
 - Selectable tags are shown in a ListView in the bottom right corner of the main window (next to the 'Clear tags' button). A tag can be selected to filter by checking its respective CheckBox.
-- Extra feature was added for invalid note links (which turn red): If a user clicks on an invalid link, it will create a note with the specified title, and will open this new note. This converts the link in the original note into a valid link (which shows up as blue).
+- It is also possible to physically click on a tag in the preview, to toggle the tag filter.
+- Links that reference a renamed note are automatically updated to said name.
+- Invalid links are marked as red, to indicate an incorrect reference. 
+- Filtering with subsequent tags to notes, will make the tag list display only the available tags found within these filtered notes. 
+- Extra feature:  An extension was added to invalid note links (which turn red): If a user clicks on an invalid link, it will create a note with the specified title, and will open this new note. This converts the link in the original note into a valid link (which shows up as blue).
 
 ### > Live Language Switch
 
-All features were implemented. Below are specifications for said features
+All requirements were implemented. Below are specifications for said requirements
 - Language selection is done through the combobox found within the top right corner of the overview window. Any swaps will be indicated by the flag and text found within the collapsed combobox. 
 - The application supports 5 languages: English, Dutch, Russian, German, and French (We are not fluent in all languages so there may be some grammar mistakes). 
 - Language selection is persistent across client reboots, this is done by storing said selection within the users configuration file.
 - Translations are done via JavaFX Internationalization, using property files for each language. 
 - These files are implemented as resources into the FXML of our application by calling FXMLLoader.setResources on each swap.
-
-EXTENSION: 
-- The implementation of 3 extra languages (namely Russian, German and French) to our application consitutes as the extension to this feature. 
+- Extra Feature: The implementation of 3 extra languages (namely Russian, German and French) to our application consitutes as the extension to this feature. 
 
 ---
 
