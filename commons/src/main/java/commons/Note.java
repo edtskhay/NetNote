@@ -108,24 +108,21 @@ public class Note {
     public void nextTitleNumber() {
         if (noteTitle.charAt(noteTitle.length() - 1) != ')') {
             noteTitle = noteTitle + "(1)";
-            return;
         }
         else {
             int i = 2;
-            while (Character.isDigit(noteTitle.charAt(noteTitle.length()-i))) {
+            while (Character.isDigit(noteTitle.charAt(noteTitle.length() - i))) {
                 i++;
             }
-            if(i==2||noteTitle.charAt(noteTitle.length()-i)!='('){
+            if (i == 2 || noteTitle.charAt(noteTitle.length() - i) != '('){
                 noteTitle = noteTitle + "(1)";
-                return;
             }
             else{
-                String newTitle = noteTitle.substring(0, noteTitle.length()-i);
+                String newTitle = noteTitle.substring(0, noteTitle.length() - i);
                 int oldNumber = Integer.parseInt(
-                        noteTitle.substring(noteTitle.length()-i+1, noteTitle.length()-1));
-                newTitle += "(" + (oldNumber+1) + ")";
+                        noteTitle.substring(noteTitle.length()- i + 1, noteTitle.length() - 1));
+                newTitle += "(" + (oldNumber + 1) + ")";
                 noteTitle = newTitle;
-                return;
             }
         }
     }

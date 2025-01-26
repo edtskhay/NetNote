@@ -1,6 +1,6 @@
 package server.service;
 
-
+import commons.Collection;
 import commons.EmbedFile;
 
 import org.springframework.beans.factory.annotation.Autowired;

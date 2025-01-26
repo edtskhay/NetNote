@@ -8,13 +8,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TagUtilsTest {
 
+    private final TagUtils tagUtils = new TagUtils();
+
     @Test
     void tagsToList() {
         ArrayList<String> expected = new ArrayList<>();
         expected.add("a");
         expected.add("b");
         expected.add("c");
-        assertEquals(expected,TagUtils.tagsToList("#a#b#c"));
+        assertEquals(expected, tagUtils.tagsToList("#a#b#c"));
     }
 
     @Test
@@ -24,7 +26,7 @@ class TagUtilsTest {
         list.add("b");
         list.add("c");
         String expected = "#a#b#c#";
-        assertEquals(expected,TagUtils.listToTags(list));
+        assertEquals(expected,tagUtils.listToTags(list));
     }
 
     @Test
@@ -38,7 +40,7 @@ class TagUtilsTest {
                 }
                 tags+=(char)((Math.random()*26)+65);
             }
-            assertEquals(tags+"#",TagUtils.listToTags(TagUtils.tagsToList(tags)));
+            assertEquals(tags+"#",tagUtils.listToTags(tagUtils.tagsToList(tags)));
         }
     }
 
@@ -50,6 +52,6 @@ class TagUtilsTest {
         expected.add("b");
         expected.add("c");
         expected.add("d");
-        assertEquals(expected,TagUtils.findTags(text));
+        assertEquals(expected,tagUtils.findTags(text));
     }
 }

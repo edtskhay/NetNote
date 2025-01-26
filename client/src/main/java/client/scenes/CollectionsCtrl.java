@@ -1,12 +1,10 @@
 package client.scenes;
 
-import client.Config;
-import client.MyFXML;
-import client.MyModule;
+import client.objects.Config;
+import client.utils.CollectionsUtils;
 import client.utils.ConfigUtils;
 import client.utils.LanguageUtils;
 import client.utils.ServerUtils;
-import com.google.inject.Injector;
 import commons.Collection;
 import commons.Status;
 import jakarta.inject.Inject;
@@ -22,8 +20,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-
-import static com.google.inject.Guice.createInjector;
 
 public class CollectionsCtrl {
 
@@ -49,17 +45,16 @@ public class CollectionsCtrl {
     private ListView<Collection> collectionsList;
 
     private final ServerUtils server;
+    private final LanguageUtils language;
+    private final ConfigUtils configUtils;
+    private final CollectionsUtils collectionsUtils;
     private final MainCtrl main;
     private Config config;
-    private final LanguageUtils language;
 
     private int previousIndex;
     private int untitledNumber;
     private Collection currentCollection;
     private final Set<Collection> newlyAdded;
-
-    private static final Injector INJECTOR = createInjector(new MyModule());
-    private static final MyFXML FXML = new MyFXML(INJECTOR);
 
     /**
      * Constructor for CollectionsCtrl:
@@ -67,12 +62,16 @@ public class CollectionsCtrl {
      * @param server ServerUtils
      * @param main primary stage
      * @param language The language switching utility
+     * @param configUtils ConfigUtils
      */
     @Inject
-    public CollectionsCtrl(ServerUtils server, MainCtrl main, LanguageUtils language) {
+    public CollectionsCtrl(ServerUtils server, MainCtrl main, LanguageUtils language,
+                           ConfigUtils configUtils, CollectionsUtils collectionsUtils) {
         this.server = server;
         this.main = main;
         this.language = language;
+        this.configUtils = configUtils;
+        this.collectionsUtils = collectionsUtils;
         this.previousIndex = -1;
         currentCollection = null;
         untitledNumber = 1;
@@ -80,7 +79,7 @@ public class CollectionsCtrl {
     }
 
     public void setup() {
-        config = ConfigUtils.readConfig();
+        config = configUtils.readConfig();
         newlyAdded.clear();
         showCollectionListener();
         loadCollections();
@@ -125,10 +124,8 @@ public class CollectionsCtrl {
     }
 
     public void setTextFields(Collection collection) {
-        if(collection.getName().matches(
-                "untitled-[1-9]+[0-9]*")) { // check if a string is of form `untitled-<positive non-zero integer>`
-            int number = Integer.parseInt(
-                    collection.getName().split("-")[1]);
+        if(collectionsUtils.nameIsUntitled(collection)) { // check if a string is of form `untitled-<positive non-zero integer>`
+            int number = collectionsUtils.getUntitledNum(collection);
             titleText.setText("Untitled " + number);
         }
         else {
@@ -153,13 +150,13 @@ public class CollectionsCtrl {
         for(Collection collection: collections) {
             if(collection.getName().matches(
                     "untitled-[1-9]+[0-9]*")) { // check if a string is of form `untitled-<positive non-zero integer>`
-                int number = Integer.parseInt(collection.getName().split("-")[1]);
+                int number = collectionsUtils.getUntitledNum(collection);
                 untitledNumber = Math.max(untitledNumber, number + 1);
             }
         }
     }
 
-    public void save(){
+    public void save() {
         if(!serverNameText.getText().equals(currentCollection.getName()) && !newlyAdded.contains(currentCollection)){
             if(currentCollection.getName().equals(config.getDefaultCollectionName())){
                 config.setDefaultCollectionName(new Collection(serverNameText.getText()));
@@ -168,7 +165,7 @@ public class CollectionsCtrl {
             currentCollection = server.updateCollection(currentCollection, serverNameText.getText());
             config.addCollection(currentCollection, titleText.getText());
         }
-        ConfigUtils.writeConfig(config);
+        configUtils.writeConfig(config);
         main.saveCollection(serverNameText.getText(), titleText.getText());
     }
 
@@ -228,7 +225,7 @@ public class CollectionsCtrl {
     }
 
     public void close(){
-        ConfigUtils.writeConfig(config);
+        configUtils.writeConfig(config);
         main.closeCollectionCtrl();
     }
 

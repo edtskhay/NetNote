@@ -17,12 +17,7 @@ package client.utils;
 
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.ConnectException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
 
 import commons.Collection;
@@ -42,24 +37,25 @@ public class ServerUtils {
 
     private static final String SERVER = "http://localhost:8080/";
 
-    public void getNotesHardWay() throws IOException, URISyntaxException {
-        var url = new URI("http://localhost:8080/api/notes").toURL();
-        var is = url.openConnection().getInputStream();
-        var br = new BufferedReader(new InputStreamReader(is));
-        String line;
-        while ((line = br.readLine()) != null) {
-            System.out.println(line);
-        }
-    }
-
+    /**
+     * Returns all notes in server.
+     *
+     * @return notes
+     */
     public List<Note> getNotes() {
         return ClientBuilder.newClient(new ClientConfig()) //
             .target(SERVER).path("api/notes") //
             .request(APPLICATION_JSON) //
-            .get(new GenericType<List<Note>>() {
+            .get(new GenericType<>() {
             });
     }
 
+    /**
+     * Returns a note by specified title (if it exists).
+     *
+     * @param title note title
+     * @return note (if exists)
+     */
     public Note getNoteByTitle(String title) {
         List<Note> notes = getNotes();
         for (Note note : notes) {
@@ -70,24 +66,67 @@ public class ServerUtils {
         return null;
     }
 
+    /**
+     * Checks if server has a note with specified title.
+     *
+     * @param title note title
+     * @return true if exists, false otherwise
+     */
     public boolean hasNote(String title) {
         List<Note> notes = getNotes();
-        for (int i = 0; i < notes.size(); i++) {
-            if (notes.get(i).getNoteTitle().equals(title)) {
+        for (Note note : notes) {
+            if (note.getNoteTitle().equals(title)) {
                 return true;
             }
         }
         return false;
     }
 
+    /**
+     * this method receives a note and post it to the server
+     *
+     * @param note the note to save
+     * @return the note being saved
+     */
+    public Note addNote(Note note) {
+        return ClientBuilder.newClient(new ClientConfig()) //
+                .target(SERVER).path("api/notes/add/" + note.getCollection().getName()) //
+                .request(APPLICATION_JSON) //
+                .post(Entity.entity(note, APPLICATION_JSON), Note.class);
+    }
+
+    /**
+     * this method deletes a note by its corresponding index
+     *
+     * @param id index of the note to delete
+     */
+    public void deleteNoteByID(long id) {
+        ClientBuilder.newClient(new ClientConfig()) //
+                .target(SERVER).path("api/notes/" + id) //
+                .request(APPLICATION_JSON) //
+                .delete(Note.class);
+        //credit to the goat chatGPT,
+        // for replacing "api/notes"+idx with "api/notes/"+idx
+    }
+
+    /**
+     * Returns all collections in server.
+     *
+     * @return collections
+     */
     public List<Collection> getCollections() {
         return ClientBuilder.newClient(new ClientConfig())
             .target(SERVER).path("api/collections")
             .request(APPLICATION_JSON)
-            .get(new GenericType<List<Collection>>() {
+            .get(new GenericType<>() {
             });
     }
 
+    /**
+     * Adds a collection to the server.
+     *
+     * @param collection collection to be added
+     */
     public void addCollection(Collection collection) {
         ClientBuilder.newClient(new ClientConfig())
             .target(SERVER).path("api/collections/add")
@@ -108,9 +147,16 @@ public class ServerUtils {
                 .post(null, Collection.class);
     }
 
+    /**
+     * Deletes the specified collection and moves its notes to a transfer collection.
+     *
+     * @param deletedCollection collection to delete
+     * @param transferCollection collection to transfer notes to
+     */
     public void deleteCollection(Collection deletedCollection, Collection transferCollection) {
         ClientBuilder.newClient(new ClientConfig())
-                .target(SERVER).path("api/collections/" + deletedCollection.getName() + "/" + transferCollection.getName())
+                .target(SERVER).path("api/collections/" + deletedCollection.getName() + "/" +
+                        transferCollection.getName())
                 .request(APPLICATION_JSON)
                 .delete(Collection.class);
     }
@@ -130,34 +176,6 @@ public class ServerUtils {
     }
 
     /**
-     * this method reccives a note and post it to the server
-     *
-     * @param note the note to save
-     * @return the note being saved
-     */
-    public Note addNote(Note note) {
-        return ClientBuilder.newClient(new ClientConfig()) //
-            .target(SERVER).path("api/notes/add/" + note.getCollection().getName()) //
-            .request(APPLICATION_JSON) //
-            .post(Entity.entity(note, APPLICATION_JSON), Note.class);
-    }
-
-    /**
-     * this method index and delete coresponding note
-     *
-     * @param idx index of the note to delete
-     * @return the note being saved
-     */
-    public Note deletNoteByIdx(long idx) {
-        return ClientBuilder.newClient(new ClientConfig()) //
-            .target(SERVER).path("api/notes/" + idx) //
-            .request(APPLICATION_JSON) //
-            .delete(Note.class);
-        //credit to the goat chatGPT,
-        // for replacing "api/notes"+idx with "api/notes/"+idx
-    }
-
-    /**
      * Adds a file to the DB.
      *
      * @param file The file to add
@@ -174,10 +192,9 @@ public class ServerUtils {
      *
      * @param fileId  file ID
      * @param newName new filename
-     * @return file with new name
      */
-    public EmbedFile renameFile(Long fileId, String newName) {
-        return ClientBuilder.newClient(new ClientConfig())
+    public void renameFile(Long fileId, String newName) {
+        ClientBuilder.newClient(new ClientConfig())
             .target(SERVER).path("api/files/" + fileId + "/rename/" + newName)
             .request(APPLICATION_JSON)
             .post(null, EmbedFile.class);
@@ -195,9 +212,15 @@ public class ServerUtils {
             .delete(EmbedFile.class);
     }
 
-    //    /collections/{collectionName}/notes/{noteTitle}/files/{filename:.
+    /**
+     * Returns a file with specified collection name, note title and filename.
+     *
+     * @param collectionName collection name
+     * @param noteTitle note title
+     * @param fileName filename
+     * @return embedded file
+     */
     public EmbedFile getFile(String collectionName, String noteTitle, String fileName) {
-
         return ClientBuilder.newClient(new ClientConfig())
             .target(SERVER).path(
                 "api/files/collections/" + collectionName + "/notes/" + noteTitle + "/files/" +
@@ -206,13 +229,34 @@ public class ServerUtils {
             .get(EmbedFile.class);
     }
 
-    public List<EmbedFile> getNoteFiles(String collectionName, String noteTitle) {
+    /**
+     * Returns a file with specified ID.
+     *
+     * @param id file id
+     * @return embedded file
+     */
+    public EmbedFile getFileByID(Long id) {
+        return ClientBuilder.newClient(new ClientConfig())
+                .target(SERVER).path(
+                        "api/files/" +
+                                id)
+                .request(APPLICATION_JSON)
+                .get(EmbedFile.class);
+    }
 
+    /**
+     * Returns the embedded files of a specified note.
+     *
+     * @param collectionName collection name
+     * @param noteTitle note title
+     * @return specified note's embedded files
+     */
+    public List<EmbedFile> getNoteFiles(String collectionName, String noteTitle) {
         return ClientBuilder.newClient(new ClientConfig())
                 .target(SERVER).path(
                         "api/files/collections/" + collectionName + "/notes/" + noteTitle + "/files")
                 .request(APPLICATION_JSON)
-                .get(new GenericType<List<EmbedFile>>() {
+                .get(new GenericType<>() {
                 });
     }
 

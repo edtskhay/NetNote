@@ -1,4 +1,4 @@
-package client;
+package client.objects;
 
 import commons.Collection;
 
@@ -20,14 +20,17 @@ public class Config {
         locale = new Locale("en", "US");
     }
 
-    public static Config create(){
+    /**
+     * For testing purposes only.
+     * @return config
+     */
+    public static Config create() {
         Config c = new Config();
         c.collections = new ArrayList<>();
         c.locale = new Locale("en", "US");
         c.clientNameMap = new HashMap<>();
         return c;
     }
-
 
     public List<Collection> getCollections() {
         return collections;
@@ -36,6 +39,7 @@ public class Config {
     public void setLanguage(Locale locale) {
         this.locale = locale;
     }
+
     public Locale getLanguage() {
         return locale;
     }
@@ -72,7 +76,7 @@ public class Config {
 
     /**
      * if a collection with that name exist return it else return null
-     * @param name
+     * @param name collection name
      * @return the collection with said name
      */
     public Collection getCollectionByName(String name){
@@ -102,14 +106,6 @@ public class Config {
         return getCollectionByName(defaultCollectionName);
     }
 
-    public Collection returnCollectionByURL(String someURL) {
-        for (Collection collection : collections) {
-            if (collection.getName().equals(someURL)) {
-                return collection;
-            }
-        }
-        throw new IllegalArgumentException();
-    }
 
     public boolean hasCollectionByName(String name){
         for (int i = 0; i < getCollections().size(); i++) {

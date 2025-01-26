@@ -101,10 +101,8 @@ public class EmbedFileController {
      */
     @PostMapping("/add")
     public ResponseEntity<EmbedFile> addFile(@RequestBody EmbedFile file) {
-        System.out.println(file);
         try {
             EmbedFile embedFile = fileService.addFile(file);
-            System.out.println(embedFile);
             return ResponseEntity.status(HttpStatus.CREATED).body(embedFile);
         } catch (Exception e) {
             e.printStackTrace();

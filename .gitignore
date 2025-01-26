@@ -47,6 +47,7 @@ out/
 /h2-database.mv.db
 /h2-database.trace.db
 client/user.conf
+client/client/user.conf
 
 ### Uploaded Files ###
 /upload-dir/*
