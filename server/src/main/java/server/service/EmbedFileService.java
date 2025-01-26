@@ -20,6 +20,15 @@ public class EmbedFileService {
     private EmbedFileRepository fileRepo;
 
     /**
+     * Constructor for EmbedFileService (for testing purposes only).
+     *
+     * @param fileRepo file repository
+     */
+    public EmbedFileService(EmbedFileRepository fileRepo) {
+        this.fileRepo = fileRepo;
+    }
+
+    /**
      * Returns all files in the DB (if any).
      *
      * @return list of files (if any).
