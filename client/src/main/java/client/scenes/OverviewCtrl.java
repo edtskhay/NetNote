@@ -820,6 +820,7 @@ public class OverviewCtrl {
     private void searchConfigBoxListener() {
         searchConfigBox.valueProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) {
+                searchSetup();
                 //System.out.println("Choice changed from '" + oldValue + "' to '" + newValue + "'");
             }
         });
