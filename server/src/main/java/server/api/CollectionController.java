@@ -4,6 +4,7 @@ import commons.Collection;
 import commons.EmbedFile;
 import commons.Note;
 import commons.Status;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,7 @@ public class CollectionController {
      * @param noteService The service for the connection with the notes repository (Auto-injected)
      * @param fileService The service for the connection with embedded files repository (Auto-injected)
      */
+    @Autowired
     public CollectionController(CollectionService collectionService, NoteService noteService, EmbedFileService fileService) {
         this.collectionService = collectionService;
         this.noteService = noteService;
@@ -128,7 +130,7 @@ public class CollectionController {
             noteService.transferNote(note.getNoteId(), transferCollection);
             List<EmbedFile> files = fileService.getAllByNote(note.getNoteTitle(), oldCollection.getName());
             for(EmbedFile file: files){
-                fileService.transferFile(file.getFileId(), (java.util.Collection) transferCollection);
+                fileService.transferFile(file.getFileId(), transferCollection);
             }
         }
         collectionService.deleteByName(name);

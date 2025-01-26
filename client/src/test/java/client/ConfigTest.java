@@ -8,8 +8,9 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,19 +37,6 @@ public class ConfigTest {
         assertEquals(config, resultingConfig);
     }
 
-//    @Test
-//    public void invalidDefaultTest() {
-//        List<Collection> collections = config.getCollections();
-//        collections = collections.stream().map(x -> x.partialCopy(false)).toList();
-//        Config wrongConfig = Config.create();
-//        wrongConfig.setCollections(collections);
-//        ConfigUtils.writeConfig(wrongConfig);
-//        wrongConfig.setDefaultCollectionByURL("www.url/col1");
-//
-//        Config resultingConfig = ConfigUtils.readConfig();
-//        assertEquals(new ClientCollection(
-//                "Collection 1", "www.url/", "col1", true), resultingConfig.returnDefaultCollection());
-//    }
 
     @Test
     public void deleteByNameTest() {
@@ -81,10 +69,21 @@ public class ConfigTest {
         assertEquals(new Locale("en", "US"), config.getLanguage());
     }
 
-//    @Test
-//    public void defaultSetTest() {
-//        config.setDefaultCollectionByURL("www.url/col1");
-//        assertEquals(new ClientCollection(
-//                "Collection 1", "www.url/", "col1", true), config.returnDefaultCollection());
-//    }
+    @Test
+    public void clientNameMapIntegrityTest(){
+        Map<String, String> clientNameMap = config.getClientNameMap();
+        Map<String, String> expected = new HashMap<>();
+        expected.put("collection-1", "Collection 1");
+        expected.put("collection-2", "Collection 2");
+        expected.put("collection-3", "Collection 3");
+        assertEquals(expected, clientNameMap);
+    }
+
+    @Test
+    public void collectionClientNameTest(){
+        Collection newCollection = new Collection("new-collection");
+        config.setCollectionClientName(newCollection, "New Collection");
+        assertEquals("New Collection", config.getCollectionClientName(newCollection));
+    }
+
 }
